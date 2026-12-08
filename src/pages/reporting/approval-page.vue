@@ -9,32 +9,37 @@
       <section class="row q-col-gutter-md hs-fade-section hs-stagger-1">
         <aside class="col-12 col-md-4">
           <q-card flat class="hs-card q-pa-md">
-            <section class="row q-gutter-xs q-mb-md">
-              <q-chip
+            <section class="row wrap q-mb-md" style="gap: 8px">
+              <button
                 v-for="tab in [
                   {
-                    label: `${t('approval.tabPending')} (${pendingList.length})`,
+                    label: t('approval.tabPending'),
+                    count: pendingList.length,
                     value: 'pending-approval' as const,
+                    dotClass: 'hs-dot-warn',
                   },
                   {
-                    label: `${t('approval.tabReturned')} (${returnedList.length})`,
+                    label: t('approval.tabReturned'),
+                    count: returnedList.length,
                     value: 'returned' as const,
+                    dotClass: 'hs-dot-fail',
                   },
                   {
-                    label: `${t('approval.tabApproved')} (${approvedList.length})`,
+                    label: t('approval.tabApproved'),
+                    count: approvedList.length,
                     value: 'approved' as const,
+                    dotClass: 'hs-dot-pass',
                   },
                 ]"
                 :key="tab.value"
-                clickable
-                dense
-                :color="queueTab === tab.value ? 'primary' : 'green-1'"
-                :text-color="queueTab === tab.value ? 'white' : 'primary'"
-                class="q-px-sm text-caption text-weight-bold hs-nowrap"
+                type="button"
+                :class="['hs-filter-pill', queueTab === tab.value ? 'hs-filter-pill-active' : '']"
                 @click="queueTab = tab.value"
               >
-                {{ tab.label }}
-              </q-chip>
+                <span :class="['hs-filter-dot', tab.dotClass]" aria-hidden="true" />
+                <span>{{ tab.label }}</span>
+                <span class="hs-filter-count hs-tabular">{{ tab.count }}</span>
+              </button>
             </section>
 
             <section class="q-gutter-y-sm">

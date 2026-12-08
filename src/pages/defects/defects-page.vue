@@ -22,20 +22,18 @@
         </span>
       </section>
 
-      <section class="row q-gutter-xs q-mb-md hs-fade-section hs-stagger-1">
-        <q-chip
+      <section class="hs-filter-bar q-mb-md hs-fade-section hs-stagger-1">
+        <button
           v-for="tab in filterTabs"
           :key="tab.value"
-          clickable
-          dense
-          :color="statusFilter === tab.value ? 'primary' : 'white'"
-          :text-color="statusFilter === tab.value ? 'white' : 'primary'"
-          class="q-px-md q-py-sm text-caption text-weight-bold"
-          style="border: 1px solid #d4e8dc"
+          type="button"
+          :class="['hs-filter-pill', statusFilter === tab.value ? 'hs-filter-pill-active' : '']"
           @click="statusFilter = tab.value"
         >
-          {{ tab.label }} ({{ tab.count }})
-        </q-chip>
+          <span v-if="tab.dotClass" :class="['hs-filter-dot', tab.dotClass]" aria-hidden="true" />
+          <span>{{ tab.label }}</span>
+          <span class="hs-filter-count hs-tabular">{{ tab.count }}</span>
+        </button>
       </section>
 
       <section class="row q-col-gutter-lg hs-fade-section hs-stagger-2">
@@ -308,21 +306,24 @@ const scopedDefects = computed(() =>
 );
 
 const filterTabs = computed(() => [
-  { value: 'all', label: t('defects.all'), count: scopedDefects.value.length },
+  { value: 'all', label: t('defects.all'), count: scopedDefects.value.length, dotClass: '' },
   {
     value: 'pending',
     label: t('defects.pending'),
     count: scopedDefects.value.filter((d) => d.status === 'pending').length,
+    dotClass: 'hs-dot-fail',
   },
   {
     value: 'in-progress',
     label: t('defects.inProgress'),
     count: scopedDefects.value.filter((d) => d.status === 'in-progress').length,
+    dotClass: 'hs-dot-warn',
   },
   {
     value: 'fixed-pending-verify',
     label: t('defects.fixedPendingVerify'),
     count: scopedDefects.value.filter((d) => d.status === 'fixed-pending-verify').length,
+    dotClass: 'hs-dot-info',
   },
 ]);
 
