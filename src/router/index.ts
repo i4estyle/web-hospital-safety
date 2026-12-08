@@ -1,37 +1,49 @@
-import { defineRouter } from '#q-app';
+import { defineRouter } from '#q-app/wrappers';
 import {
   createMemoryHistory,
   createRouter,
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
-
+import { Notify } from 'quasar';
 import routes from './routes';
+import { canRoleAccessPath, ROLE_PROFILES } from 'src/constants/role-permissions';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
 
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
-
-export default defineRouter((/* { store, ssrContext } */) => {
-  const createHistory = import.meta.env.QUASAR_SERVER
+export default defineRouter(function ({ store }) {
+  const createHistory = process.env.SERVER
     ? createMemoryHistory
-    : import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history'
+    : process.env.VUE_ROUTER_MODE === 'history'
       ? createWebHistory
       : createWebHashHistory;
 
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
+    history: createHistory(process.env.VUE_ROUTER_BASE),
+  });
 
-    // Leave this as is and make changes in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
-    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
+  Router.beforeEach((to) => {
+    const authStore = useAuthRoleStore(store);
+    if (to.path === '/login') {
+      return true;
+    }
+    if (!authStore.isAuthenticated) {
+      return '/login';
+    }
+    if (!canRoleAccessPath(authStore.roleId, to.path)) {
+      Notify.create({
+        message: 'บทบาทปัจจุบันไม่มีสิทธิ์เข้าถึงหน้านี้ ระบบนำกลับหน้าหลักของบทบาทแล้ว',
+        icon: 'lock',
+        color: 'warning',
+        textColor: 'white',
+        position: 'top',
+        timeout: 3000,
+        classes: 'hs-notify-toast',
+      });
+      return ROLE_PROFILES[authStore.roleId].homeRoute;
+    }
+    return true;
   });
 
   return Router;

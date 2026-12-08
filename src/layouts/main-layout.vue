@@ -1,0 +1,285 @@
+<template>
+  <q-layout view="lHh Lpr lFf">
+    <q-header flat class="hs-topbar">
+      <q-toolbar class="q-px-md" style="min-height: 64px">
+        <q-btn
+          v-if="$q.screen.lt.md"
+          flat
+          round
+          dense
+          icon="menu"
+          color="primary"
+          class="q-mr-xs"
+          @click="leftDrawerOpen = !leftDrawerOpen"
+        />
+
+        <q-toolbar-title class="row items-center q-gutter-x-sm no-wrap">
+          <q-avatar
+            v-if="$q.screen.lt.md"
+            size="34px"
+            color="primary"
+            text-color="white"
+          >
+            <q-icon name="verified_user" size="18px" />
+          </q-avatar>
+          <section class="column">
+            <span class="text-subtitle1 text-weight-bold text-primary ellipsis">
+              {{ currentHospital.name }}
+            </span>
+            <span class="text-caption text-grey-7 ellipsis">
+              {{
+                currentHospital.buildingType === 'A'
+                  ? t('admin.hospitalTypeA')
+                  : t('admin.hospitalTypeB')
+              }}
+              · {{ currentHospital.beds }} {{ t('common.beds') }}
+            </span>
+          </section>
+        </q-toolbar-title>
+
+        <section class="row items-center q-gutter-x-sm no-wrap">
+          <q-select
+            v-if="$q.screen.gt.sm && !authStore.isHospitalScoped"
+            :model-value="authStore.hospitalId"
+            :options="hospitalOptions"
+            emit-value
+            map-options
+            dense
+            outlined
+            rounded
+            bg-color="white"
+            style="min-width: 210px"
+            @update:model-value="onHospitalChange"
+          >
+            <template #prepend>
+              <q-icon name="local_hospital" color="primary" size="18px" />
+            </template>
+            <q-tooltip class="bg-primary text-white text-caption">
+              {{ t('roles.hospitalScope') }}
+            </q-tooltip>
+          </q-select>
+
+          <role-switcher :compact="$q.screen.lt.md" />
+          <locale-switcher />
+
+          <q-btn
+            flat
+            round
+            dense
+            icon="notifications_none"
+            color="primary"
+            @click="notiOpen = true"
+          >
+            <q-badge
+              v-if="unreadCount > 0"
+              floating
+              rounded
+              color="negative"
+              :label="unreadCount"
+            />
+            <q-tooltip class="bg-primary text-white text-caption">
+              {{ t('audit.notificationsTitle') }}
+            </q-tooltip>
+          </q-btn>
+
+          <q-btn
+            v-if="$q.screen.gt.xs"
+            flat
+            round
+            dense
+            icon="restart_alt"
+            color="grey-7"
+            @click="onResetDemo"
+          >
+            <q-tooltip class="bg-primary text-white text-caption">
+              {{ t('app.resetDemo') }}
+            </q-tooltip>
+          </q-btn>
+        </section>
+      </q-toolbar>
+    </q-header>
+
+    <q-drawer
+      v-model="leftDrawerOpen"
+      show-if-above
+      :width="256"
+      :breakpoint="768"
+      class="hs-sidebar column justify-between"
+    >
+      <section class="column col no-wrap">
+        <header class="row items-center q-pa-md q-gutter-x-sm">
+          <q-avatar size="40px" color="primary" text-color="white">
+            <q-icon name="verified_user" size="22px" />
+          </q-avatar>
+          <section class="column">
+            <span class="text-subtitle2 text-weight-bold text-primary">
+              {{ t('app.brandShort') }}
+            </span>
+            <span class="text-caption text-grey-7">{{ t('app.brandSub') }}</span>
+          </section>
+        </header>
+
+        <q-separator class="q-mb-sm" />
+
+        <q-scroll-area class="col">
+          <q-list padding>
+            <q-item
+              v-for="item in visibleMenuItems"
+              :key="item.id"
+              clickable
+              :to="item.to"
+              class="hs-nav-item"
+              active-class="hs-nav-item-active"
+            >
+              <q-item-section avatar style="min-width: 34px">
+                <q-icon
+                  :name="item.icon"
+                  size="20px"
+                  :color="item.badgeType === 'red' ? 'negative' : undefined"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label class="text-body2">{{ t(item.labelKey) }}</q-item-label>
+              </q-item-section>
+              <q-item-section v-if="item.badgeType === 'red' && openDefectCount > 0" side>
+                <q-badge rounded color="red-1" text-color="negative" class="text-weight-bold">
+                  {{ openDefectCount }}
+                </q-badge>
+              </q-item-section>
+              <q-item-section v-if="item.badgeType === 'pending' && pendingApprovalCount > 0" side>
+                <q-badge rounded color="amber-1" text-color="warning" class="text-weight-bold">
+                  {{ pendingApprovalCount }}
+                </q-badge>
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-scroll-area>
+
+        <q-separator />
+
+        <footer class="q-pa-md">
+          <section class="row items-center q-gutter-x-sm q-mb-sm">
+            <q-avatar size="36px" color="primary" text-color="white" class="text-weight-bold">
+              {{ authStore.currentProfile.userInitials }}
+            </q-avatar>
+            <section class="column col">
+              <span class="text-body2 text-weight-bold text-primary ellipsis">
+                {{ authStore.currentProfile.userName }}
+              </span>
+              <span class="text-caption text-grey-7 ellipsis">
+                {{ authStore.currentProfile.licenseOrTitle }}
+              </span>
+            </section>
+          </section>
+          <q-btn
+            flat
+            dense
+            no-caps
+            icon="logout"
+            :label="t('nav.backToLogin')"
+            class="hs-btn-outline full-width q-py-xs text-caption"
+            @click="onLogout"
+          />
+        </footer>
+      </section>
+    </q-drawer>
+
+    <q-page-container>
+      <router-view v-slot="{ Component }">
+        <transition name="hs-route" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
+    </q-page-container>
+
+    <q-footer v-if="$q.screen.lt.md" class="hs-mobile-nav text-primary">
+      <q-tabs
+        dense
+        active-color="primary"
+        indicator-color="transparent"
+        align="justify"
+        no-caps
+        class="q-py-xs"
+      >
+        <q-route-tab
+          v-for="mItem in mobileNavItems"
+          :key="mItem.id"
+          :to="mItem.to"
+          :icon="mItem.icon"
+          :label="t(mItem.mobileLabelKey ?? mItem.labelKey)"
+          class="text-caption"
+        />
+      </q-tabs>
+    </q-footer>
+
+    <notification-drawer v-model="notiOpen" />
+  </q-layout>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { NAV_MENU_ITEMS } from 'src/constants/role-permissions';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
+import { useNotify } from 'src/composables/use-notify';
+import RoleSwitcher from 'src/components/base/role-switcher.vue';
+import LocaleSwitcher from 'src/components/base/locale-switcher.vue';
+import NotificationDrawer from 'src/components/base/notification-drawer.vue';
+import type { NavMenuItem } from 'src/types/domain.types';
+
+const router = useRouter();
+const { t } = useI18n();
+const authStore = useAuthRoleStore();
+const demoStore = useSafetyDemoStore();
+const { showSuccess } = useNotify();
+
+const leftDrawerOpen = ref<boolean>(false);
+const notiOpen = ref<boolean>(false);
+
+const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
+
+const hospitalOptions = computed(() =>
+  demoStore.hospitals.map((h) => ({
+    label: `${h.name} (${h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'})`,
+    value: h.id,
+  })),
+);
+
+const visibleMenuItems = computed<NavMenuItem[]>(() =>
+  NAV_MENU_ITEMS.filter((item) => item.roles.includes(authStore.roleId)),
+);
+
+const mobileNavItems = computed<NavMenuItem[]>(() => visibleMenuItems.value.slice(0, 5));
+
+const openDefectCount = computed<number>(
+  () =>
+    demoStore.defects.filter(
+      (d) => d.hospitalId === authStore.hospitalId && d.status !== 'closed',
+    ).length,
+);
+
+const pendingApprovalCount = computed<number>(
+  () => demoStore.sessions.filter((s) => s.status === 'pending-approval').length,
+);
+
+const unreadCount = computed<number>(
+  () =>
+    demoStore.notifications.filter((n) => !n.read && n.roles.includes(authStore.roleId)).length,
+);
+
+const onHospitalChange = (val: string): void => {
+  authStore.setHospital(val);
+};
+
+const onResetDemo = (): void => {
+  demoStore.resetDemo();
+  showSuccess(t('app.resetDemoDone'));
+};
+
+const onLogout = async (): Promise<void> => {
+  authStore.logout();
+  await router.push('/login');
+};
+</script>
