@@ -1,0 +1,61 @@
+@use '../tokens' as *;
+
+.hs-login-page {
+  min-height: 100vh;
+}
+
+.hs-login-hero {
+  background: linear-gradient(155deg, #102e21 0%, #1a4734 55%, #276348 100%);
+  position: relative;
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(183, 228, 199, 0.08);
+    pointer-events: none;
+  }
+
+  &::before {
+    width: 340px;
+    height: 340px;
+    right: -90px;
+    top: -80px;
+  }
+
+  &::after {
+    width: 380px;
+    height: 380px;
+    left: -120px;
+    bottom: -120px;
+  }
+}
+
+.hs-hero-glass {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(216, 243, 220, 0.34);
+}
+
+.hs-login-brand-icon {
+  background: linear-gradient(135deg, #d8f3dc 0%, #ffffff 100%);
+  color: $hs-primary;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+.hs-login-pill {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(216, 243, 220, 0.42);
+  color: #ffffff !important;
+
+  .q-icon {
+    color: #b7e4c7 !important;
+  }
+}
+
+.hs-login-card {
+  border-top: 4px solid $hs-primary-mid;
+  box-shadow: 0 18px 44px rgba(18, 49, 35, 0.1);
+}

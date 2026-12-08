@@ -62,27 +62,27 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     () => roleId.value === 'hospital' || roleId.value === 'executive',
   );
 
-  const runTransitionLoader = async (durationMs = 520): Promise<void> => {
+  const runTransitionLoader = async (durationMs = 460): Promise<void> => {
     isPageLoading.value = true;
-    loadingProgress.value = 0.18;
+    loadingProgress.value = 0.04;
     await new Promise<void>((resolve) => {
-      window.setTimeout(
-        () => {
-          loadingProgress.value = 0.68;
-        },
-        Math.floor(durationMs * 0.35),
-      );
-      window.setTimeout(
-        () => {
-          loadingProgress.value = 1;
-        },
-        Math.floor(durationMs * 0.78),
-      );
-      window.setTimeout(() => {
-        isPageLoading.value = false;
-        loadingProgress.value = 0;
-        resolve();
-      }, durationMs);
+      const start = performance.now();
+      const step = (now: number): void => {
+        const elapsed = now - start;
+        const ratio = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - ratio, 3);
+        loadingProgress.value = Math.max(0.04, eased);
+        if (ratio < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          window.setTimeout(() => {
+            isPageLoading.value = false;
+            loadingProgress.value = 0;
+            resolve();
+          }, 90);
+        }
+      };
+      window.requestAnimationFrame(step);
     });
   };
 
@@ -96,7 +96,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     username.value = ssoUsername;
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(560);
+    await runTransitionLoader(480);
   };
 
   const switchRole = async (nextRole: RoleId): Promise<string> => {
@@ -106,7 +106,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     }
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(420);
+    await runTransitionLoader(360);
     return ROLE_PROFILES[nextRole].homeRoute;
   };
 

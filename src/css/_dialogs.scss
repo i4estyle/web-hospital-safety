@@ -1,0 +1,38 @@
+@use './tokens' as *;
+
+.q-dialog__backdrop {
+  background: rgba(15, 42, 30, 0.44) !important;
+}
+
+.q-dialog .q-card {
+  border-radius: $hs-radius-lg !important;
+  border: 1px solid $hs-mint-border;
+  background: #ffffff !important;
+  box-shadow: $hs-shadow-dialog !important;
+  overflow: hidden;
+  animation: hsPopIn 240ms $hs-ease-out both;
+
+  > .q-card__section:first-child {
+    background: linear-gradient(135deg, #edf7f1 0%, #f7fbf9 100%);
+    border-bottom: 1px solid $hs-mint-border;
+    padding: 18px 22px;
+  }
+
+  > .q-card__section:not(:first-child) {
+    padding: 20px 22px;
+  }
+
+  > .q-card__actions {
+    background: #fafdfb;
+    border-top: 1px solid #e4f0e8;
+    padding: 14px 22px;
+    gap: 8px;
+  }
+}
+
+.hs-dialog-title {
+  color: $hs-primary;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}

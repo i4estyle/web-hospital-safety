@@ -1,0 +1,183 @@
+@use './tokens' as *;
+
+.hs-page-canvas,
+.hs-page-wrap {
+  min-height: calc(100vh - 68px);
+  background: linear-gradient(135deg, $hs-bg-start 0%, $hs-bg-mid 55%, $hs-bg-end 100%);
+  padding: 24px 28px 40px;
+}
+
+@media (max-width: 767px) {
+  .hs-page-canvas,
+  .hs-page-wrap {
+    padding: 16px 14px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.hs-card,
+.hs-surface-card {
+  background: $hs-card-bg;
+  border: 1px solid $hs-mint-border;
+  border-radius: $hs-radius;
+  box-shadow: $hs-shadow;
+  transition:
+    transform 200ms $hs-ease-out,
+    box-shadow 200ms ease,
+    border-color 180ms ease;
+}
+
+.hs-card-hover:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: $hs-shadow-hover;
+  border-color: $hs-accent-mint;
+}
+
+.hs-card-red {
+  background: $hs-red-soft;
+  border: 1px solid $hs-red-border;
+  border-left: 4px solid $hs-red;
+  border-radius: $hs-radius;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.08);
+}
+
+.hs-hero-banner {
+  background: linear-gradient(135deg, #143627 0%, #21543d 55%, #2f7255 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(20, 54, 39, 0.18);
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+  }
+}
+
+.hs-btn-primary {
+  background: linear-gradient(135deg, $hs-primary 0%, $hs-primary-mid 100%) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  font-weight: 600;
+  transition:
+    transform 160ms $hs-ease-out,
+    box-shadow 160ms ease;
+
+  &:hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow: 0 8px 20px rgba(27, 67, 50, 0.25);
+  }
+}
+
+.hs-btn-outline {
+  background: #ffffff !important;
+  color: $hs-primary !important;
+  border: 1px solid $hs-mint-border !important;
+  border-radius: 12px !important;
+  font-weight: 600;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms $hs-ease-out;
+
+  &:hover {
+    background: $hs-mint-soft !important;
+    border-color: $hs-accent-mint !important;
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.hs-topbar {
+  background: #ffffff !important;
+  border-bottom: 1px solid $hs-mint-border;
+  box-shadow: 0 2px 12px rgba(27, 67, 50, 0.04);
+  color: $hs-ink !important;
+}
+
+.hs-sidebar {
+  background: #ffffff;
+  border-right: 1px solid $hs-mint-border;
+}
+
+.hs-nav-item {
+  border-radius: 12px;
+  margin: 3px 10px;
+  color: #2b4137;
+  font-weight: 600;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms $hs-ease-out;
+
+  .q-icon {
+    font-size: 21px;
+    color: $hs-primary-mid;
+  }
+
+  &:hover {
+    background: $hs-mint-soft;
+    color: $hs-primary;
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.hs-nav-item-active {
+  background: $hs-mint-pill !important;
+  color: $hs-primary !important;
+  font-weight: 700;
+
+  .q-icon {
+    color: $hs-primary !important;
+  }
+}
+
+.hs-mobile-nav {
+  background: #ffffff;
+  border-top: 1px solid $hs-mint-border;
+  box-shadow: 0 -4px 18px rgba(27, 67, 50, 0.08);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.q-menu {
+  background: #ffffff !important;
+  border: 1px solid $hs-mint-border;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 36px rgba(18, 49, 35, 0.14) !important;
+}
+
+.hs-notify-toast {
+  border-radius: 14px !important;
+  font-family: 'Sarabun', sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  padding: 11px 20px !important;
+  box-shadow: 0 12px 28px rgba(18, 49, 35, 0.18) !important;
+}
+
+.hs-locale-pill {
+  border-radius: 999px !important;
+  padding: 2px 10px !important;
+  gap: 4px;
+}
+
+.hs-locale-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: $hs-mint-pill;
+  color: $hs-primary;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}

@@ -159,7 +159,11 @@
             icon-bg="#dc2626"
             icon-color="#ffffff"
             danger
-            :clickable="authStore.roleId === 'inspector' || authStore.roleId === 'hospital'"
+            :clickable="
+              authStore.roleId === 'inspector' ||
+              authStore.roleId === 'hospital' ||
+              authStore.roleId === 'executive'
+            "
             @click="goToDefects"
           />
         </article>
@@ -194,7 +198,12 @@
             icon="description"
             icon-bg="#d8f3dc"
             icon-color="#1b4332"
-            :clickable="authStore.roleId === 'executive' || authStore.roleId === 'inspector'"
+            :clickable="
+              authStore.roleId === 'executive' ||
+              authStore.roleId === 'inspector' ||
+              authStore.roleId === 'hospital' ||
+              authStore.roleId === 'approver'
+            "
             @click="goToArchive"
           />
         </article>
@@ -499,10 +508,18 @@ const goToArchive = async (): Promise<void> => {
 };
 
 const openDefectDetail = async (): Promise<void> => {
-  if (authStore.roleId === 'inspector' || authStore.roleId === 'hospital') {
+  if (
+    authStore.roleId === 'inspector' ||
+    authStore.roleId === 'hospital' ||
+    authStore.roleId === 'executive'
+  ) {
     await router.push('/defects');
     return;
   }
-  await router.push('/report');
+  if (authStore.roleId === 'approver') {
+    await router.push('/approval');
+    return;
+  }
+  await router.push('/audit');
 };
 </script>

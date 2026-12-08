@@ -1,0 +1,61 @@
+$hs-bg-start: #eff7f2;
+$hs-bg-mid: #f7fbf9;
+$hs-bg-end: #e5f3eb;
+
+$hs-primary: #1b4332;
+$hs-primary-mid: #2d6a4f;
+$hs-primary-light: #40916c;
+$hs-accent-mint: #52b788;
+$hs-mint-pill: #d6efe0;
+$hs-mint-soft: #eaf6ee;
+$hs-mint-border: #cde4d6;
+
+$hs-card-bg: #ffffff;
+$hs-ink: #123123;
+$hs-ink-body: #182720;
+$hs-ink-muted: #4b6156;
+
+$hs-red: #dc2626;
+$hs-red-soft: #fef2f2;
+$hs-red-border: #fca5a5;
+$hs-amber: #b45309;
+$hs-amber-soft: #fef3c7;
+
+$hs-radius-sm: 10px;
+$hs-radius-md: 14px;
+$hs-radius: 18px;
+$hs-radius-lg: 22px;
+
+$hs-shadow: 0 4px 18px rgba(27, 67, 50, 0.06);
+$hs-shadow-hover: 0 12px 28px rgba(27, 67, 50, 0.11);
+$hs-shadow-dialog: 0 24px 56px rgba(16, 46, 33, 0.22);
+
+$hs-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$hs-ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+
+:root {
+  --hs-bg-start: #{$hs-bg-start};
+  --hs-bg-mid: #{$hs-bg-mid};
+  --hs-bg-end: #{$hs-bg-end};
+  --hs-primary: #{$hs-primary};
+  --hs-primary-mid: #{$hs-primary-mid};
+  --hs-primary-light: #{$hs-primary-light};
+  --hs-accent-mint: #{$hs-accent-mint};
+  --hs-mint-pill: #{$hs-mint-pill};
+  --hs-mint-soft: #{$hs-mint-soft};
+  --hs-mint-border: #{$hs-mint-border};
+  --hs-border-subtle: #{$hs-mint-border};
+  --hs-card-bg: #{$hs-card-bg};
+  --hs-ink: #{$hs-ink};
+  --hs-ink-body: #{$hs-ink-body};
+  --hs-ink-muted: #{$hs-ink-muted};
+  --hs-red: #{$hs-red};
+  --hs-red-soft: #{$hs-red-soft};
+  --hs-red-border: #{$hs-red-border};
+  --hs-amber: #{$hs-amber};
+  --hs-amber-soft: #{$hs-amber-soft};
+  --hs-shadow: #{$hs-shadow};
+  --hs-shadow-hover: #{$hs-shadow-hover};
+  --hs-shadow-dialog: #{$hs-shadow-dialog};
+  --hs-radius: #{$hs-radius};
+}

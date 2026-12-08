@@ -4,16 +4,20 @@
     dense
     no-caps
     rounded
-    class="hs-btn-outline q-px-sm"
-    icon="translate"
-    :label="currentLabel"
+    class="hs-btn-outline hs-locale-pill"
     menu-anchor="bottom end"
     menu-self="top end"
   >
+    <template #label>
+      <span class="row items-center no-wrap q-gutter-x-xs">
+        <q-icon name="language" size="19px" color="primary" />
+        <span class="hs-locale-badge">{{ currentCode }}</span>
+      </span>
+    </template>
     <q-tooltip class="bg-primary text-white text-caption">
       {{ t('common.language') }}
     </q-tooltip>
-    <q-list dense style="min-width: 148px">
+    <q-list dense style="min-width: 170px" class="q-py-xs">
       <q-item
         v-for="opt in OPTIONS"
         :key="opt.value"
@@ -23,10 +27,13 @@
         active-class="hs-nav-item-active"
         @click="selectLocale(opt.value)"
       >
-        <q-item-section avatar style="min-width: 28px">
-          <span class="text-weight-bold text-caption">{{ opt.short }}</span>
+        <q-item-section avatar style="min-width: 36px">
+          <span class="hs-locale-badge">{{ opt.short }}</span>
         </q-item-section>
-        <q-item-section>{{ opt.label }}</q-item-section>
+        <q-item-section class="text-weight-medium">{{ opt.label }}</q-item-section>
+        <q-item-section v-if="locale === opt.value" side>
+          <q-icon name="check_circle" size="18px" color="primary" />
+        </q-item-section>
       </q-item>
     </q-list>
   </q-btn-dropdown>
@@ -50,7 +57,7 @@ const OPTIONS: LocaleOption[] = [
 
 const { locale, t } = useI18n();
 
-const currentLabel = computed<string>(() => (locale.value === 'en-US' ? 'EN' : 'ไทย'));
+const currentCode = computed<string>(() => (locale.value === 'en-US' ? 'EN' : 'TH'));
 
 const selectLocale = (next: MessageLanguages): void => {
   locale.value = next;

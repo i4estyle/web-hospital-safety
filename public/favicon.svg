@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1b4332"/>
+      <stop offset="55%" stop-color="#2d6a4f"/>
+      <stop offset="100%" stop-color="#52b788"/>
+    </linearGradient>
+    <linearGradient id="shineGrad" x1="16" y1="10" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4L10 13V30C10 44.5 19.5 55.5 32 60C44.5 55.5 54 44.5 54 30V13L32 4Z" fill="url(#shieldGrad)"/>
+  <path d="M32 7.5L13.5 15.2V30C13.5 42.3 21.6 51.8 32 56C42.4 51.8 50.5 42.3 50.5 30V15.2L32 7.5Z" stroke="#b7e4c7" stroke-opacity="0.65" stroke-width="1.5" fill="url(#shineGrad)"/>
+  <rect x="28.5" y="18" width="7" height="22" rx="2.5" fill="#ffffff"/>
+  <rect x="21" y="25.5" width="22" height="7" rx="2.5" fill="#ffffff"/>
+  <circle cx="44" cy="43" r="9" fill="#d8f3dc" stroke="#1b4332" stroke-width="2"/>
+  <path d="M40 43.2L42.8 46L48.2 40.5" stroke="#1b4332" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

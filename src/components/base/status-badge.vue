@@ -3,8 +3,8 @@
     dense
     :icon="config.icon"
     :style="{ backgroundColor: config.bg, color: config.fg }"
-    class="text-weight-bold q-ma-none"
-    size="sm"
+    class="text-weight-bold q-ma-none q-px-sm"
+    size="md"
   >
     {{ label }}
     <q-tooltip v-if="tooltip" class="bg-primary text-white text-caption">

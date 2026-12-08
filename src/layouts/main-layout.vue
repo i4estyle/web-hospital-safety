@@ -222,9 +222,9 @@ import { NAV_MENU_ITEMS } from '@/constants/role-permissions';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
 import { useNotify } from '@/composables/use-notify';
-import RoleSwitcher from '@/components/base/role-switcher.vue';
-import LocaleSwitcher from '@/components/base/locale-switcher.vue';
-import NotificationDrawer from '@/components/base/notification-drawer.vue';
+import RoleSwitcher from '@/components/layout/role-switcher.vue';
+import LocaleSwitcher from '@/components/layout/locale-switcher.vue';
+import NotificationDrawer from '@/components/layout/notification-drawer.vue';
 import type { NavMenuItem } from '@/types/domain.types';
 
 const router = useRouter();

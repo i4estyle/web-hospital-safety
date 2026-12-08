@@ -1,0 +1,52 @@
+@use './tokens' as *;
+
+.q-table__container {
+  border-radius: 14px;
+  border: 1px solid #e2efe7;
+  background: #ffffff;
+}
+
+.q-table thead tr th {
+  background: #dff1e7;
+  color: $hs-ink;
+  font-weight: 700;
+  font-size: 14.5px;
+  padding: 13px 16px;
+  letter-spacing: 0.01em;
+  border-bottom: 1.5px solid #c3dfd0;
+}
+
+.q-table tbody td {
+  font-size: 15px;
+  color: $hs-ink-body;
+  padding: 13px 16px;
+  line-height: 1.45;
+  border-bottom-color: #edf5f0;
+}
+
+.q-table tbody tr {
+  transition: background-color 140ms ease;
+
+  &:hover {
+    background: #f1faf4;
+  }
+}
+
+.q-table__bottom {
+  font-size: 13.5px;
+  color: $hs-ink-muted;
+  border-top: 1px solid #e6f2eb;
+}
+
+.q-table .q-icon {
+  font-size: 20px;
+}
+
+.q-chip {
+  font-size: 13px;
+  font-weight: 600;
+
+  .q-icon {
+    font-size: 17px;
+  }
+}

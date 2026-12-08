@@ -76,31 +76,43 @@
               {{ t('defects.updatePanelTitle') }} ({{ activeDefect.code }})
             </h2>
 
+            <q-banner
+              v-if="authStore.roleId === 'executive'"
+              dense
+              rounded
+              class="bg-green-1 text-primary text-caption q-mb-md"
+            >
+              <template #avatar>
+                <q-icon name="visibility" color="primary" size="20px" />
+              </template>
+              โหมดติดตามสำหรับผู้บริหาร / ทีมพัฒนาคุณภาพ HA (ดูความคืบหน้าและหลักฐานภาพก่อน–หลังแก้ไข)
+            </q-banner>
+
             <q-form ref="defectFormRef" class="q-gutter-y-md" @submit.prevent="onSaveDefect">
               <q-select
                 v-model="draftStatus"
                 :options="statusOptions"
+                :disable="authStore.roleId === 'executive'"
                 emit-value
                 map-options
                 outlined
-                rounded
                 dense
                 :label="t('defects.statusLabel')"
               />
               <q-input
                 v-model="draftAssignee"
+                :readonly="authStore.roleId === 'executive'"
                 outlined
-                rounded
                 dense
                 :label="t('defects.assigneeLabel')"
                 :rules="[requiredTextRule(3, 120)]"
               />
               <q-input
                 v-model="draftFixDetail"
+                :readonly="authStore.roleId === 'executive'"
                 type="textarea"
                 rows="3"
                 outlined
-                rounded
                 dense
                 :label="t('defects.fixDetailLabel')"
                 :rules="[requiredTextRule(5, 320)]"
@@ -128,7 +140,7 @@
                     class="rounded-borders"
                   />
                   <q-btn
-                    v-else
+                    v-else-if="authStore.roleId !== 'executive'"
                     flat
                     no-caps
                     icon="add_a_photo"
@@ -136,10 +148,14 @@
                     class="hs-btn-outline full-width q-py-lg text-caption"
                     @click="hasAfterPhoto = true"
                   />
+                  <q-banner v-else dense rounded class="bg-grey-2 text-grey-7 text-caption">
+                    รอแนบภาพหลังแก้ไข
+                  </q-banner>
                 </article>
               </section>
 
               <q-btn
+                v-if="authStore.roleId !== 'executive'"
                 type="submit"
                 no-caps
                 unelevated
