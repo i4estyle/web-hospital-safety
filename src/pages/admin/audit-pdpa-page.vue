@@ -64,8 +64,13 @@
         :no-data-label="t('common.noData')"
         wrap-cells
       >
+        <template #body-cell-timestamp="props">
+          <q-td :props="props" class="hs-nowrap hs-tabular">
+            {{ (props.row as AuditLogItem).timestamp }}
+          </q-td>
+        </template>
         <template #body-cell-actor="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-weight-bold text-dark">{{
               (props.row as AuditLogItem).actorName
             }}</span>
@@ -83,7 +88,7 @@
           </q-td>
         </template>
         <template #body-cell-detail="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <q-btn
               flat
               dense
@@ -139,8 +144,18 @@
           :no-data-label="t('common.noData')"
           wrap-cells
         >
+          <template #body-cell-id="props">
+            <q-td :props="props" class="hs-nowrap text-weight-bold text-primary hs-tabular">
+              {{ (props.row as PdpaRequestItem).id }}
+            </q-td>
+          </template>
+          <template #body-cell-date="props">
+            <q-td :props="props" class="hs-nowrap">
+              {{ (props.row as PdpaRequestItem).date }}
+            </q-td>
+          </template>
           <template #body-cell-status="props">
-            <q-td :props="props">
+            <q-td :props="props" class="hs-nowrap">
               <status-badge
                 :tone="(props.row as PdpaRequestItem).status === 'completed' ? 'pass' : 'warn'"
                 :label="
@@ -150,7 +165,7 @@
             </q-td>
           </template>
           <template #body-cell-action="props">
-            <q-td :props="props">
+            <q-td :props="props" class="hs-nowrap">
               <q-btn
                 v-if="(props.row as PdpaRequestItem).status === 'open'"
                 unelevated
@@ -177,20 +192,20 @@
     </section>
 
     <q-dialog v-model="diffDialog">
-      <q-card
-        v-if="selectedLog"
-        class="hs-surface-card"
-        style="min-width: 340px; max-width: 520px; width: 100%"
-      >
-        <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">{{
-            t('audit.colDetail')
-          }}</span>
-          <q-btn flat round dense icon="close" @click="diffDialog = false" />
+      <q-card v-if="selectedLog">
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">{{ t('audit.colDetail') }}</span>
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            aria-label="Close dialog"
+            @click="diffDialog = false"
+          />
         </q-card-section>
-        <q-separator />
-        <q-card-section class="q-gutter-sm">
-          <p class="text-body2 text-weight-bold q-ma-none">{{ selectedLog.activity }}</p>
+        <q-card-section class="column" style="gap: 12px">
+          <p class="text-body1 text-weight-bold q-ma-none">{{ selectedLog.activity }}</p>
           <p class="text-caption text-grey-7 q-ma-none">
             {{ selectedLog.timestamp }} · {{ selectedLog.actorName }} ({{
               selectedLog.hospitalName
@@ -204,13 +219,7 @@
           </q-banner>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn
-            flat
-            no-caps
-            color="primary"
-            :label="t('common.close')"
-            @click="diffDialog = false"
-          />
+          <q-btn flat no-caps :label="t('common.close')" @click="diffDialog = false" />
         </q-card-actions>
       </q-card>
     </q-dialog>

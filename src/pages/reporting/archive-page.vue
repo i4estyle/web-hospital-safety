@@ -17,11 +17,7 @@
           :label="t('archive.bulkExportBtn')"
           :disable="filteredReports.length === 0"
           @click="handleBulkExport"
-        >
-          <q-tooltip class="bg-primary text-white">
-            {{ t('archive.bulkExportBtn') }}
-          </q-tooltip>
-        </q-btn>
+        />
       </nav>
     </section>
 
@@ -95,13 +91,21 @@
         wrap-cells
       >
         <template #body-cell-reportNo="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-weight-bold text-primary">{{
               (props.row as InspectionSession).reportNo
             }}</span>
             <p class="text-caption text-grey-6 q-ma-none">
               {{ (props.row as InspectionSession).id }}
             </p>
+          </q-td>
+        </template>
+        <template #body-cell-approvedAt="props">
+          <q-td :props="props" class="hs-nowrap">
+            {{
+              (props.row as InspectionSession).approvedAt ??
+              (props.row as InspectionSession).inspectedDate
+            }}
           </q-td>
         </template>
         <template #body-cell-hospital="props">
@@ -132,7 +136,7 @@
           </q-td>
         </template>
         <template #body-cell-summary="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-positive text-weight-bold">
               {{ t('dashboard.passLabel') }}
               {{ getSessionCounts((props.row as InspectionSession).id).pass }}
@@ -145,7 +149,7 @@
           </q-td>
         </template>
         <template #body-cell-action="props">
-          <q-td :props="props" class="q-gutter-xs">
+          <q-td :props="props" class="q-gutter-xs hs-nowrap">
             <q-btn
               flat
               dense
@@ -161,6 +165,7 @@
               round
               color="positive"
               icon="table_view"
+              :aria-label="t('report.exportExcel')"
               @click="exportSingleCsv(props.row as InspectionSession)"
             >
               <q-tooltip class="bg-primary text-white">{{ t('report.exportExcel') }}</q-tooltip>
@@ -171,6 +176,7 @@
               round
               color="grey-8"
               icon="picture_as_pdf"
+              :aria-label="t('report.exportPdf')"
               @click="exportSinglePdf(props.row as InspectionSession)"
             >
               <q-tooltip class="bg-primary text-white">{{ t('report.exportPdf') }}</q-tooltip>

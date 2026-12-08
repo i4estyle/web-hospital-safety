@@ -91,7 +91,7 @@
               rounded
               dense
               bg-color="white"
-              :label="t('dashboard.allBuildings')"
+              :aria-label="t('dashboard.allBuildings')"
             >
               <template #prepend>
                 <q-icon name="filter_alt" color="primary" size="18px" />
@@ -356,18 +356,18 @@
             </q-td>
           </template>
           <template #body-cell-measured="props">
-            <q-td :props="props" class="text-negative text-weight-bold hs-tabular">
+            <q-td :props="props" class="text-negative text-weight-bold hs-tabular hs-nowrap">
               {{ props.row.measuredText }}
             </q-td>
           </template>
           <template #body-cell-criteria="props">
             <q-td :props="props">
-              <span class="text-weight-medium block">{{ props.row.criteriaText }}</span>
+              <span class="text-weight-medium block hs-nowrap">{{ props.row.criteriaText }}</span>
               <span class="text-caption text-grey-7">{{ props.row.lawRef }}</span>
             </q-td>
           </template>
           <template #body-cell-status="props">
-            <q-td :props="props">
+            <q-td :props="props" class="hs-nowrap">
               <status-badge
                 :tone="defectTone(props.row.status)"
                 :label="defectStatusLabel(props.row.status)"
@@ -375,8 +375,16 @@
             </q-td>
           </template>
           <template #body-cell-action="props">
-            <q-td :props="props">
-              <q-btn flat round dense icon="visibility" color="primary" @click="openDefectDetail">
+            <q-td :props="props" class="hs-nowrap">
+              <q-btn
+                flat
+                round
+                dense
+                icon="visibility"
+                color="primary"
+                :aria-label="t('common.view')"
+                @click="openDefectDetail"
+              >
                 <q-tooltip class="bg-primary text-white text-caption">
                   {{ t('common.view') }}
                 </q-tooltip>

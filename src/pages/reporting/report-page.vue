@@ -160,7 +160,7 @@
               <q-td
                 :props="props"
                 :class="[
-                  'text-weight-bold hs-tabular',
+                  'text-weight-bold hs-tabular hs-nowrap',
                   props.row.status === 'fail' ? 'text-negative bg-red-1' : 'text-primary',
                 ]"
               >
@@ -171,7 +171,7 @@
               <q-td
                 :props="props"
                 :class="[
-                  'text-weight-bold hs-tabular',
+                  'text-weight-bold hs-tabular hs-nowrap',
                   props.row.status === 'fail' ? 'text-negative' : 'text-primary',
                 ]"
               >
@@ -179,7 +179,7 @@
               </q-td>
             </template>
             <template #body-cell-status="props">
-              <q-td :props="props">
+              <q-td :props="props" class="hs-nowrap">
                 <status-badge
                   :tone="
                     props.row.status === 'pass'

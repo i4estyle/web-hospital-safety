@@ -125,31 +125,30 @@
     </section>
 
     <q-dialog v-model="newSessionDialog" persistent>
-      <q-card class="hs-card q-pa-sm" style="width: min(540px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('sessions.newModalTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-form ref="newFormRef" @submit.prevent="onCreateSession">
-          <q-card-section class="q-gutter-y-md">
+          <q-card-section class="column" style="gap: 14px">
             <q-select
               v-model="draftHospitalId"
               :options="hospitalOptions"
               emit-value
               map-options
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('sessions.selectHospital')"
             />
             <q-input
               v-model="draftArea"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('sessions.selectBuilding')"
               :rules="[requiredTextRule(3, 120)]"
             />
@@ -159,8 +158,8 @@
               emit-value
               map-options
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('sessions.selectInstrument')"
             />
             <q-banner rounded class="bg-green-1 text-primary q-pa-md">
@@ -176,7 +175,7 @@
               />
             </q-banner>
           </q-card-section>
-          <q-card-actions align="right" class="q-pa-md">
+          <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
             <q-btn
               type="submit"
@@ -184,7 +183,7 @@
               unelevated
               :disable="!pdpaAccepted"
               :label="t('sessions.confirmCreate')"
-              class="hs-btn-primary q-px-md"
+              class="hs-btn-primary"
             />
           </q-card-actions>
         </q-form>
@@ -192,19 +191,24 @@
     </q-dialog>
 
     <q-dialog v-model="pdpaInfoDialog">
-      <q-card class="hs-card q-pa-md" style="width: min(500px, 92vw)">
-        <q-card-section>
-          <p class="text-h6 text-weight-bold text-primary q-mt-none">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('sessions.pdpaModalTitle') }}
+          </span>
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
+        </q-card-section>
+        <q-card-section>
+          <p class="text-body2 text-grey-8 q-ma-none" style="line-height: 1.65">
+            {{ t('sessions.pdpaNoticeBody') }}
           </p>
-          <p class="text-body2 text-grey-8">{{ t('sessions.pdpaNoticeBody') }}</p>
         </q-card-section>
         <q-card-actions align="right">
           <q-btn
             v-close-popup
             no-caps
             unelevated
-            class="hs-btn-primary q-px-md"
+            class="hs-btn-primary"
             :label="t('common.close')"
           />
         </q-card-actions>

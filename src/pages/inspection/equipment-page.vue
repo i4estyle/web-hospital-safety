@@ -127,8 +127,18 @@
           class="hs-table"
         >
           <template #body-cell-code="props">
-            <q-td :props="props" class="text-weight-bold text-primary hs-tabular">
+            <q-td :props="props" class="text-weight-bold text-primary hs-tabular hs-nowrap">
               {{ props.row.code }}
+            </q-td>
+          </template>
+          <template #body-cell-assetNo="props">
+            <q-td :props="props" class="hs-tabular hs-nowrap">
+              {{ props.row.assetNo }}
+            </q-td>
+          </template>
+          <template #body-cell-lastCalibrated="props">
+            <q-td :props="props" class="hs-nowrap">
+              {{ props.row.lastCalibrated }}
             </q-td>
           </template>
           <template #body-cell-name="props">
@@ -233,29 +243,28 @@
     </section>
 
     <q-dialog v-model="addDialog" persistent>
-      <q-card class="hs-card q-pa-sm" style="width: min(500px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('equipment.addModalTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-form ref="addFormRef" @submit.prevent="onAddConfirm">
-          <q-card-section class="q-gutter-y-md">
+          <q-card-section class="column" style="gap: 14px">
             <q-input
               v-model="draftCode"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('equipment.colCode')"
               :rules="[uniqueCodeRule(existingCodes)]"
             />
             <q-input
               v-model="draftAssetNo"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('equipment.colAssetNo')"
               :rules="[requiredTextRule(4, 32)]"
             />
@@ -263,34 +272,34 @@
               v-model="draftCategory"
               :options="EQUIPMENT_CATEGORIES"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('criteria.colCategory')"
             />
             <q-input
               v-model="draftName"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('equipment.colName')"
               :rules="[requiredTextRule(3, 120)]"
             />
             <q-input
               v-model="draftLocation"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('equipment.colLocation')"
               :rules="[requiredTextRule(3, 120)]"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-pa-md">
+          <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
             <q-btn
               type="submit"
               no-caps
               unelevated
-              class="hs-btn-primary q-px-md"
+              class="hs-btn-primary"
               :label="t('common.save')"
             />
           </q-card-actions>
@@ -299,16 +308,15 @@
     </q-dialog>
 
     <q-dialog v-model="removeDialog" persistent>
-      <q-card class="hs-card q-pa-sm" style="width: min(480px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-negative">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title text-negative">
             {{ t('equipment.removeModalTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-form ref="removeFormRef" @submit.prevent="onRemoveConfirm">
-          <q-card-section class="q-gutter-y-md">
+          <q-card-section class="column" style="gap: 14px">
             <q-banner rounded class="bg-green-1 text-primary text-caption">
               {{ t('equipment.removeHint') }}
             </q-banner>
@@ -319,8 +327,8 @@
               v-model="removeReason"
               :options="REMOVE_REASONS"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('equipment.removeReasonLabel')"
               :rules="[requiredTextRule(2, 60)]"
             />
@@ -329,22 +337,15 @@
               type="textarea"
               rows="2"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('equipment.removeNoteLabel')"
               :rules="[optionalTextRule(200)]"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-pa-md">
+          <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
-            <q-btn
-              type="submit"
-              no-caps
-              unelevated
-              color="negative"
-              class="rounded-borders q-px-md"
-              :label="t('common.confirm')"
-            />
+            <q-btn type="submit" no-caps unelevated color="negative" :label="t('common.confirm')" />
           </q-card-actions>
         </q-form>
       </q-card>

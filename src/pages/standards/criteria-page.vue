@@ -28,11 +28,7 @@
           icon="add_circle"
           :label="t('criteria.addCriteriaBtn')"
           @click="openAddDialog"
-        >
-          <q-tooltip class="bg-primary text-white">
-            {{ t('criteria.addedCriteriaToast') }}
-          </q-tooltip>
-        </q-btn>
+        />
       </nav>
     </section>
 
@@ -136,7 +132,7 @@
         wrap-cells
       >
         <template #body-cell-code="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-weight-bold text-primary">{{
               (props.row as LegalStandardItem).code
             }}</span>
@@ -146,12 +142,12 @@
           </q-td>
         </template>
         <template #body-cell-category="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             {{ getCategoryLabel((props.row as LegalStandardItem).categoryId) }}
           </q-td>
         </template>
         <template #body-cell-threshold="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-weight-bold text-dark">
               {{ (props.row as LegalStandardItem).threshold }}
             </span>
@@ -161,7 +157,7 @@
           </q-td>
         </template>
         <template #body-cell-status="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <status-badge
               :tone="(props.row as LegalStandardItem).status === 'verified' ? 'pass' : 'warn'"
               :label="
@@ -183,15 +179,21 @@
     </q-card>
 
     <q-dialog v-model="historyDialog">
-      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('criteria.versionHistoryBtn') }} · {{ historyCategoryName }}
           </span>
-          <q-btn flat round dense icon="close" @click="historyDialog = false" />
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            aria-label="Close dialog"
+            @click="historyDialog = false"
+          />
         </q-card-section>
-        <q-separator />
-        <q-card-section class="q-gutter-sm">
+        <q-card-section class="column" style="gap: 12px">
           <q-banner rounded class="bg-green-1 text-primary">
             <template #avatar>
               <q-icon name="verified" color="primary" />
@@ -215,32 +217,33 @@
           </q-banner>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn
-            flat
-            no-caps
-            color="primary"
-            :label="t('common.close')"
-            @click="historyDialog = false"
-          />
+          <q-btn flat no-caps :label="t('common.close')" @click="historyDialog = false" />
         </q-card-actions>
       </q-card>
     </q-dialog>
 
     <q-dialog v-model="addDialog">
-      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 560px; width: 100%">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('criteria.addCriteriaBtn') }}
           </span>
-          <q-btn flat round dense icon="close" @click="addDialog = false" />
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            aria-label="Close dialog"
+            @click="addDialog = false"
+          />
         </q-card-section>
-        <q-separator />
         <q-form ref="criteriaFormRef" @submit.prevent="submitCriteria">
-          <q-card-section class="q-gutter-sm">
+          <q-card-section class="column" style="gap: 14px">
             <q-input
               v-model="newForm.code"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               :label="t('criteria.colCode')"
               placeholder="STD-21"
@@ -250,6 +253,7 @@
               v-model="newForm.categoryId"
               outlined
               dense
+              hide-bottom-space
               emit-value
               map-options
               bg-color="white"
@@ -260,6 +264,7 @@
               v-model="newForm.topic"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               :label="t('criteria.colTopic')"
               :rules="[requiredTextRule(3, 180)]"
@@ -269,6 +274,7 @@
                 v-model="newForm.threshold"
                 outlined
                 dense
+                hide-bottom-space
                 bg-color="white"
                 class="col-12 col-sm-7"
                 :label="t('criteria.colThreshold')"
@@ -279,6 +285,7 @@
                 v-model="newForm.unit"
                 outlined
                 dense
+                hide-bottom-space
                 bg-color="white"
                 class="col-12 col-sm-5"
                 :label="t('criteria.colUnit')"
@@ -290,6 +297,7 @@
               v-model="newForm.lawRef"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               :label="t('criteria.colLaw')"
               :rules="[requiredTextRule(4, 200)]"
@@ -298,6 +306,7 @@
               v-model="newForm.status"
               outlined
               dense
+              hide-bottom-space
               emit-value
               map-options
               bg-color="white"
@@ -305,19 +314,12 @@
               :options="newStatusOptions"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-px-md q-pb-md">
-            <q-btn
-              flat
-              no-caps
-              color="grey-7"
-              :label="t('common.cancel')"
-              @click="addDialog = false"
-            />
+          <q-card-actions align="right">
+            <q-btn flat no-caps :label="t('common.cancel')" @click="addDialog = false" />
             <q-btn
               unelevated
               no-caps
-              rounded
-              color="primary"
+              class="hs-btn-primary"
               type="submit"
               :label="t('common.save')"
             />

@@ -9,32 +9,33 @@
       <section class="row q-col-gutter-md hs-fade-section hs-stagger-1">
         <aside class="col-12 col-md-4">
           <q-card flat class="hs-card q-pa-md">
-            <q-btn-toggle
-              v-model="queueTab"
-              spread
-              no-caps
-              unelevated
-              rounded
-              dense
-              toggle-color="primary"
-              color="green-1"
-              text-color="primary"
-              class="q-mb-md text-caption"
-              :options="[
-                {
-                  label: `${t('approval.tabPending')} (${pendingList.length})`,
-                  value: 'pending-approval',
-                },
-                {
-                  label: `${t('approval.tabReturned')} (${returnedList.length})`,
-                  value: 'returned',
-                },
-                {
-                  label: `${t('approval.tabApproved')} (${approvedList.length})`,
-                  value: 'approved',
-                },
-              ]"
-            />
+            <section class="row q-gutter-xs q-mb-md">
+              <q-chip
+                v-for="tab in [
+                  {
+                    label: `${t('approval.tabPending')} (${pendingList.length})`,
+                    value: 'pending-approval' as const,
+                  },
+                  {
+                    label: `${t('approval.tabReturned')} (${returnedList.length})`,
+                    value: 'returned' as const,
+                  },
+                  {
+                    label: `${t('approval.tabApproved')} (${approvedList.length})`,
+                    value: 'approved' as const,
+                  },
+                ]"
+                :key="tab.value"
+                clickable
+                dense
+                :color="queueTab === tab.value ? 'primary' : 'green-1'"
+                :text-color="queueTab === tab.value ? 'white' : 'primary'"
+                class="q-px-sm text-caption text-weight-bold hs-nowrap"
+                @click="queueTab = tab.value"
+              >
+                {{ tab.label }}
+              </q-chip>
+            </section>
 
             <section class="q-gutter-y-sm">
               <q-card
@@ -83,7 +84,7 @@
           </q-card>
         </aside>
 
-        <main class="col-12 col-md-8">
+        <section class="col-12 col-md-8">
           <q-card v-if="selectedSession" flat class="hs-card q-pa-lg">
             <section class="row q-gutter-xs q-mb-md bg-green-1 rounded-borders q-pa-sm">
               <q-chip
@@ -139,7 +140,7 @@
             <section class="row q-col-gutter-md q-mb-md">
               <article class="col-12 col-sm-6">
                 <q-card flat bordered class="rounded-borders q-pa-sm">
-                  <q-img src="/images/stair-before.svg" ratio="16/9" class="rounded-borders" />
+                  <q-img src="/images/stair-before.svg" :ratio="16 / 9" class="rounded-borders" />
                   <footer class="row items-center justify-between q-mt-xs">
                     <span class="text-caption text-grey-7">ENV-L02: บันไดชั้น 4 (72 Lux)</span>
                     <status-badge tone="pass" label="PDPA ผ่าน" />
@@ -209,27 +210,26 @@
               </template>
             </footer>
           </q-card>
-        </main>
+        </section>
       </section>
     </section>
 
     <q-dialog v-model="returnDialog" persistent>
-      <q-card class="hs-card q-pa-sm" style="width: min(480px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-negative">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title text-negative">
             {{ t('approval.returnModalTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-form ref="returnFormRef" @submit.prevent="onConfirmReturn">
-          <q-card-section class="q-gutter-y-md">
+          <q-card-section class="column" style="gap: 14px">
             <q-select
               v-model="returnReason"
               :options="RETURN_REASONS"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('approval.returnReasonLabel')"
               :rules="[requiredTextRule(2, 100)]"
             />
@@ -238,20 +238,19 @@
               type="textarea"
               rows="3"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('approval.returnCommentLabel')"
               :rules="[requiredTextRule(5, 300)]"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-pa-md">
+          <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
             <q-btn
               type="submit"
               no-caps
               unelevated
               color="negative"
-              class="rounded-borders q-px-md"
               :label="t('approval.returnBtn')"
             />
           </q-card-actions>
@@ -260,45 +259,44 @@
     </q-dialog>
 
     <q-dialog v-model="esignDialog" persistent>
-      <q-card class="hs-card q-pa-sm" style="width: min(480px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('approval.esignModalTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-form ref="esignFormRef" @submit.prevent="onConfirmApprove">
-          <q-card-section class="q-gutter-y-md">
+          <q-card-section class="column" style="gap: 14px">
             <q-banner rounded class="bg-green-1 text-primary text-caption">
               {{ t('approval.esignLegalNote') }}
             </q-banner>
             <q-input
               v-model="signerName"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('approval.esignSignerLabel')"
               :rules="[requiredTextRule(3, 80)]"
             />
             <q-input
               v-model="signerPin"
               outlined
-              rounded
               dense
+              hide-bottom-space
               type="password"
               maxlength="6"
               :label="t('approval.esignPinLabel')"
               :rules="[pinRule()]"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-pa-md">
+          <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
             <q-btn
               type="submit"
               no-caps
               unelevated
-              class="hs-btn-primary q-px-md"
+              class="hs-btn-primary"
               :label="t('approval.approveBtn')"
             />
           </q-card-actions>
@@ -307,14 +305,13 @@
     </q-dialog>
 
     <q-dialog v-model="revisionDialog" persistent>
-      <q-card class="hs-card q-pa-sm" style="width: min(480px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('approval.revisionModalTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-form ref="revFormRef" @submit.prevent="onConfirmRevision">
           <q-card-section>
             <q-input
@@ -322,19 +319,19 @@
               type="textarea"
               rows="3"
               outlined
-              rounded
               dense
+              hide-bottom-space
               :label="t('approval.revisionReasonLabel')"
               :rules="[requiredTextRule(5, 250)]"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-pa-md">
+          <q-card-actions align="right">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
             <q-btn
               type="submit"
               no-caps
               unelevated
-              class="hs-btn-primary q-px-md"
+              class="hs-btn-primary"
               :label="t('common.confirm')"
             />
           </q-card-actions>

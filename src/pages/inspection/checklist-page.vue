@@ -312,14 +312,13 @@
     </section>
 
     <q-dialog v-model="instrumentDialog">
-      <q-card class="hs-card q-pa-sm" style="width: min(480px, 94vw)">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-h6 text-weight-bold text-primary">
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">
             {{ t('checklist.switchInstrumentTitle') }}
           </span>
-          <q-btn v-close-popup flat round dense icon="close" />
+          <q-btn v-close-popup flat round dense icon="close" aria-label="Close dialog" />
         </q-card-section>
-        <q-separator />
         <q-card-section>
           <q-select
             v-model="selectedReplacementInstrument"
@@ -327,16 +326,16 @@
             emit-value
             map-options
             outlined
-            rounded
             dense
+            hide-bottom-space
           />
         </q-card-section>
-        <q-card-actions align="right" class="q-pa-md">
+        <q-card-actions align="right">
           <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
           <q-btn
             no-caps
             unelevated
-            class="hs-btn-primary q-px-md"
+            class="hs-btn-primary"
             :label="t('common.confirm')"
             @click="onReplaceInstrument"
           />

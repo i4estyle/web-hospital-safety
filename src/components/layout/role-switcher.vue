@@ -10,9 +10,6 @@
     menu-anchor="bottom end"
     menu-self="top end"
   >
-    <q-tooltip class="bg-primary text-white text-caption">
-      {{ t('roles.switchRole') }}
-    </q-tooltip>
     <q-list style="min-width: 290px" class="q-py-xs">
       <q-item-label header class="text-caption text-weight-bold text-primary">
         {{ t('roles.switchRole') }} ({{ t('app.demoMode') }})

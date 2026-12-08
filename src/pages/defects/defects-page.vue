@@ -38,8 +38,8 @@
         </q-chip>
       </section>
 
-      <section class="row q-col-gutter-md hs-fade-section hs-stagger-2">
-        <section class="col-12 col-md-7 q-gutter-y-md">
+      <section class="row q-col-gutter-lg hs-fade-section hs-stagger-2">
+        <section class="col-12 col-md-7 column" style="gap: 14px">
           <q-card
             v-for="d in filteredDefects"
             :key="d.id"
@@ -125,7 +125,7 @@
                   </span>
                   <q-img
                     :src="activeDefect.beforePhoto || '/images/stair-before.svg'"
-                    ratio="16/9"
+                    :ratio="16 / 9"
                     class="rounded-borders"
                   />
                 </article>
@@ -136,7 +136,7 @@
                   <q-img
                     v-if="hasAfterPhoto"
                     src="/images/stair-after.svg"
-                    ratio="16/9"
+                    :ratio="16 / 9"
                     class="rounded-borders"
                   />
                   <q-btn

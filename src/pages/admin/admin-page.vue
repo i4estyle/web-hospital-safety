@@ -25,9 +25,7 @@
           icon="restart_alt"
           :label="t('app.resetDemo')"
           @click="handleResetDemo"
-        >
-          <q-tooltip class="bg-primary text-white">{{ t('app.resetDemo') }}</q-tooltip>
-        </q-btn>
+        />
       </nav>
     </section>
 
@@ -87,10 +85,15 @@
         wrap-cells
       >
         <template #body-cell-code="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-weight-bold text-primary">{{
               (props.row as HospitalItem).code
             }}</span>
+          </q-td>
+        </template>
+        <template #body-cell-beds="props">
+          <q-td :props="props" class="hs-nowrap hs-tabular">
+            {{ (props.row as HospitalItem).beds }}
           </q-td>
         </template>
         <template #body-cell-buildingType="props">
@@ -225,14 +228,29 @@
         wrap-cells
       >
         <template #body-cell-code="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <span class="text-weight-bold text-primary">{{
               (props.row as InstrumentItem).code
             }}</span>
           </q-td>
         </template>
+        <template #body-cell-certificateNo="props">
+          <q-td :props="props" class="hs-nowrap hs-tabular">
+            {{ (props.row as InstrumentItem).certificateNo }}
+          </q-td>
+        </template>
+        <template #body-cell-calibratedAt="props">
+          <q-td :props="props" class="hs-nowrap">
+            {{ (props.row as InstrumentItem).calibratedAt }}
+          </q-td>
+        </template>
+        <template #body-cell-expiresAt="props">
+          <q-td :props="props" class="hs-nowrap">
+            {{ (props.row as InstrumentItem).expiresAt }}
+          </q-td>
+        </template>
         <template #body-cell-status="props">
-          <q-td :props="props">
+          <q-td :props="props" class="hs-nowrap">
             <status-badge
               :tone="calibrationTone((props.row as InstrumentItem).status)"
               :label="calibrationLabel((props.row as InstrumentItem).status)"
@@ -250,20 +268,25 @@
     </q-card>
 
     <q-dialog v-model="hospitalDialog">
-      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">{{
-            t('admin.addHospitalBtn')
-          }}</span>
-          <q-btn flat round dense icon="close" @click="hospitalDialog = false" />
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">{{ t('admin.addHospitalBtn') }}</span>
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            aria-label="Close dialog"
+            @click="hospitalDialog = false"
+          />
         </q-card-section>
-        <q-separator />
         <q-form ref="hospitalFormRef" @submit.prevent="submitHospital">
-          <q-card-section class="q-gutter-sm">
+          <q-card-section class="column" style="gap: 14px">
             <q-input
               v-model="hospitalForm.code"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               label="รหัสโรงพยาบาล"
               placeholder="HOSP-RY01"
@@ -273,6 +296,7 @@
               v-model="hospitalForm.name"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               :label="t('archive.colHospital')"
               :rules="[requiredTextRule(3, 140)]"
@@ -281,6 +305,7 @@
               v-model="hospitalForm.beds"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               type="number"
               :label="t('common.beds')"
@@ -297,25 +322,19 @@
               v-model="hospitalForm.buildingsText"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               label="รายชื่ออาคาร (คั่นด้วยเครื่องหมายจุลภาค ,)"
               placeholder="อาคารผู้ป่วยนอก (OPD), อาคารผ่าตัด (OR)"
               :rules="[requiredTextRule(3, 240)]"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-px-md q-pb-md">
-            <q-btn
-              flat
-              no-caps
-              color="grey-7"
-              :label="t('common.cancel')"
-              @click="hospitalDialog = false"
-            />
+          <q-card-actions align="right">
+            <q-btn flat no-caps :label="t('common.cancel')" @click="hospitalDialog = false" />
             <q-btn
               unelevated
               no-caps
-              rounded
-              color="primary"
+              class="hs-btn-primary"
               type="submit"
               :label="t('common.save')"
             />
@@ -325,20 +344,25 @@
     </q-dialog>
 
     <q-dialog v-model="instrumentDialog">
-      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
-        <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">{{
-            t('admin.addInstrumentBtn')
-          }}</span>
-          <q-btn flat round dense icon="close" @click="instrumentDialog = false" />
+      <q-card>
+        <q-card-section class="row items-center justify-between no-wrap">
+          <span class="hs-dialog-title">{{ t('admin.addInstrumentBtn') }}</span>
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            aria-label="Close dialog"
+            @click="instrumentDialog = false"
+          />
         </q-card-section>
-        <q-separator />
         <q-form ref="instrumentFormRef" @submit.prevent="submitInstrument">
-          <q-card-section class="q-gutter-sm">
+          <q-card-section class="column" style="gap: 14px">
             <q-input
               v-model="instrumentForm.code"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               label="รหัสเครื่องมือวัด"
               placeholder="SLM-03"
@@ -348,6 +372,7 @@
               v-model="instrumentForm.name"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               label="ชื่อเครื่องมือตรวจวัด"
               :rules="[requiredTextRule(3, 140)]"
@@ -356,6 +381,7 @@
               v-model="instrumentForm.model"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               label="ยี่ห้อ / รุ่น"
               :rules="[requiredTextRule(2, 100)]"
@@ -364,6 +390,7 @@
               v-model="instrumentForm.certificateNo"
               outlined
               dense
+              hide-bottom-space
               bg-color="white"
               label="เลขที่ใบรับรองสอบเทียบ"
               placeholder="CAL-2569-9901"
@@ -374,6 +401,7 @@
                 v-model="instrumentForm.calibratedAt"
                 outlined
                 dense
+                hide-bottom-space
                 bg-color="white"
                 class="col-12 col-sm-6"
                 label="วันที่สอบเทียบ"
@@ -383,6 +411,7 @@
                 v-model="instrumentForm.expiresAt"
                 outlined
                 dense
+                hide-bottom-space
                 bg-color="white"
                 class="col-12 col-sm-6"
                 label="วันหมดอายุสอบเทียบ"
@@ -393,6 +422,7 @@
               v-model="instrumentForm.status"
               outlined
               dense
+              hide-bottom-space
               emit-value
               map-options
               bg-color="white"
@@ -400,19 +430,12 @@
               :options="calibrationStatusOptions"
             />
           </q-card-section>
-          <q-card-actions align="right" class="q-px-md q-pb-md">
-            <q-btn
-              flat
-              no-caps
-              color="grey-7"
-              :label="t('common.cancel')"
-              @click="instrumentDialog = false"
-            />
+          <q-card-actions align="right">
+            <q-btn flat no-caps :label="t('common.cancel')" @click="instrumentDialog = false" />
             <q-btn
               unelevated
               no-caps
-              rounded
-              color="primary"
+              class="hs-btn-primary"
               type="submit"
               :label="t('common.save')"
             />
