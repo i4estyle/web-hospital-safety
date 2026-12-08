@@ -5,8 +5,8 @@ export type { ToastTone };
 
 interface ToastPreset {
   icon: string;
+  color: string;
   timeout: number;
-  className: string;
 }
 
 interface ActiveToastEntry {
@@ -17,23 +17,23 @@ interface ActiveToastEntry {
 const PRESETS: Record<ToastTone, ToastPreset> = {
   success: {
     icon: 'check_circle',
+    color: 'positive',
     timeout: 2600,
-    className: 'hs-notify-toast hs-toast-success',
   },
   error: {
-    icon: 'cancel',
-    timeout: 3600,
-    className: 'hs-notify-toast hs-toast-error',
+    icon: 'error',
+    color: 'negative',
+    timeout: 3400,
   },
   warning: {
-    icon: 'warning_amber',
-    timeout: 3100,
-    className: 'hs-notify-toast hs-toast-warning',
+    icon: 'warning',
+    color: 'warning',
+    timeout: 3000,
   },
   info: {
     icon: 'info',
+    color: 'primary',
     timeout: 2600,
-    className: 'hs-notify-toast hs-toast-info',
   },
 };
 
@@ -68,20 +68,13 @@ export function dispatchToast(tone: ToastTone, message: string, customIcon?: str
   const dismiss = Notify.create({
     message: normalized,
     icon: customIcon ?? preset.icon,
+    color: preset.color,
+    textColor: 'white',
     position: 'top',
     timeout: preset.timeout,
     progress: true,
     group: false,
-    classes: preset.className,
-    actions: [
-      {
-        icon: 'close',
-        round: true,
-        dense: true,
-        size: 'sm',
-        'aria-label': 'Close notification',
-      },
-    ],
+    classes: 'hs-notify-toast',
     onDismiss: () => {
       const idx = activeQueue.indexOf(entry);
       if (idx !== -1) {
