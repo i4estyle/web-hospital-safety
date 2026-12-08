@@ -279,9 +279,12 @@
               <span class="text-caption text-grey-7">{{ t('report.approverSign') }}</span>
               <p
                 v-if="currentSession.approvedBy"
-                class="text-subtitle2 text-weight-bold text-primary q-my-xs"
+                class="text-subtitle2 text-weight-bold text-primary q-my-xs row items-center no-wrap"
+                style="gap: 6px"
               >
-                {{ currentSession.approvedBy }} ✓ (e-Signature)
+                <span>{{ currentSession.approvedBy }}</span>
+                <q-icon name="verified" color="positive" size="18px" />
+                <span class="text-caption text-positive text-weight-bold">(e-Signature)</span>
               </p>
               <p v-else class="text-body2 text-grey-6 q-my-xs">{{ t('report.awaitingSign') }}</p>
               <span v-if="currentSession.approvedAt" class="text-caption text-positive">

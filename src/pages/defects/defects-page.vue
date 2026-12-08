@@ -13,14 +13,14 @@
         />
       </header>
 
-      <q-banner rounded class="bg-green-1 text-primary q-mb-md hs-fade-section hs-stagger-1">
-        <template #avatar>
-          <q-icon name="shield" color="primary" />
-        </template>
-        <span class="text-weight-medium">
+      <section class="hs-scope-banner q-mb-md hs-fade-section hs-stagger-1">
+        <span class="hs-banner-icon" aria-hidden="true">
+          <q-icon name="verified_user" size="19px" />
+        </span>
+        <span class="text-body2 text-weight-bold text-primary">
           {{ t('defects.scopeBanner', { hospital: currentHospital.name }) }}
         </span>
-      </q-banner>
+      </section>
 
       <section class="row q-gutter-xs q-mb-md hs-fade-section hs-stagger-1">
         <q-chip
