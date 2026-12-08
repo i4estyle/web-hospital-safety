@@ -837,9 +837,19 @@
 }
 
 .hs-profile-avatar-sm {
+  overflow: hidden;
   border: 2px solid rgba(45, 106, 79, 0.24);
   background: #f1f9f4;
   box-shadow: 0 2px 6px rgba(27, 67, 50, 0.1);
+
+  .q-avatar__content,
+  img {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+  }
 }
 
 .hs-avatar-dot {
