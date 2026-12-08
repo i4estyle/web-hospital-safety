@@ -6,7 +6,10 @@
           <h1 class="text-h5 text-weight-bold text-primary q-ma-none">
             {{ t('equipment.title') }}
           </h1>
-          <section v-if="$q.screen.gt.xs" class="row items-center q-gutter-xs q-mt-xs text-caption text-grey-7">
+          <section
+            v-if="$q.screen.gt.xs"
+            class="row items-center q-gutter-xs q-mt-xs text-caption text-grey-7"
+          >
             <span>{{ t('equipment.step1') }}</span>
             <q-icon name="chevron_right" size="14px" />
             <q-chip dense color="green-1" text-color="primary" class="text-weight-bold">
@@ -179,12 +182,7 @@
       </q-card>
 
       <section v-else class="q-gutter-y-sm hs-fade-section hs-stagger-3">
-        <q-card
-          v-for="item in filteredEquipment"
-          :key="item.id"
-          flat
-          class="hs-card q-pa-md"
-        >
+        <q-card v-for="item in filteredEquipment" :key="item.id" flat class="hs-card q-pa-md">
           <header class="row items-center justify-between q-mb-xs">
             <span class="text-caption text-weight-bold text-primary hs-tabular">
               {{ item.code }} · {{ item.assetNo }}
@@ -276,7 +274,13 @@
           </q-card-section>
           <q-card-actions align="right" class="q-pa-md">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
-            <q-btn type="submit" no-caps unelevated class="hs-btn-primary q-px-md" :label="t('common.save')" />
+            <q-btn
+              type="submit"
+              no-caps
+              unelevated
+              class="hs-btn-primary q-px-md"
+              :label="t('common.save')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -321,7 +325,14 @@
           </q-card-section>
           <q-card-actions align="right" class="q-pa-md">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
-            <q-btn type="submit" no-caps unelevated color="negative" class="rounded-borders q-px-md" :label="t('common.confirm')" />
+            <q-btn
+              type="submit"
+              no-caps
+              unelevated
+              color="negative"
+              class="rounded-borders q-px-md"
+              :label="t('common.confirm')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -333,13 +344,13 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QForm, QTableColumn } from 'quasar';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
-import KpiCard from 'src/components/base/kpi-card.vue';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import type { EquipmentItem, EquipmentStatus } from 'src/types/domain.types';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
+import KpiCard from '@/components/base/kpi-card.vue';
+import StatusBadge from '@/components/base/status-badge.vue';
+import type { EquipmentItem, EquipmentStatus } from '@/types/domain.types';
 
 const EQUIPMENT_CATEGORIES = [
   'เครื่องให้สารละลาย (Infusion Pump)',
@@ -412,7 +423,12 @@ const columns = computed<QTableColumn[]>(() => [
   { name: 'assetNo', label: t('equipment.colAssetNo'), field: 'assetNo', align: 'left' },
   { name: 'name', label: t('equipment.colName'), field: 'name', align: 'left' },
   { name: 'location', label: t('equipment.colLocation'), field: 'location', align: 'left' },
-  { name: 'lastCalibrated', label: t('equipment.colCalibration'), field: 'lastCalibrated', align: 'left' },
+  {
+    name: 'lastCalibrated',
+    label: t('equipment.colCalibration'),
+    field: 'lastCalibrated',
+    align: 'left',
+  },
   { name: 'status', label: t('equipment.colStatus'), field: 'status', align: 'center' },
   { name: 'action', label: t('equipment.colAction'), field: 'id', align: 'center' },
 ]);

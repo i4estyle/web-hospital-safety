@@ -1,4 +1,4 @@
-import type { CheckStatus, ChecklistItem } from 'src/types/domain.types';
+import type { CheckStatus, ChecklistItem } from '@/types/domain.types';
 
 export function evaluateChecklistMeasurement(item: ChecklistItem, rawValue: string): CheckStatus {
   const trimmed = rawValue.trim();

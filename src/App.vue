@@ -5,8 +5,8 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import AppLoader from 'src/components/base/app-loader.vue';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import AppLoader from '@/components/base/app-loader.vue';
 
 const authStore = useAuthRoleStore();
 

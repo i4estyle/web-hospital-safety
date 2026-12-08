@@ -1,15 +1,33 @@
 const UNSAFE_CHARS_REGEX = /[<>{};`\\]/;
-const CONTROL_CHARS_REGEX = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/;
 const CODE_FORMAT_REGEX = /^[A-Z0-9-]{3,24}$/;
 const PIN_FORMAT_REGEX = /^\d{6}$/;
 const SSO_USER_REGEX = /^[a-zA-Z0-9._@-]{4,64}$/;
 
+function hasControlChar(raw: string): boolean {
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (
+      (code >= 0 && code <= 8) ||
+      code === 11 ||
+      code === 12 ||
+      (code >= 14 && code <= 31) ||
+      code === 127
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function hasUnsafeInput(raw: string): boolean {
-  return UNSAFE_CHARS_REGEX.test(raw) || CONTROL_CHARS_REGEX.test(raw);
+  return UNSAFE_CHARS_REGEX.test(raw) || hasControlChar(raw);
 }
 
 export function sanitizeText(raw: string): string {
-  return raw.replace(/[<>{};`\\]/g, '').replace(/\s+/g, ' ').trim();
+  return raw
+    .replace(/[<>{};`\\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function validateRequiredText(

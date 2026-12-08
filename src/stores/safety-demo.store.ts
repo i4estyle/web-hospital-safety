@@ -13,9 +13,9 @@ import {
   INITIAL_STANDARDS,
   INITIAL_USERS,
   INSPECTION_CATEGORIES,
-} from 'src/constants/mock-seed';
-import { evaluateChecklistMeasurement } from 'src/utils/criteria-evaluator';
-import { sanitizeText } from 'src/utils/validators';
+} from '@/constants/mock-seed';
+import { evaluateChecklistMeasurement } from '@/utils/criteria-evaluator';
+import { sanitizeText } from '@/utils/validators';
 import type {
   AuditLogItem,
   CheckStatus,
@@ -26,7 +26,6 @@ import type {
   EquipmentStatus,
   HospitalBuildingType,
   HospitalItem,
-  InspectionCategoryId,
   InspectionSession,
   InstrumentItem,
   LegalStandardItem,
@@ -34,7 +33,7 @@ import type {
   PdpaRequestItem,
   RoleId,
   SystemUserItem,
-} from 'src/types/domain.types';
+} from '@/types/domain.types';
 
 const DEMO_STORAGE_KEY = 'hs_demo_data_v1';
 
@@ -430,13 +429,19 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
 
   const updateChecklistDetails = (
     itemId: string,
-    patch: Partial<Pick<ChecklistItem, 'cause' | 'investigating' | 'recommendation' | 'naReason' | 'photoName' | 'photoUrl'>>,
+    patch: Partial<
+      Pick<
+        ChecklistItem,
+        'cause' | 'investigating' | 'recommendation' | 'naReason' | 'photoName' | 'photoUrl'
+      >
+    >,
   ): void => {
     const item = checklist.value.find((c) => c.id === itemId);
     if (!item) return;
     if (patch.cause !== undefined) item.cause = sanitizeText(patch.cause);
     if (patch.investigating !== undefined) item.investigating = patch.investigating;
-    if (patch.recommendation !== undefined) item.recommendation = sanitizeText(patch.recommendation);
+    if (patch.recommendation !== undefined)
+      item.recommendation = sanitizeText(patch.recommendation);
     if (patch.naReason !== undefined) item.naReason = sanitizeText(patch.naReason);
     if (patch.photoName !== undefined) item.photoName = sanitizeText(patch.photoName);
     if (patch.photoUrl !== undefined) item.photoUrl = patch.photoUrl;
@@ -549,7 +554,11 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
     persist();
   };
 
-  const createNewRevision = (sessionId: string, reason: string, actorName: string): InspectionSession | null => {
+  const createNewRevision = (
+    sessionId: string,
+    reason: string,
+    actorName: string,
+  ): InspectionSession | null => {
     const prev = sessions.value.find((s) => s.id === sessionId);
     if (!prev) return null;
     const nextRev = prev.revision + 1;
@@ -580,7 +589,13 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
 
   const updateDefectProgress = (
     defectId: string,
-    patch: { status: DefectStatus; assignee: string; dueDate: string; fixDetail: string; hasAfterPhoto: boolean },
+    patch: {
+      status: DefectStatus;
+      assignee: string;
+      dueDate: string;
+      fixDetail: string;
+      hasAfterPhoto: boolean;
+    },
     actorName: string,
   ): void => {
     const target = defects.value.find((d) => d.id === defectId);
@@ -685,10 +700,7 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
     persist();
   };
 
-  const addInstrument = (
-    payload: Omit<InstrumentItem, 'id'>,
-    actorName: string,
-  ): void => {
+  const addInstrument = (payload: Omit<InstrumentItem, 'id'>, actorName: string): void => {
     instruments.value.unshift({
       ...payload,
       id: `inst-${Date.now()}`,

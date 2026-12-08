@@ -43,7 +43,11 @@
             @click="onExportPdf"
           />
           <q-btn
-            v-if="authStore.roleId === 'inspector' && !currentSession.locked && currentSession.status !== 'pending-approval'"
+            v-if="
+              authStore.roleId === 'inspector' &&
+              !currentSession.locked &&
+              currentSession.status !== 'pending-approval'
+            "
             no-caps
             unelevated
             icon-right="send"
@@ -76,7 +80,8 @@
           <p class="text-body2 text-grey-8 q-mb-sm">
             {{ hospital.name }} ({{
               hospital.buildingType === 'A' ? t('admin.hospitalTypeA') : t('admin.hospitalTypeB')
-            }} · {{ hospital.beds }} {{ t('common.beds') }}) · {{ currentSession.reportNo }} (Rev.{{
+            }}
+            · {{ hospital.beds }} {{ t('common.beds') }}) · {{ currentSession.reportNo }} (Rev.{{
               currentSession.revision
             }})
           </p>
@@ -98,7 +103,9 @@
             </article>
             <article class="col-6 col-sm-3">
               <q-card flat bordered class="rounded-borders q-pa-md bg-green-1">
-                <span class="text-caption text-positive text-weight-bold">{{ t('report.passedStd') }}</span>
+                <span class="text-caption text-positive text-weight-bold">{{
+                  t('report.passedStd')
+                }}</span>
                 <p class="text-h5 text-weight-bold text-positive q-ma-none hs-tabular">
                   {{ passCount }} ({{ passPct }}%)
                 </p>
@@ -106,7 +113,9 @@
             </article>
             <article class="col-6 col-sm-3">
               <q-card flat bordered class="rounded-borders q-pa-md bg-red-1">
-                <span class="text-caption text-negative text-weight-bold">{{ t('report.failedRed') }}</span>
+                <span class="text-caption text-negative text-weight-bold">{{
+                  t('report.failedRed')
+                }}</span>
                 <p class="text-h5 text-weight-bold text-negative q-ma-none hs-tabular">
                   {{ failItems.length }} ({{ failPct }}%)
                 </p>
@@ -167,7 +176,13 @@
             <template #body-cell-status="props">
               <q-td :props="props">
                 <status-badge
-                  :tone="props.row.status === 'pass' ? 'pass' : props.row.status === 'fail' ? 'fail' : 'pending'"
+                  :tone="
+                    props.row.status === 'pass'
+                      ? 'pass'
+                      : props.row.status === 'fail'
+                        ? 'fail'
+                        : 'pending'
+                  "
                   :label="
                     props.row.status === 'pass'
                       ? t('checklist.btnPass')
@@ -199,7 +214,12 @@
           >
             <template #header="props">
               <q-tr :props="props" class="bg-red-1 text-negative">
-                <q-th v-for="col in props.cols" :key="col.name" :props="props" class="text-weight-bold">
+                <q-th
+                  v-for="col in props.cols"
+                  :key="col.name"
+                  :props="props"
+                  class="text-weight-bold"
+                >
                   {{ col.label }}
                 </q-th>
               </q-tr>
@@ -253,11 +273,11 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QTableColumn } from 'quasar';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useExport } from 'src/composables/use-export';
-import { useNotify } from 'src/composables/use-notify';
-import StatusBadge from 'src/components/base/status-badge.vue';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useExport } from '@/composables/use-export';
+import { useNotify } from '@/composables/use-notify';
+import StatusBadge from '@/components/base/status-badge.vue';
 
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
@@ -291,11 +311,15 @@ const failItems = computed(() => reportItems.value.filter((i) => i.status === 'f
 const naCount = computed<number>(() => reportItems.value.filter((i) => i.status === 'na').length);
 
 const passPct = computed<number>(() =>
-  reportItems.value.length === 0 ? 0 : Math.round((passCount.value / reportItems.value.length) * 100),
+  reportItems.value.length === 0
+    ? 0
+    : Math.round((passCount.value / reportItems.value.length) * 100),
 );
 
 const failPct = computed<number>(() =>
-  reportItems.value.length === 0 ? 0 : Math.round((failItems.value.length / reportItems.value.length) * 100),
+  reportItems.value.length === 0
+    ? 0
+    : Math.round((failItems.value.length / reportItems.value.length) * 100),
 );
 
 const reportTone = computed<'locked' | 'info' | 'fail' | 'warn'>(() => {
@@ -323,14 +347,34 @@ const mainColumns = computed<QTableColumn[]>(() => [
 
 const redColumns = computed<QTableColumn[]>(() => [
   { name: 'title', label: t('dashboard.colPoint'), field: 'title', align: 'left' },
-  { name: 'measuredValue', label: t('dashboard.colMeasured'), field: 'measuredValue', align: 'left' },
+  {
+    name: 'measuredValue',
+    label: t('dashboard.colMeasured'),
+    field: 'measuredValue',
+    align: 'left',
+  },
   { name: 'criteriaText', label: t('dashboard.colCriteria'), field: 'criteriaText', align: 'left' },
   { name: 'cause', label: t('checklist.causeLabel'), field: 'cause', align: 'left' },
-  { name: 'recommendation', label: t('checklist.recommendationLabel'), field: 'recommendation', align: 'left' },
+  {
+    name: 'recommendation',
+    label: t('checklist.recommendationLabel'),
+    field: 'recommendation',
+    align: 'left',
+  },
 ]);
 
 const onExportCsv = (): void => {
-  const headers = ['Code', 'Checkpoint', 'Measured', 'Unit', 'Criteria', 'Law Reference', 'Status', 'Cause', 'Recommendation'];
+  const headers = [
+    'Code',
+    'Checkpoint',
+    'Measured',
+    'Unit',
+    'Criteria',
+    'Law Reference',
+    'Status',
+    'Cause',
+    'Recommendation',
+  ];
   const rows = reportItems.value.map((i) => [
     i.code,
     i.title,
@@ -342,7 +386,11 @@ const onExportCsv = (): void => {
     i.cause,
     i.recommendation,
   ]);
-  downloadCsv(`${currentSession.value.reportNo}_Rev${currentSession.value.revision}.csv`, headers, rows);
+  downloadCsv(
+    `${currentSession.value.reportNo}_Rev${currentSession.value.revision}.csv`,
+    headers,
+    rows,
+  );
   showSuccess(t('report.exportedCsvToast'));
 };
 

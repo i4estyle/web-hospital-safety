@@ -31,7 +31,12 @@
         <section class="row items-center justify-between q-col-gutter-md">
           <article class="col-12 col-md-8">
             <section class="row q-gutter-xs q-mb-sm">
-              <q-chip dense class="text-white" style="background: rgba(255, 255, 255, 0.14)" icon="local_hospital">
+              <q-chip
+                dense
+                class="text-white"
+                style="background: rgba(255, 255, 255, 0.14)"
+                icon="local_hospital"
+              >
                 {{ currentHospital.name }} · {{ currentHospital.beds }} {{ t('common.beds') }}
               </q-chip>
               <q-chip dense class="text-white" style="background: rgba(255, 255, 255, 0.14)">
@@ -211,8 +216,14 @@
             <section class="q-gutter-y-md">
               <article v-for="cat in categoryStats" :key="cat.id">
                 <header class="row items-center justify-between q-mb-xs">
-                  <span class="text-body2 text-weight-medium text-primary row items-center q-gutter-x-xs">
-                    <q-icon :name="cat.icon" size="18px" :color="cat.failCount > 0 ? 'negative' : 'primary'" />
+                  <span
+                    class="text-body2 text-weight-medium text-primary row items-center q-gutter-x-xs"
+                  >
+                    <q-icon
+                      :name="cat.icon"
+                      size="18px"
+                      :color="cat.failCount > 0 ? 'negative' : 'primary'"
+                    />
                     <span>{{ locale === 'en-US' ? cat.labelEn : cat.labelTh }}</span>
                   </span>
                   <span
@@ -283,7 +294,9 @@
       <q-card flat class="hs-card hs-fade-section hs-stagger-4">
         <q-card-section class="row items-center justify-between">
           <section class="column">
-            <span class="text-subtitle1 text-weight-bold text-negative row items-center q-gutter-x-xs">
+            <span
+              class="text-subtitle1 text-weight-bold text-negative row items-center q-gutter-x-xs"
+            >
               <q-icon name="error_outline" color="negative" />
               <span>{{ t('dashboard.topRedTitle') }}</span>
             </span>
@@ -338,14 +351,7 @@
           </template>
           <template #body-cell-action="props">
             <q-td :props="props">
-              <q-btn
-                flat
-                round
-                dense
-                icon="visibility"
-                color="primary"
-                @click="openDefectDetail"
-              >
+              <q-btn flat round dense icon="visibility" color="primary" @click="openDefectDetail">
                 <q-tooltip class="bg-primary text-white text-caption">
                   {{ t('common.view') }}
                 </q-tooltip>
@@ -363,12 +369,12 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { QTableColumn } from 'quasar';
-import { INSPECTION_CATEGORIES } from 'src/constants/mock-seed';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import KpiCard from 'src/components/base/kpi-card.vue';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import type { DefectStatus } from 'src/types/domain.types';
+import { INSPECTION_CATEGORIES } from '@/constants/mock-seed';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import KpiCard from '@/components/base/kpi-card.vue';
+import StatusBadge from '@/components/base/status-badge.vue';
+import type { DefectStatus } from '@/types/domain.types';
 
 const router = useRouter();
 const { t, locale } = useI18n();
@@ -427,9 +433,7 @@ const fixPercent = computed<number>(() => {
   return Math.round((fixedOrProgressCount.value / hospitalDefects.value.length) * 100);
 });
 
-const approvedSessions = computed(() =>
-  demoStore.sessions.filter((s) => s.status === 'approved'),
-);
+const approvedSessions = computed(() => demoStore.sessions.filter((s) => s.status === 'approved'));
 
 const pendingSessions = computed(() =>
   demoStore.sessions.filter((s) => s.status === 'pending-approval'),

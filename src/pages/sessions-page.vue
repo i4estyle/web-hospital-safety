@@ -70,10 +70,7 @@
             <article class="col-12 col-md-7">
               <section class="row items-center q-gutter-xs q-mb-xs">
                 <status-badge tone="info" :label="session.id" />
-                <status-badge
-                  :tone="sessionTone(session.status)"
-                  :label="sessionLabel(session)"
-                />
+                <status-badge :tone="sessionTone(session.status)" :label="sessionLabel(session)" />
                 <status-badge
                   v-if="redCountForSession(session.id) > 0"
                   tone="fail"
@@ -89,7 +86,8 @@
                 }})
               </h2>
               <p class="text-body2 text-grey-7 q-ma-none">
-                {{ session.areaSummary }} · {{ session.inspectorName }} · {{ session.inspectedDate }}
+                {{ session.areaSummary }} · {{ session.inspectorName }} ·
+                {{ session.inspectedDate }}
               </p>
             </article>
 
@@ -202,7 +200,13 @@
           <p class="text-body2 text-grey-8">{{ t('sessions.pdpaNoticeBody') }}</p>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn v-close-popup no-caps unelevated class="hs-btn-primary q-px-md" :label="t('common.close')" />
+          <q-btn
+            v-close-popup
+            no-caps
+            unelevated
+            class="hs-btn-primary q-px-md"
+            :label="t('common.close')"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -214,12 +218,12 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { QForm } from 'quasar';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import type { InspectionSession, SessionStatus } from 'src/types/domain.types';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
+import StatusBadge from '@/components/base/status-badge.vue';
+import type { InspectionSession, SessionStatus } from '@/types/domain.types';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -282,7 +286,8 @@ const sessionTone = (status: SessionStatus): 'warn' | 'info' | 'locked' | 'fail'
 
 const sessionLabel = (session: InspectionSession): string => {
   if (session.status === 'in-progress') return t('report.draftBadge');
-  if (session.status === 'pending-approval') return `${t('report.pendingBadge')} (Rev.${session.revision})`;
+  if (session.status === 'pending-approval')
+    return `${t('report.pendingBadge')} (Rev.${session.revision})`;
   if (session.status === 'approved') return `${t('report.lockedBadge')} (Rev.${session.revision})`;
   return t('report.returnedBadge');
 };

@@ -57,7 +57,10 @@
                   : `${t('admin.calValid')} (${inst.expiresAt})`
               }}
             </q-chip>
-            <span v-if="hasExpiredInstrument" class="text-caption text-negative text-weight-bold q-ml-xs">
+            <span
+              v-if="hasExpiredInstrument"
+              class="text-caption text-negative text-weight-bold q-ml-xs"
+            >
               {{ t('checklist.calibrationExpiredWarn') }}
             </span>
           </section>
@@ -88,12 +91,7 @@
           @click="activeCategory = cat.id"
         >
           {{ locale === 'en-US' ? cat.shortEn : cat.shortTh }}
-          <q-badge
-            v-if="failCountByCategory(cat.id) > 0"
-            rounded
-            color="negative"
-            class="q-ml-xs"
-          >
+          <q-badge v-if="failCountByCategory(cat.id) > 0" rounded color="negative" class="q-ml-xs">
             {{ failCountByCategory(cat.id) }}
           </q-badge>
         </q-chip>
@@ -208,7 +206,13 @@
                     class="hs-btn-outline q-px-sm"
                     @click="attachMockPhoto(item)"
                   />
-                  <q-chip dense color="red-1" text-color="negative" icon="privacy_tip" class="text-caption">
+                  <q-chip
+                    dense
+                    color="red-1"
+                    text-color="negative"
+                    icon="privacy_tip"
+                    class="text-caption"
+                  >
                     {{ t('checklist.pdpaPhotoTag') }}
                   </q-chip>
                 </article>
@@ -226,7 +230,12 @@
           </section>
 
           <transition name="hs-slide-expand">
-            <q-card v-if="item.status === 'fail'" flat bordered class="bg-white rounded-borders q-pa-md q-mt-sm">
+            <q-card
+              v-if="item.status === 'fail'"
+              flat
+              bordered
+              class="bg-white rounded-borders q-pa-md q-mt-sm"
+            >
               <header class="row items-center justify-between q-mb-xs">
                 <span class="text-caption text-weight-bold text-negative">
                   {{ t('checklist.causeLabel') }} *
@@ -237,7 +246,9 @@
                   size="sm"
                   color="negative"
                   :label="t('checklist.investigatingCheck')"
-                  @update:model-value="demoStore.updateChecklistDetails(item.id, { investigating: Boolean($event) })"
+                  @update:model-value="
+                    demoStore.updateChecklistDetails(item.id, { investigating: Boolean($event) })
+                  "
                 />
               </header>
               <q-input
@@ -250,7 +261,9 @@
                 :disable="item.investigating"
                 :rules="item.investigating ? [] : [requiredTextRule(3, 300)]"
                 class="q-mb-sm"
-                @update:model-value="demoStore.updateChecklistDetails(item.id, { cause: String($event ?? '') })"
+                @update:model-value="
+                  demoStore.updateChecklistDetails(item.id, { cause: String($event ?? '') })
+                "
               />
               <span class="text-caption text-weight-bold text-negative block q-mb-xs">
                 {{ t('checklist.recommendationLabel') }} *
@@ -263,9 +276,15 @@
                 rounded
                 dense
                 :rules="[requiredTextRule(3, 300)]"
-                @update:model-value="demoStore.updateChecklistDetails(item.id, { recommendation: String($event ?? '') })"
+                @update:model-value="
+                  demoStore.updateChecklistDetails(item.id, {
+                    recommendation: String($event ?? ''),
+                  })
+                "
               />
-              <p class="text-caption text-negative q-mt-sm q-mb-none row items-center q-gutter-x-xs">
+              <p
+                class="text-caption text-negative q-mt-sm q-mb-none row items-center q-gutter-x-xs"
+              >
                 <q-icon name="notifications_active" size="16px" />
                 <span>{{ t('checklist.autoNotifyNote') }}</span>
               </p>
@@ -282,7 +301,9 @@
                 bg-color="grey-1"
                 :label="t('checklist.naReasonLabel')"
                 :rules="[requiredTextRule(3, 200)]"
-                @update:model-value="demoStore.updateChecklistDetails(item.id, { naReason: String($event ?? '') })"
+                @update:model-value="
+                  demoStore.updateChecklistDetails(item.id, { naReason: String($event ?? '') })
+                "
               />
             </section>
           </transition>
@@ -329,15 +350,15 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { INSPECTION_CATEGORIES } from 'src/constants/mock-seed';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
-import { isChecklistRedAlertValid } from 'src/utils/criteria-evaluator';
-import { validateNumericMeasurement } from 'src/utils/validators';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import type { CheckStatus, ChecklistItem, InspectionCategoryId } from 'src/types/domain.types';
+import { INSPECTION_CATEGORIES } from '@/constants/mock-seed';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
+import { isChecklistRedAlertValid } from '@/utils/criteria-evaluator';
+import { validateNumericMeasurement } from '@/utils/validators';
+import StatusBadge from '@/components/base/status-badge.vue';
+import type { CheckStatus, ChecklistItem, InspectionCategoryId } from '@/types/domain.types';
 
 const router = useRouter();
 const { t, locale } = useI18n();
@@ -368,9 +389,7 @@ const failCount = computed<number>(
   () => sessionItems.value.filter((c) => c.status === 'fail').length,
 );
 
-const naCount = computed<number>(
-  () => sessionItems.value.filter((c) => c.status === 'na').length,
-);
+const naCount = computed<number>(() => sessionItems.value.filter((c) => c.status === 'na').length);
 
 const evaluatedCount = computed<number>(() => passCount.value + failCount.value + naCount.value);
 

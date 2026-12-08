@@ -1,5 +1,10 @@
 <template>
-  <q-dialog :model-value="modelValue" position="right" full-height @update:model-value="emit('update:modelValue', $event)">
+  <q-dialog
+    :model-value="modelValue"
+    position="right"
+    full-height
+    @update:model-value="emit('update:modelValue', $event)"
+  >
     <q-card style="width: min(400px, 94vw)" class="column no-wrap">
       <q-card-section class="row items-center justify-between bg-green-1">
         <span class="text-subtitle1 text-weight-bold text-primary">
@@ -29,11 +34,29 @@
             <q-item-section avatar>
               <q-avatar
                 size="36px"
-                :color="item.type === 'red-alert' ? 'red-1' : item.type === 'calibration' ? 'amber-1' : 'green-2'"
-                :text-color="item.type === 'red-alert' ? 'negative' : item.type === 'calibration' ? 'warning' : 'primary'"
+                :color="
+                  item.type === 'red-alert'
+                    ? 'red-1'
+                    : item.type === 'calibration'
+                      ? 'amber-1'
+                      : 'green-2'
+                "
+                :text-color="
+                  item.type === 'red-alert'
+                    ? 'negative'
+                    : item.type === 'calibration'
+                      ? 'warning'
+                      : 'primary'
+                "
               >
                 <q-icon
-                  :name="item.type === 'red-alert' ? 'warning' : item.type === 'calibration' ? 'build' : 'description'"
+                  :name="
+                    item.type === 'red-alert'
+                      ? 'warning'
+                      : item.type === 'calibration'
+                        ? 'build'
+                        : 'description'
+                  "
                   size="18px"
                 />
               </q-avatar>
@@ -59,9 +82,9 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import type { NotificationItem } from 'src/types/domain.types';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import type { NotificationItem } from '@/types/domain.types';
 
 defineProps<{
   modelValue: boolean;

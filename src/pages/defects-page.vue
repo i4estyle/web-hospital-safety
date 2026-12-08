@@ -66,9 +66,7 @@
               {{ d.title }} ({{ d.measuredText }} / {{ d.criteriaText }})
             </h2>
             <p class="text-body2 text-grey-8 q-mb-xs">{{ d.recommendation }}</p>
-            <span class="text-caption text-grey-6">
-              {{ d.assignee }} · {{ d.dueDate }}
-            </span>
+            <span class="text-caption text-grey-6"> {{ d.assignee }} · {{ d.dueDate }} </span>
           </q-card>
         </section>
 
@@ -161,13 +159,13 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QForm } from 'quasar';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useExport } from 'src/composables/use-export';
-import { useNotify } from 'src/composables/use-notify';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import type { DefectItem, DefectStatus } from 'src/types/domain.types';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useExport } from '@/composables/use-export';
+import { useNotify } from '@/composables/use-notify';
+import StatusBadge from '@/components/base/status-badge.vue';
+import type { DefectItem, DefectStatus } from '@/types/domain.types';
 
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
@@ -240,7 +238,7 @@ const statusOptions = computed(() => {
     { label: t('defects.fixedPendingVerify'), value: 'fixed-pending-verify' as DefectStatus },
   ];
   if (authStore.roleId === 'inspector') {
-    base.push({ label: t('defects.closed'), value: 'closed' as DefectStatus });
+    base.push({ label: t('defects.closed'), value: 'closed' });
   }
   return base;
 });

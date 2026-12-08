@@ -1,4 +1,4 @@
-import { defineRouter } from '#q-app/wrappers';
+import { defineRouter } from '#q-app';
 import {
   createMemoryHistory,
   createRouter,
@@ -7,8 +7,8 @@ import {
 } from 'vue-router';
 import { Notify } from 'quasar';
 import routes from './routes';
-import { canRoleAccessPath, ROLE_PROFILES } from 'src/constants/role-permissions';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { canRoleAccessPath, ROLE_PROFILES } from '@/constants/role-permissions';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
 
 export default defineRouter(function ({ store }) {
   const createHistory = process.env.SERVER

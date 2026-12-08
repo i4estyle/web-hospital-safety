@@ -28,37 +28,31 @@
     <section class="row q-col-gutter-md q-mb-md hs-fade-up hs-stagger-1">
       <article class="col-12 col-sm-6 col-md-3">
         <kpi-card
-          :label="t('dashboard.kpiApproved')"
-          :value="approvedSessions.length"
-          :unit="t('dashboard.reportsUnit')"
+          :title="t('dashboard.kpiApproved')"
+          :value="`${approvedSessions.length} ${t('dashboard.reportsUnit')}`"
           icon="verified"
-          accent="primary"
         />
       </article>
       <article class="col-12 col-sm-6 col-md-3">
         <kpi-card
-          :label="t('archive.latestOnly')"
-          :value="latestApprovedCount"
-          :unit="t('dashboard.reportsUnit')"
+          :title="t('archive.latestOnly')"
+          :value="`${latestApprovedCount} ${t('dashboard.reportsUnit')}`"
           icon="lock"
-          accent="green"
         />
       </article>
       <article class="col-12 col-sm-6 col-md-3">
         <kpi-card
-          :label="t('dashboard.kpiPassRate')"
+          :title="t('dashboard.kpiPassRate')"
           :value="`${passRatePercent}%`"
           icon="check_circle"
-          accent="green"
         />
       </article>
       <article class="col-12 col-sm-6 col-md-3">
         <kpi-card
-          :label="t('dashboard.kpiRedAlerts')"
-          :value="openRedCount"
-          :unit="t('dashboard.itemsUnit')"
+          :title="t('dashboard.kpiRedAlerts')"
+          :value="`${openRedCount} ${t('dashboard.itemsUnit')}`"
           icon="warning"
-          accent="red"
+          :danger="openRedCount > 0"
         />
       </article>
     </section>
@@ -111,8 +105,12 @@
       >
         <template #body-cell-reportNo="props">
           <q-td :props="props">
-            <span class="text-weight-bold text-primary">{{ (props.row as InspectionSession).reportNo }}</span>
-            <p class="text-caption text-grey-6 q-ma-none">{{ (props.row as InspectionSession).id }}</p>
+            <span class="text-weight-bold text-primary">{{
+              (props.row as InspectionSession).reportNo
+            }}</span>
+            <p class="text-caption text-grey-6 q-ma-none">
+              {{ (props.row as InspectionSession).id }}
+            </p>
           </q-td>
         </template>
         <template #body-cell-hospital="props">
@@ -137,18 +135,21 @@
         <template #body-cell-version="props">
           <q-td :props="props">
             <q-chip dense color="green-1" text-color="primary" class="text-weight-bold">
-              Rev.{{ (props.row as InspectionSession).revision }} · {{ (props.row as InspectionSession).formVersion }}
+              Rev.{{ (props.row as InspectionSession).revision }} ·
+              {{ (props.row as InspectionSession).formVersion }}
             </q-chip>
           </q-td>
         </template>
         <template #body-cell-summary="props">
           <q-td :props="props">
             <span class="text-positive text-weight-bold">
-              {{ t('dashboard.passLabel') }} {{ getSessionCounts((props.row as InspectionSession).id).pass }}
+              {{ t('dashboard.passLabel') }}
+              {{ getSessionCounts((props.row as InspectionSession).id).pass }}
             </span>
             <span class="q-mx-xs text-grey-5">/</span>
             <span class="text-negative text-weight-bold">
-              {{ t('dashboard.failLabel') }} {{ getSessionCounts((props.row as InspectionSession).id).fail }}
+              {{ t('dashboard.failLabel') }}
+              {{ getSessionCounts((props.row as InspectionSession).id).fail }}
             </span>
           </q-td>
         </template>
@@ -195,14 +196,14 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { QTableColumn } from 'quasar';
-import KpiCard from 'src/components/base/kpi-card.vue';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useExport } from 'src/composables/use-export';
-import { useNotify } from 'src/composables/use-notify';
-import type { InspectionSession } from 'src/types/domain.types';
+import KpiCard from '@/components/base/kpi-card.vue';
+import StatusBadge from '@/components/base/status-badge.vue';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useExport } from '@/composables/use-export';
+import { useNotify } from '@/composables/use-notify';
+import type { InspectionSession } from '@/types/domain.types';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -213,17 +214,17 @@ const { downloadCsv, printReportPdf } = useExport();
 const notify = useNotify();
 
 const isHospitalScoped = computed<boolean>(
-  () => auth.currentRole === 'hospital' || auth.currentRole === 'executive',
+  () => auth.roleId === 'hospital' || auth.roleId === 'executive',
 );
 
 const searchQuery = ref<string>('');
-const hospitalFilter = ref<string>(isHospitalScoped.value ? auth.selectedHospitalId : 'all');
+const hospitalFilter = ref<string>(isHospitalScoped.value ? auth.hospitalId : 'all');
 const latestOnly = ref<boolean>(true);
 
 watch(
-  () => [auth.currentRole, auth.selectedHospitalId],
+  () => [auth.roleId, auth.hospitalId],
   () => {
-    hospitalFilter.value = isHospitalScoped.value ? auth.selectedHospitalId : 'all';
+    hospitalFilter.value = isHospitalScoped.value ? auth.hospitalId : 'all';
   },
 );
 
@@ -235,7 +236,7 @@ const hospitalOptions = computed(() => [
 const approvedSessions = computed<InspectionSession[]>(() =>
   store.sessions.filter((s) => {
     if (s.status !== 'approved') return false;
-    if (isHospitalScoped.value && s.hospitalId !== auth.selectedHospitalId) return false;
+    if (isHospitalScoped.value && s.hospitalId !== auth.hospitalId) return false;
     return true;
   }),
 );
@@ -289,10 +290,26 @@ const openRedCount = computed<number>(
 );
 
 const columns = computed<QTableColumn<InspectionSession>[]>(() => [
-  { name: 'reportNo', label: t('archive.colReportNo'), field: 'reportNo', align: 'left', sortable: true },
+  {
+    name: 'reportNo',
+    label: t('archive.colReportNo'),
+    field: 'reportNo',
+    align: 'left',
+    sortable: true,
+  },
   { name: 'hospital', label: t('archive.colHospital'), field: 'hospitalId', align: 'left' },
-  { name: 'approvedAt', label: t('archive.colApprovedAt'), field: (r) => r.approvedAt ?? r.inspectedDate, align: 'left' },
-  { name: 'approver', label: t('archive.colApprover'), field: (r) => r.approvedBy ?? '-', align: 'left' },
+  {
+    name: 'approvedAt',
+    label: t('archive.colApprovedAt'),
+    field: (r) => r.approvedAt ?? r.inspectedDate,
+    align: 'left',
+  },
+  {
+    name: 'approver',
+    label: t('archive.colApprover'),
+    field: (r) => r.approvedBy ?? '-',
+    align: 'left',
+  },
   { name: 'version', label: t('archive.colVersion'), field: 'revision', align: 'center' },
   { name: 'summary', label: t('archive.colSummary'), field: 'status', align: 'center' },
   { name: 'action', label: t('archive.colAction'), field: 'id', align: 'right' },
@@ -332,13 +349,13 @@ const exportSingleCsv = (session: InspectionSession): void => {
       ],
     ],
   );
-  notify.success(t('report.exportedCsvToast'));
+  notify.showSuccess(t('report.exportedCsvToast'));
 };
 
 const exportSinglePdf = (session: InspectionSession): void => {
   store.activeSessionId = session.id;
   printReportPdf();
-  notify.info(t('report.exportedPdfToast'));
+  notify.showInfo(t('report.exportedPdfToast'));
 };
 
 const handleBulkExport = (): void => {
@@ -358,6 +375,6 @@ const handleBulkExport = (): void => {
     ['Report No', 'Hospital', 'Approved Date', 'Approver', 'Version', 'Summary'],
     rows,
   );
-  notify.success(t('archive.bulkExportToast', { count: rows.length }));
+  notify.showSuccess(t('archive.bulkExportToast', { count: rows.length }));
 };
 </script>

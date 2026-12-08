@@ -10,18 +10,10 @@
   >
     <q-card-section class="q-pa-md">
       <header class="row items-center justify-between no-wrap q-mb-sm">
-        <span
-          :class="[
-            'text-caption text-weight-bold',
-            danger ? 'text-negative' : 'text-grey-7',
-          ]"
-        >
+        <span :class="['text-caption text-weight-bold', danger ? 'text-negative' : 'text-grey-7']">
           {{ title }}
         </span>
-        <q-avatar
-          size="34px"
-          :style="{ backgroundColor: iconBg, color: iconColor }"
-        >
+        <q-avatar size="34px" :style="{ backgroundColor: iconBg, color: iconColor }">
           <q-icon :name="icon" size="18px" />
         </q-avatar>
       </header>

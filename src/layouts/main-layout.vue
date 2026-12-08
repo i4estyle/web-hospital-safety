@@ -14,12 +14,7 @@
         />
 
         <q-toolbar-title class="row items-center q-gutter-x-sm no-wrap">
-          <q-avatar
-            v-if="$q.screen.lt.md"
-            size="34px"
-            color="primary"
-            text-color="white"
-          >
+          <q-avatar v-if="$q.screen.lt.md" size="34px" color="primary" text-color="white">
             <q-icon name="verified_user" size="18px" />
           </q-avatar>
           <section class="column">
@@ -185,7 +180,7 @@
     </q-drawer>
 
     <q-page-container>
-      <router-view v-slot="{ Component }">
+      <router-view #default="{ Component }">
         <transition name="hs-route" mode="out-in">
           <component :is="Component" />
         </transition>
@@ -220,14 +215,14 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { NAV_MENU_ITEMS } from 'src/constants/role-permissions';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useNotify } from 'src/composables/use-notify';
-import RoleSwitcher from 'src/components/base/role-switcher.vue';
-import LocaleSwitcher from 'src/components/base/locale-switcher.vue';
-import NotificationDrawer from 'src/components/base/notification-drawer.vue';
-import type { NavMenuItem } from 'src/types/domain.types';
+import { NAV_MENU_ITEMS } from '@/constants/role-permissions';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useNotify } from '@/composables/use-notify';
+import RoleSwitcher from '@/components/base/role-switcher.vue';
+import LocaleSwitcher from '@/components/base/locale-switcher.vue';
+import NotificationDrawer from '@/components/base/notification-drawer.vue';
+import type { NavMenuItem } from '@/types/domain.types';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -255,9 +250,8 @@ const mobileNavItems = computed<NavMenuItem[]>(() => visibleMenuItems.value.slic
 
 const openDefectCount = computed<number>(
   () =>
-    demoStore.defects.filter(
-      (d) => d.hospitalId === authStore.hospitalId && d.status !== 'closed',
-    ).length,
+    demoStore.defects.filter((d) => d.hospitalId === authStore.hospitalId && d.status !== 'closed')
+      .length,
 );
 
 const pendingApprovalCount = computed<number>(
@@ -265,8 +259,7 @@ const pendingApprovalCount = computed<number>(
 );
 
 const unreadCount = computed<number>(
-  () =>
-    demoStore.notifications.filter((n) => !n.read && n.roles.includes(authStore.roleId)).length,
+  () => demoStore.notifications.filter((n) => !n.read && n.roles.includes(authStore.roleId)).length,
 );
 
 const onHospitalChange = (val: string): void => {

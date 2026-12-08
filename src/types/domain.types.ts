@@ -3,12 +3,7 @@ export type RoleId = 'inspector' | 'hospital' | 'approver' | 'executive' | 'admi
 export type HospitalBuildingType = 'A' | 'B';
 
 export type InspectionCategoryId =
-  | 'building'
-  | 'electrical'
-  | 'medical-gas'
-  | 'medical-device'
-  | 'environment'
-  | 'water';
+  'building' | 'electrical' | 'medical-gas' | 'medical-device' | 'environment' | 'water';
 
 export type CheckStatus = 'pass' | 'fail' | 'pending' | 'na';
 

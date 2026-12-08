@@ -11,7 +11,7 @@ import type {
   NotificationItem,
   PdpaRequestItem,
   SystemUserItem,
-} from 'src/types/domain.types';
+} from '@/types/domain.types';
 
 export interface CategoryMeta {
   id: InspectionCategoryId;
@@ -599,7 +599,8 @@ export const INITIAL_CHECKLIST: ChecklistItem[] = [
     status: 'fail',
     cause: 'หลอดไฟ LED บริเวณชานพักบันไดชั้น 4 ชำรุด 2 ดวง และฝาครอบโคมขุ่นมัว',
     investigating: false,
-    recommendation: 'เปลี่ยนหลอดไฟ LED 18W ทดแทนจำนวน 2 ดวง ทำความสะอาดฝาครอบโคม และตรวจวัดซ้ำให้ได้ ≥ 100 Lux ภายใน 7 วัน',
+    recommendation:
+      'เปลี่ยนหลอดไฟ LED 18W ทดแทนจำนวน 2 ดวง ทำความสะอาดฝาครอบโคม และตรวจวัดซ้ำให้ได้ ≥ 100 Lux ภายใน 7 วัน',
     naReason: '',
     photoUrl: '/images/stair-before.svg',
     photoName: 'stairway_fl4.jpg',
@@ -755,7 +756,8 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     criteriaText: '≥ 100 Lux',
     lawRef: 'ประกาศกรมสวัสดิการฯ 2561',
     cause: 'หลอดไฟ LED บริเวณชานพักบันไดชั้น 4 ชำรุด 2 ดวง และฝาครอบโคมขุ่นมัว',
-    recommendation: 'เปลี่ยนหลอดไฟ LED 18W ทดแทนจำนวน 2 ดวง ทำความสะอาดฝาครอบโคม และตรวจวัดซ้ำภายใน 7 วัน',
+    recommendation:
+      'เปลี่ยนหลอดไฟ LED 18W ทดแทนจำนวน 2 ดวง ทำความสะอาดฝาครอบโคม และตรวจวัดซ้ำภายใน 7 วัน',
     status: 'in-progress',
     assignee: 'นายวิชัย ช่างไฟฟ้า',
     dueDate: '21 พ.ย. 2569',

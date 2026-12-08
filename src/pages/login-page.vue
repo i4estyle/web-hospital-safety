@@ -35,8 +35,12 @@
             <q-card flat class="hs-hero-glass q-pa-md q-mb-md" style="border-radius: 16px">
               <section class="row q-col-gutter-md">
                 <article class="col-4">
-                  <span class="text-caption" style="opacity: 0.8">{{ t('login.statCategories') }}</span>
-                  <p class="text-h5 text-weight-bold q-ma-none">{{ t('login.statCategoriesVal') }}</p>
+                  <span class="text-caption" style="opacity: 0.8">{{
+                    t('login.statCategories')
+                  }}</span>
+                  <p class="text-h5 text-weight-bold q-ma-none">
+                    {{ t('login.statCategoriesVal') }}
+                  </p>
                 </article>
                 <article class="col-4">
                   <span class="text-caption" style="opacity: 0.8">{{ t('login.statItems') }}</span>
@@ -87,7 +91,9 @@
             <section class="row q-col-gutter-sm text-center q-mt-sm">
               <article class="col-4 hs-hero-glass rounded-borders q-pa-xs">
                 <p class="text-subtitle1 text-weight-bold q-ma-none">6</p>
-                <span class="text-caption" style="opacity: 0.85">{{ t('login.statCategories') }}</span>
+                <span class="text-caption" style="opacity: 0.85">{{
+                  t('login.statCategories')
+                }}</span>
               </article>
               <article class="col-4 hs-hero-glass rounded-borders q-pa-xs">
                 <p class="text-subtitle1 text-weight-bold q-ma-none">40</p>
@@ -196,7 +202,12 @@
                 </q-select>
 
                 <section class="row items-center justify-between">
-                  <q-checkbox v-model="rememberMe" dense :label="t('login.rememberMe')" color="primary" />
+                  <q-checkbox
+                    v-model="rememberMe"
+                    dense
+                    :label="t('login.rememberMe')"
+                    color="primary"
+                  />
                   <q-btn
                     flat
                     dense
@@ -264,13 +275,13 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { QForm } from 'quasar';
-import { ROLE_ORDER, ROLE_PROFILES } from 'src/constants/role-permissions';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
-import LocaleSwitcher from 'src/components/base/locale-switcher.vue';
-import type { RoleId } from 'src/types/domain.types';
+import { ROLE_ORDER, ROLE_PROFILES } from '@/constants/role-permissions';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
+import LocaleSwitcher from '@/components/base/locale-switcher.vue';
+import type { RoleId } from '@/types/domain.types';
 
 const router = useRouter();
 const { t, locale } = useI18n();

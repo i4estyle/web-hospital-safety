@@ -31,7 +31,11 @@
       </nav>
     </section>
 
-    <q-card v-if="activeTab === 'audit'" flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-1">
+    <q-card
+      v-if="activeTab === 'audit'"
+      flat
+      class="hs-surface-card q-pa-md hs-fade-up hs-stagger-1"
+    >
       <section class="row q-col-gutter-sm items-center q-mb-md">
         <q-input
           v-model="searchQuery"
@@ -72,8 +76,12 @@
       >
         <template #body-cell-actor="props">
           <q-td :props="props">
-            <span class="text-weight-bold text-dark">{{ (props.row as AuditLogItem).actorName }}</span>
-            <p class="text-caption text-grey-7 q-ma-none">{{ (props.row as AuditLogItem).roleLabel }}</p>
+            <span class="text-weight-bold text-dark">{{
+              (props.row as AuditLogItem).actorName
+            }}</span>
+            <p class="text-caption text-grey-7 q-ma-none">
+              {{ (props.row as AuditLogItem).roleLabel }}
+            </p>
           </q-td>
         </template>
         <template #body-cell-activity="props">
@@ -132,7 +140,9 @@
             <q-td :props="props">
               <status-badge
                 :tone="(props.row as PdpaRequestItem).status === 'completed' ? 'pass' : 'warn'"
-                :label="(props.row as PdpaRequestItem).status === 'completed' ? 'เสร็จสิ้น' : 'รอดำเนินการ'"
+                :label="
+                  (props.row as PdpaRequestItem).status === 'completed' ? 'เสร็จสิ้น' : 'รอดำเนินการ'
+                "
               />
             </q-td>
           </template>
@@ -157,16 +167,24 @@
     </section>
 
     <q-dialog v-model="diffDialog">
-      <q-card v-if="selectedLog" class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
+      <q-card
+        v-if="selectedLog"
+        class="hs-surface-card"
+        style="min-width: 340px; max-width: 520px; width: 100%"
+      >
         <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">{{ t('audit.colDetail') }}</span>
+          <span class="text-subtitle1 text-weight-bold text-primary">{{
+            t('audit.colDetail')
+          }}</span>
           <q-btn flat round dense icon="close" @click="diffDialog = false" />
         </q-card-section>
         <q-separator />
         <q-card-section class="q-gutter-sm">
           <p class="text-body2 text-weight-bold q-ma-none">{{ selectedLog.activity }}</p>
           <p class="text-caption text-grey-7 q-ma-none">
-            {{ selectedLog.timestamp }} · {{ selectedLog.actorName }} ({{ selectedLog.hospitalName }})
+            {{ selectedLog.timestamp }} · {{ selectedLog.actorName }} ({{
+              selectedLog.hospitalName
+            }})
           </p>
           <q-banner rounded class="bg-red-1 text-red-9">
             <strong>ค่าเดิม (Before):</strong> {{ selectedLog.beforeVal }}
@@ -176,7 +194,13 @@
           </q-banner>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn flat no-caps color="primary" :label="t('common.close')" @click="diffDialog = false" />
+          <q-btn
+            flat
+            no-caps
+            color="primary"
+            :label="t('common.close')"
+            @click="diffDialog = false"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -187,13 +211,13 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QTableColumn } from 'quasar';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useExport } from 'src/composables/use-export';
-import { useNotify } from 'src/composables/use-notify';
-import type { AuditLogItem, PdpaRequestItem } from 'src/types/domain.types';
+import StatusBadge from '@/components/base/status-badge.vue';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useExport } from '@/composables/use-export';
+import { useNotify } from '@/composables/use-notify';
+import type { AuditLogItem, PdpaRequestItem } from '@/types/domain.types';
 
 const { t } = useI18n();
 const auth = useAuthRoleStore();
@@ -262,8 +286,8 @@ const openDiffModal = (log: AuditLogItem): void => {
 };
 
 const completeRequest = (reqId: string): void => {
-  store.completePdpaRequest(reqId, auth.profile.userName);
-  notify.success(t('admin.savedToast'));
+  store.completePdpaRequest(reqId, auth.currentProfile.userName);
+  notify.showSuccess(t('admin.savedToast'));
 };
 
 const exportAuditCsv = (): void => {
@@ -281,6 +305,6 @@ const exportAuditCsv = (): void => {
     ['Timestamp', 'Actor', 'Role', 'Hospital', 'Activity', 'Before', 'After'],
     rows,
   );
-  notify.success(t('report.exportedCsvToast'));
+  notify.showSuccess(t('report.exportedCsvToast'));
 };
 </script>

@@ -21,9 +21,18 @@
               text-color="primary"
               class="q-mb-md text-caption"
               :options="[
-                { label: `${t('approval.tabPending')} (${pendingList.length})`, value: 'pending-approval' },
-                { label: `${t('approval.tabReturned')} (${returnedList.length})`, value: 'returned' },
-                { label: `${t('approval.tabApproved')} (${approvedList.length})`, value: 'approved' },
+                {
+                  label: `${t('approval.tabPending')} (${pendingList.length})`,
+                  value: 'pending-approval',
+                },
+                {
+                  label: `${t('approval.tabReturned')} (${returnedList.length})`,
+                  value: 'returned',
+                },
+                {
+                  label: `${t('approval.tabApproved')} (${approvedList.length})`,
+                  value: 'approved',
+                },
               ]"
             />
 
@@ -45,7 +54,9 @@
                     {{ s.reportNo }} (Rev.{{ s.revision }})
                   </span>
                   <status-badge
-                    :tone="s.status === 'approved' ? 'locked' : s.status === 'returned' ? 'fail' : 'warn'"
+                    :tone="
+                      s.status === 'approved' ? 'locked' : s.status === 'returned' ? 'fail' : 'warn'
+                    "
                     :label="
                       s.status === 'approved'
                         ? t('approval.tabApproved')
@@ -58,9 +69,14 @@
                 <p class="text-body2 text-weight-bold text-primary q-my-xs">
                   {{ demoStore.getHospitalById(s.hospitalId).name }}
                 </p>
-                <span class="text-caption text-grey-7">{{ s.inspectorName }} · {{ s.inspectedDate }}</span>
+                <span class="text-caption text-grey-7"
+                  >{{ s.inspectorName }} · {{ s.inspectedDate }}</span
+                >
               </q-card>
-              <p v-if="currentQueue.length === 0" class="text-center text-caption text-grey-6 q-pa-md">
+              <p
+                v-if="currentQueue.length === 0"
+                class="text-center text-caption text-grey-6 q-pa-md"
+              >
                 {{ t('common.noData') }}
               </p>
             </section>
@@ -70,13 +86,31 @@
         <main class="col-12 col-md-8">
           <q-card v-if="selectedSession" flat class="hs-card q-pa-lg">
             <section class="row q-gutter-xs q-mb-md bg-green-1 rounded-borders q-pa-sm">
-              <q-chip dense color="white" text-color="positive" icon="check_circle" class="text-caption">
+              <q-chip
+                dense
+                color="white"
+                text-color="positive"
+                icon="check_circle"
+                class="text-caption"
+              >
                 {{ t('approval.checkCalibration') }}
               </q-chip>
-              <q-chip dense color="white" text-color="positive" icon="check_circle" class="text-caption">
+              <q-chip
+                dense
+                color="white"
+                text-color="positive"
+                icon="check_circle"
+                class="text-caption"
+              >
                 {{ t('approval.checkRedFilled') }}
               </q-chip>
-              <q-chip dense color="white" text-color="positive" icon="check_circle" class="text-caption">
+              <q-chip
+                dense
+                color="white"
+                text-color="positive"
+                icon="check_circle"
+                class="text-caption"
+              >
                 {{ t('approval.checkPdpa') }}
               </q-chip>
             </section>
@@ -124,7 +158,9 @@
                       flat
                       class="bg-white rounded-borders q-px-sm q-py-xs row items-center justify-between"
                     >
-                      <span class="text-caption text-weight-medium">{{ item.code }} · {{ item.title }}</span>
+                      <span class="text-caption text-weight-medium"
+                        >{{ item.code }} · {{ item.title }}</span
+                      >
                       <span class="text-caption text-weight-bold text-negative hs-tabular">
                         {{ item.measuredValue }} {{ item.unit }}
                       </span>
@@ -210,7 +246,14 @@
           </q-card-section>
           <q-card-actions align="right" class="q-pa-md">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
-            <q-btn type="submit" no-caps unelevated color="negative" class="rounded-borders q-px-md" :label="t('approval.returnBtn')" />
+            <q-btn
+              type="submit"
+              no-caps
+              unelevated
+              color="negative"
+              class="rounded-borders q-px-md"
+              :label="t('approval.returnBtn')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -251,7 +294,13 @@
           </q-card-section>
           <q-card-actions align="right" class="q-pa-md">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
-            <q-btn type="submit" no-caps unelevated class="hs-btn-primary q-px-md" :label="t('approval.approveBtn')" />
+            <q-btn
+              type="submit"
+              no-caps
+              unelevated
+              class="hs-btn-primary q-px-md"
+              :label="t('approval.approveBtn')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -281,7 +330,13 @@
           </q-card-section>
           <q-card-actions align="right" class="q-pa-md">
             <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
-            <q-btn type="submit" no-caps unelevated class="hs-btn-primary q-px-md" :label="t('common.confirm')" />
+            <q-btn
+              type="submit"
+              no-caps
+              unelevated
+              class="hs-btn-primary q-px-md"
+              :label="t('common.confirm')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -294,12 +349,12 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { QForm } from 'quasar';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import type { SessionStatus } from 'src/types/domain.types';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
+import StatusBadge from '@/components/base/status-badge.vue';
+import type { SessionStatus } from '@/types/domain.types';
 
 const RETURN_REASONS = [
   'หลักฐานภาพถ่ายไม่ชัดเจนหรือเข้าข่ายข้อมูลส่วนบุคคล (PDPA)',

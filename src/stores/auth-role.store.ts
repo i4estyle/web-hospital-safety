@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { ROLE_PROFILES } from 'src/constants/role-permissions';
-import type { RoleId, RoleProfile } from 'src/types/domain.types';
+import { ROLE_PROFILES } from '@/constants/role-permissions';
+import type { RoleId, RoleProfile } from '@/types/domain.types';
 
 const AUTH_STORAGE_KEY = 'hs_demo_auth_v1';
 
@@ -66,12 +66,18 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     isPageLoading.value = true;
     loadingProgress.value = 0.18;
     await new Promise<void>((resolve) => {
-      window.setTimeout(() => {
-        loadingProgress.value = 0.68;
-      }, Math.floor(durationMs * 0.35));
-      window.setTimeout(() => {
-        loadingProgress.value = 1;
-      }, Math.floor(durationMs * 0.78));
+      window.setTimeout(
+        () => {
+          loadingProgress.value = 0.68;
+        },
+        Math.floor(durationMs * 0.35),
+      );
+      window.setTimeout(
+        () => {
+          loadingProgress.value = 1;
+        },
+        Math.floor(durationMs * 0.78),
+      );
       window.setTimeout(() => {
         isPageLoading.value = false;
         loadingProgress.value = 0;

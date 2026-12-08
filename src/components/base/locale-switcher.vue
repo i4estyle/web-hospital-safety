@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { MessageLanguages } from 'src/boot/i18n';
+import type { MessageLanguages } from '@/boot/i18n';
 
 interface LocaleOption {
   value: MessageLanguages;

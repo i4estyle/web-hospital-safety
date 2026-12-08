@@ -6,7 +6,7 @@ import {
   validateSixDigitPin,
   validateSsoUsername,
   validateUniqueCode,
-} from 'src/utils/validators';
+} from '@/utils/validators';
 
 export type QuasarRule = (val: string | number | null | undefined) => boolean | string;
 

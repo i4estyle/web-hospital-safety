@@ -1,4 +1,4 @@
-import type { NavMenuItem, RoleId, RoleProfile } from 'src/types/domain.types';
+import type { NavMenuItem, RoleId, RoleProfile } from '@/types/domain.types';
 
 export const ROLE_PROFILES: Record<RoleId, RoleProfile> = {
   inspector: {

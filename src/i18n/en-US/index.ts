@@ -5,7 +5,8 @@ export default {
     ministry: 'Ministry of Public Health · Medical Engineering Division',
     englishSub: 'Hospital Safety Engineering Inspection System (HS4 & HA)',
     title: 'Hospital Safety Engineer Inspection Checklist',
-    subtitle: 'Evaluate Thai public hospital safety against HS4 and HA legal thresholds with instant red alerts and automated reports.',
+    subtitle:
+      'Evaluate Thai public hospital safety against HS4 and HA legal thresholds with instant red alerts and automated reports.',
     version: 'v1.2 · 2026',
     pdpaFooter: 'PDPA Act B.E. 2562 Sec. 22–23 & Electronic Transactions Act B.E. 2544',
     loadingTitle: 'Preparing Hospital Safety System',
@@ -72,7 +73,8 @@ export default {
   dashboard: {
     title: 'Hospital Safety Overview',
     heroTitle: 'Engineering Safety Readiness (HS4 & HA)',
-    heroDesc: 'Full 6-category legal inspection coverage. {redCount} red-alert items require action and {approvedCount} approved reports are ready for submission.',
+    heroDesc:
+      'Full 6-category legal inspection coverage. {redCount} red-alert items require action and {approvedCount} approved reports are ready for submission.',
     enterChecklist: 'Start Field Checklist',
     viewReport: 'View Standard Report',
     openSession: 'New Inspection Round',
@@ -124,7 +126,8 @@ export default {
     selectBuilding: 'Target Building / Area',
     selectInstrument: 'Primary Measuring Instrument',
     pdpaModalTitle: 'Privacy Notice & Field Photo Guideline (PDPA Sec. 22–23)',
-    pdpaNoticeBody: 'Under PDPA B.E. 2562 Sec. 22–23, field safety evidence photos must strictly exclude patient faces, ID cards, name tags, and medical records.',
+    pdpaNoticeBody:
+      'Under PDPA B.E. 2562 Sec. 22–23, field safety evidence photos must strictly exclude patient faces, ID cards, name tags, and medical records.',
     pdpaCheck: 'I acknowledge and agree to follow PDPA photo guidelines',
     confirmCreate: 'Confirm & Start Round',
     createdSuccess: 'Inspection round {id} created with PDPA acknowledgment recorded',
@@ -168,7 +171,8 @@ export default {
     title: '6-Category Safety Checklist',
     generateReportBtn: 'Generate Report',
     changeInstrumentBtn: 'Change Instrument',
-    calibrationExpiredWarn: 'An assigned instrument has expired calibration. Report submission is paused until replaced.',
+    calibrationExpiredWarn:
+      'An assigned instrument has expired calibration. Report submission is paused until replaced.',
     measuredLabel: 'Measured Value',
     measuredPlaceholder: 'Enter numeric value...',
     criteriaPrefix: 'Legal Standard (Auto):',
@@ -178,7 +182,8 @@ export default {
     causeLabel: 'Root Cause (Required)',
     investigatingCheck: 'Under investigation',
     recommendationLabel: 'Corrective Recommendation (Required)',
-    autoNotifyNote: 'System automatically notifies Hospital Engineer and Safety Officer of this red alert',
+    autoNotifyNote:
+      'System automatically notifies Hospital Engineer and Safety Officer of this red alert',
     naReasonLabel: 'Reason for N/A (Required)',
     statusPass: 'Passed',
     statusFail: 'Failed',
@@ -189,8 +194,10 @@ export default {
     btnNa: 'N/A',
     btnSaveDraft: 'Save Draft',
     savedToast: 'Checklist measurements saved',
-    incompleteRedToast: 'Please fill cause and recommendation for all red-alert items before generating the report',
-    expiredInstrumentBlock: 'Submission blocked: measuring instrument calibration expired. Replace instrument first.',
+    incompleteRedToast:
+      'Please fill cause and recommendation for all red-alert items before generating the report',
+    expiredInstrumentBlock:
+      'Submission blocked: measuring instrument calibration expired. Replace instrument first.',
     switchInstrumentTitle: 'Select Calibrated Measuring Instrument',
     switchInstrumentDone: 'Switched to a valid calibrated instrument',
   },
@@ -235,7 +242,8 @@ export default {
     returnReasonLabel: 'Standard Return Reason',
     returnCommentLabel: 'Revision Details',
     esignModalTitle: 'Confirm Approval & Electronic Signature',
-    esignLegalNote: 'Under Electronic Transactions Act B.E. 2544, approving locks this report from direct overwrite.',
+    esignLegalNote:
+      'Under Electronic Transactions Act B.E. 2544, approving locks this report from direct overwrite.',
     esignPinLabel: '6-Digit Signer PIN (demo: 123456)',
     esignSignerLabel: 'Signer Full Name',
     approvedToast: 'Approved and e-signed report {id} (locked)',

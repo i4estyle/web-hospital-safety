@@ -37,12 +37,11 @@
     </section>
 
     <section v-if="activeTab === 'forms'" class="row q-col-gutter-md hs-fade-up hs-stagger-1">
-      <article
-        v-for="cat in INSPECTION_CATEGORIES"
-        :key="cat.id"
-        class="col-12 col-sm-6 col-md-4"
-      >
-        <q-card flat class="hs-surface-card hs-card-hover full-height column justify-between q-pa-md">
+      <article v-for="cat in INSPECTION_CATEGORIES" :key="cat.id" class="col-12 col-sm-6 col-md-4">
+        <q-card
+          flat
+          class="hs-surface-card hs-card-hover full-height column justify-between q-pa-md"
+        >
           <section>
             <header class="row items-center justify-between q-mb-sm">
               <q-avatar size="40px" color="green-1" text-color="primary">
@@ -57,8 +56,17 @@
               {{ cat.lawSummary }}
             </p>
           </section>
-          <footer class="row items-center justify-between q-pt-sm" style="border-top: 1px solid var(--hs-border-subtle)">
-            <q-chip dense color="green-1" text-color="primary" icon="checklist" class="text-weight-bold">
+          <footer
+            class="row items-center justify-between q-pt-sm"
+            style="border-top: 1px solid var(--hs-border-subtle)"
+          >
+            <q-chip
+              dense
+              color="green-1"
+              text-color="primary"
+              icon="checklist"
+              class="text-weight-bold"
+            >
               {{ t('criteria.itemsCount', { count: cat.itemCount }) }}
             </q-chip>
             <span class="row q-gutter-xs">
@@ -138,7 +146,9 @@
       >
         <template #body-cell-code="props">
           <q-td :props="props">
-            <span class="text-weight-bold text-primary">{{ (props.row as LegalStandardItem).code }}</span>
+            <span class="text-weight-bold text-primary">{{
+              (props.row as LegalStandardItem).code
+            }}</span>
             <q-badge color="green-1" text-color="primary" class="q-ml-xs">
               {{ (props.row as LegalStandardItem).version }}
             </q-badge>
@@ -188,23 +198,32 @@
             <template #avatar>
               <q-icon name="verified" color="primary" />
             </template>
-            <strong>v1.2 (ใช้งานปัจจุบัน · 01 ธ.ค. 2569)</strong> — ปรับปรุงเกณฑ์น้ำทิ้งอาคาร ก/ข และอ้างอิงกฎกระทรวงไฟฟ้า 2558
+            <strong>v1.2 (ใช้งานปัจจุบัน · 01 ธ.ค. 2569)</strong> — ปรับปรุงเกณฑ์น้ำทิ้งอาคาร ก/ข
+            และอ้างอิงกฎกระทรวงไฟฟ้า 2558
           </q-banner>
           <q-banner rounded class="bg-grey-2 text-grey-8">
             <template #avatar>
               <q-icon name="history" color="grey-7" />
             </template>
-            <strong>v1.1 (01 ต.ค. 2568)</strong> — เพิ่มเกณฑ์เครื่องให้สารละลาย (Infusion Pump) ±5% ตาม SMM 03-1
+            <strong>v1.1 (01 ต.ค. 2568)</strong> — เพิ่มเกณฑ์เครื่องให้สารละลาย (Infusion Pump) ±5% ตาม
+            SMM 03-1
           </q-banner>
           <q-banner rounded class="bg-grey-2 text-grey-8">
             <template #avatar>
               <q-icon name="archive" color="grey-7" />
             </template>
-            <strong>v1.0 (01 ม.ค. 2568)</strong> — โครงสร้างมาตรฐานเริ่มต้น 6 หมวด (เก็บประวัติผลตรวจย้อนหลังครบ)
+            <strong>v1.0 (01 ม.ค. 2568)</strong> — โครงสร้างมาตรฐานเริ่มต้น 6 หมวด
+            (เก็บประวัติผลตรวจย้อนหลังครบ)
           </q-banner>
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn flat no-caps color="primary" :label="t('common.close')" @click="historyDialog = false" />
+          <q-btn
+            flat
+            no-caps
+            color="primary"
+            :label="t('common.close')"
+            @click="historyDialog = false"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -289,8 +308,21 @@
             />
           </q-card-section>
           <q-card-actions align="right" class="q-px-md q-pb-md">
-            <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" @click="addDialog = false" />
-            <q-btn unelevated no-caps rounded color="primary" type="submit" :label="t('common.save')" />
+            <q-btn
+              flat
+              no-caps
+              color="grey-7"
+              :label="t('common.cancel')"
+              @click="addDialog = false"
+            />
+            <q-btn
+              unelevated
+              no-caps
+              rounded
+              color="primary"
+              type="submit"
+              :label="t('common.save')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -302,13 +334,13 @@
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QForm, QTableColumn } from 'quasar';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import { INSPECTION_CATEGORIES, type CategoryMeta } from 'src/constants/mock-seed';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
-import type { InspectionCategoryId, LegalStandardItem } from 'src/types/domain.types';
+import StatusBadge from '@/components/base/status-badge.vue';
+import { INSPECTION_CATEGORIES, type CategoryMeta } from '@/constants/mock-seed';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
+import type { InspectionCategoryId, LegalStandardItem } from '@/types/domain.types';
 
 const { t, locale } = useI18n();
 const auth = useAuthRoleStore();
@@ -344,7 +376,7 @@ const newForm = reactive<{
 });
 
 const canEditCriteria = computed<boolean>(
-  () => auth.currentRole === 'inspector' || auth.currentRole === 'admin',
+  () => auth.roleId === 'inspector' || auth.roleId === 'admin',
 );
 
 const tabOptions = computed(() => [
@@ -440,10 +472,10 @@ const submitCriteria = async (): Promise<void> => {
       lawRef: newForm.lawRef,
       status: newForm.status,
     },
-    auth.profile.userName,
+    auth.currentProfile.userName,
   );
   addDialog.value = false;
   activeTab.value = 'standards';
-  notify.success(t('criteria.addedCriteriaToast'));
+  notify.showSuccess(t('criteria.addedCriteriaToast'));
 };
 </script>

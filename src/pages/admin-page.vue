@@ -31,7 +31,9 @@
       </nav>
     </section>
 
-    <section class="row items-center justify-between q-col-gutter-sm q-mb-md hs-fade-up hs-stagger-1">
+    <section
+      class="row items-center justify-between q-col-gutter-sm q-mb-md hs-fade-up hs-stagger-1"
+    >
       <q-btn-toggle
         v-model="activeTab"
         unelevated
@@ -65,7 +67,11 @@
       />
     </section>
 
-    <q-card v-if="activeTab === 'hospitals'" flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+    <q-card
+      v-if="activeTab === 'hospitals'"
+      flat
+      class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
+    >
       <q-table
         flat
         :rows="store.hospitals"
@@ -76,7 +82,9 @@
       >
         <template #body-cell-code="props">
           <q-td :props="props">
-            <span class="text-weight-bold text-primary">{{ (props.row as HospitalItem).code }}</span>
+            <span class="text-weight-bold text-primary">{{
+              (props.row as HospitalItem).code
+            }}</span>
           </q-td>
         </template>
         <template #body-cell-buildingType="props">
@@ -108,7 +116,11 @@
       </q-table>
     </q-card>
 
-    <q-card v-else-if="activeTab === 'users'" flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+    <q-card
+      v-else-if="activeTab === 'users'"
+      flat
+      class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
+    >
       <q-table
         flat
         :rows="store.users"
@@ -119,8 +131,12 @@
       >
         <template #body-cell-username="props">
           <q-td :props="props">
-            <span class="text-weight-bold text-dark">{{ (props.row as SystemUserItem).fullName }}</span>
-            <p class="text-caption text-grey-7 q-ma-none">{{ (props.row as SystemUserItem).username }}</p>
+            <span class="text-weight-bold text-dark">{{
+              (props.row as SystemUserItem).fullName
+            }}</span>
+            <p class="text-caption text-grey-7 q-ma-none">
+              {{ (props.row as SystemUserItem).username }}
+            </p>
           </q-td>
         </template>
         <template #body-cell-roles="props">
@@ -178,7 +194,9 @@
       >
         <template #body-cell-code="props">
           <q-td :props="props">
-            <span class="text-weight-bold text-primary">{{ (props.row as InstrumentItem).code }}</span>
+            <span class="text-weight-bold text-primary">{{
+              (props.row as InstrumentItem).code
+            }}</span>
           </q-td>
         </template>
         <template #body-cell-status="props">
@@ -195,7 +213,9 @@
     <q-dialog v-model="hospitalDialog">
       <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
         <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">{{ t('admin.addHospitalBtn') }}</span>
+          <span class="text-subtitle1 text-weight-bold text-primary">{{
+            t('admin.addHospitalBtn')
+          }}</span>
           <q-btn flat round dense icon="close" @click="hospitalDialog = false" />
         </q-card-section>
         <q-separator />
@@ -228,7 +248,11 @@
               :rules="[numericRangeRule(10, 2000)]"
             />
             <q-banner dense rounded class="bg-green-1 text-primary text-caption">
-              {{ Number(hospitalForm.beds) >= 30 ? t('admin.hospitalTypeA') : t('admin.hospitalTypeB') }}
+              {{
+                Number(hospitalForm.beds) >= 30
+                  ? t('admin.hospitalTypeA')
+                  : t('admin.hospitalTypeB')
+              }}
             </q-banner>
             <q-input
               v-model="hospitalForm.buildingsText"
@@ -241,8 +265,21 @@
             />
           </q-card-section>
           <q-card-actions align="right" class="q-px-md q-pb-md">
-            <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" @click="hospitalDialog = false" />
-            <q-btn unelevated no-caps rounded color="primary" type="submit" :label="t('common.save')" />
+            <q-btn
+              flat
+              no-caps
+              color="grey-7"
+              :label="t('common.cancel')"
+              @click="hospitalDialog = false"
+            />
+            <q-btn
+              unelevated
+              no-caps
+              rounded
+              color="primary"
+              type="submit"
+              :label="t('common.save')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -251,7 +288,9 @@
     <q-dialog v-model="instrumentDialog">
       <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
         <q-card-section class="row items-center justify-between">
-          <span class="text-subtitle1 text-weight-bold text-primary">{{ t('admin.addInstrumentBtn') }}</span>
+          <span class="text-subtitle1 text-weight-bold text-primary">{{
+            t('admin.addInstrumentBtn')
+          }}</span>
           <q-btn flat round dense icon="close" @click="instrumentDialog = false" />
         </q-card-section>
         <q-separator />
@@ -323,8 +362,21 @@
             />
           </q-card-section>
           <q-card-actions align="right" class="q-px-md q-pb-md">
-            <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" @click="instrumentDialog = false" />
-            <q-btn unelevated no-caps rounded color="primary" type="submit" :label="t('common.save')" />
+            <q-btn
+              flat
+              no-caps
+              color="grey-7"
+              :label="t('common.cancel')"
+              @click="instrumentDialog = false"
+            />
+            <q-btn
+              unelevated
+              no-caps
+              rounded
+              color="primary"
+              type="submit"
+              :label="t('common.save')"
+            />
           </q-card-actions>
         </q-form>
       </q-card>
@@ -336,17 +388,17 @@
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QForm, QTableColumn } from 'quasar';
-import StatusBadge from 'src/components/base/status-badge.vue';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
-import { useValidation } from 'src/composables/use-validation';
-import { useNotify } from 'src/composables/use-notify';
+import StatusBadge from '@/components/base/status-badge.vue';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { useValidation } from '@/composables/use-validation';
+import { useNotify } from '@/composables/use-notify';
 import type {
   CalibrationStatus,
   HospitalItem,
   InstrumentItem,
   SystemUserItem,
-} from 'src/types/domain.types';
+} from '@/types/domain.types';
 
 const { t } = useI18n();
 const auth = useAuthRoleStore();
@@ -463,15 +515,15 @@ const submitHospital = async (): Promise<void> => {
       beds: Number(hospitalForm.beds),
       buildingsText: hospitalForm.buildingsText,
     },
-    auth.profile.userName,
+    auth.currentProfile.userName,
   );
   hospitalDialog.value = false;
-  notify.success(t('admin.savedToast'));
+  notify.showSuccess(t('admin.savedToast'));
 };
 
 const toggleUser = (userId: string): void => {
-  store.toggleUserActive(userId, auth.profile.userName);
-  notify.success(t('admin.savedToast'));
+  store.toggleUserActive(userId, auth.currentProfile.userName);
+  notify.showSuccess(t('admin.savedToast'));
 };
 
 const openInstrumentDialog = (): void => {
@@ -498,14 +550,14 @@ const submitInstrument = async (): Promise<void> => {
       expiresAt: instrumentForm.expiresAt,
       status: instrumentForm.status,
     },
-    auth.profile.userName,
+    auth.currentProfile.userName,
   );
   instrumentDialog.value = false;
-  notify.success(t('admin.savedToast'));
+  notify.showSuccess(t('admin.savedToast'));
 };
 
 const handleResetDemo = (): void => {
   store.resetDemo();
-  notify.info(t('app.resetDemoDone'));
+  notify.showInfo(t('app.resetDemoDone'));
 };
 </script>

@@ -46,10 +46,10 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ROLE_ORDER, ROLE_PROFILES } from 'src/constants/role-permissions';
-import { useAuthRoleStore } from 'src/stores/auth-role.store';
-import { useNotify } from 'src/composables/use-notify';
-import type { RoleId } from 'src/types/domain.types';
+import { ROLE_ORDER, ROLE_PROFILES } from '@/constants/role-permissions';
+import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { useNotify } from '@/composables/use-notify';
+import type { RoleId } from '@/types/domain.types';
 
 defineProps<{
   compact?: boolean;
@@ -68,7 +68,8 @@ const activeRoleLabel = computed<string>(() => {
 const onSwitchRole = async (nextRole: RoleId): Promise<void> => {
   if (nextRole === authStore.roleId) return;
   const home = await authStore.switchRole(nextRole);
-  const label = locale.value === 'en-US' ? ROLE_PROFILES[nextRole].nameEn : ROLE_PROFILES[nextRole].nameTh;
+  const label =
+    locale.value === 'en-US' ? ROLE_PROFILES[nextRole].nameEn : ROLE_PROFILES[nextRole].nameTh;
   showInfo(t('login.loginSuccess', { role: label }));
   await router.push(home);
 };
