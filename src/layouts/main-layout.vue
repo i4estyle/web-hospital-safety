@@ -13,11 +13,14 @@
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
-        <q-toolbar-title class="row items-center q-gutter-x-sm no-wrap">
-          <q-avatar v-if="$q.screen.lt.md" size="34px" color="primary" text-color="white">
-            <q-icon name="verified_user" size="18px" />
+        <section
+          class="row items-center q-gutter-x-sm no-wrap col"
+          style="min-width: 0; overflow: hidden"
+        >
+          <q-avatar v-if="$q.screen.lt.md" size="30px" color="primary" text-color="white">
+            <q-icon name="verified_user" size="16px" />
           </q-avatar>
-          <section class="column">
+          <section v-if="$q.screen.gt.xs" class="column" style="min-width: 0; overflow: hidden">
             <span class="text-subtitle1 text-weight-bold text-primary ellipsis">
               {{ currentHospital.name }}
             </span>
@@ -30,11 +33,11 @@
               · {{ currentHospital.beds }} {{ t('common.beds') }}
             </span>
           </section>
-        </q-toolbar-title>
+        </section>
 
-        <section class="row items-center q-gutter-x-sm no-wrap">
+        <section class="row items-center q-gutter-x-xs no-wrap" style="flex-shrink: 0">
           <q-select
-            v-if="$q.screen.gt.sm && !authStore.isHospitalScoped"
+            v-if="$q.screen.gt.md && !authStore.isHospitalScoped"
             :model-value="authStore.hospitalId"
             :options="hospitalOptions"
             emit-value
@@ -43,7 +46,7 @@
             outlined
             rounded
             bg-color="white"
-            style="min-width: 210px"
+            style="width: 210px"
             @update:model-value="onHospitalChange"
           >
             <template #prepend>

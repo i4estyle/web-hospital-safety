@@ -98,19 +98,27 @@
               </template>
             </q-select>
           </article>
-          <article class="col-6 col-md-2">
-            <q-chip outline color="primary" class="full-width justify-center q-py-md">
+          <article class="col-12 col-sm-6 col-md-8 row items-center q-gutter-xs">
+            <q-chip outline color="primary" dense class="q-px-sm q-py-xs text-caption">
               {{ t('dashboard.fiscalYear') }}
             </q-chip>
-          </article>
-          <article class="col-6 col-md-3">
-            <q-chip outline color="secondary" class="full-width justify-center q-py-md">
+            <q-chip outline color="secondary" dense class="q-px-sm q-py-xs text-caption">
               {{ t('dashboard.latestRound') }}
             </q-chip>
-          </article>
-          <article class="col-12 col-md-3">
-            <q-chip color="green-1" text-color="primary" class="text-caption text-weight-bold">
-              {{ currentHospital.wastewaterNote }}
+            <q-chip
+              color="green-1"
+              text-color="primary"
+              dense
+              class="text-caption text-weight-bold q-px-sm q-py-xs"
+              style="height: auto; white-space: normal"
+            >
+              {{
+                locale === 'en-US'
+                  ? currentHospital.buildingType === 'A'
+                    ? 'Effluent: Type A (BOD ≤ 20, TSS ≤ 30 mg/L)'
+                    : 'Effluent: Type B (BOD ≤ 30, TSS ≤ 40 mg/L)'
+                  : currentHospital.wastewaterNote
+              }}
               <q-tooltip class="bg-primary text-white text-caption">
                 ประกาศ ทส. พ.ศ. 2548
               </q-tooltip>

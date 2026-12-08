@@ -103,7 +103,6 @@
               v-if="authStore.roleId === 'inspector'"
               no-caps
               unelevated
-              icon="add"
               :label="t('equipment.addEquipmentBtn')"
               class="hs-btn-primary q-px-md text-caption"
               @click="openAddDialog"
@@ -115,6 +114,7 @@
       <q-card v-if="$q.screen.gt.xs" flat class="hs-card hs-fade-section hs-stagger-3">
         <q-table
           flat
+          wrap-cells
           :rows="filteredEquipment"
           :columns="columns"
           row-key="id"

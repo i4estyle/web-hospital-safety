@@ -11,10 +11,22 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/main-layout.vue'),
     children: [
       { path: '', redirect: '/dashboard' },
-      { path: 'dashboard', name: 'dashboard', component: () => import('@/pages/dashboard-page.vue') },
+      {
+        path: 'dashboard',
+        name: 'dashboard',
+        component: () => import('@/pages/dashboard-page.vue'),
+      },
       { path: 'sessions', name: 'sessions', component: () => import('@/pages/sessions-page.vue') },
-      { path: 'equipment', name: 'equipment', component: () => import('@/pages/equipment-page.vue') },
-      { path: 'checklist', name: 'checklist', component: () => import('@/pages/checklist-page.vue') },
+      {
+        path: 'equipment',
+        name: 'equipment',
+        component: () => import('@/pages/equipment-page.vue'),
+      },
+      {
+        path: 'checklist',
+        name: 'checklist',
+        component: () => import('@/pages/checklist-page.vue'),
+      },
       { path: 'report', name: 'report', component: () => import('@/pages/report-page.vue') },
       { path: 'approval', name: 'approval', component: () => import('@/pages/approval-page.vue') },
       { path: 'defects', name: 'defects', component: () => import('@/pages/defects-page.vue') },
