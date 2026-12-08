@@ -18,7 +18,7 @@ export interface EvidencePhotoPair {
   after: string;
 }
 
-const PHOTO_VER = 'v=4';
+const PHOTO_VER = 'v=5';
 
 const CATEGORY_PHOTO_MAP: Record<InspectionCategoryId, EvidencePhotoPair> = {
   environment: {
@@ -604,7 +604,7 @@ export const INITIAL_CHECKLIST: ChecklistItem[] = [
     investigating: false,
     recommendation: 'เปลี่ยนชุดแบตเตอรี่โคมไฟฉุกเฉินและทดสอบสำรองไฟ 2 ชั่วโมง',
     naReason: '',
-    photoUrl: '/images/corridor-before.jpg?v=4',
+    photoUrl: '/images/corridor-before.jpg?v=5',
     photoName: 'exit_light_fl2.jpg',
   },
   {
@@ -784,7 +784,7 @@ export const INITIAL_CHECKLIST: ChecklistItem[] = [
     recommendation:
       'เปลี่ยนหลอดไฟ LED 18W ทดแทนจำนวน 2 ดวง ทำความสะอาดฝาครอบโคม และตรวจวัดซ้ำให้ได้ ≥ 100 Lux ภายใน 7 วัน',
     naReason: '',
-    photoUrl: '/images/stair-before.jpg?v=4',
+    photoUrl: '/images/stair-before.jpg?v=5',
     photoName: 'stairway_fl4.jpg',
   },
   {
@@ -944,8 +944,8 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'นายวิชัย ช่างไฟฟ้า',
     dueDate: '21 พ.ย. 2569',
     fixDetail: 'เปลี่ยนหลอด LED 18W ใหม่ 2 ดวงและทำความสะอาดโคมไฟแล้ว วัดค่าเบื้องต้นได้ 135 Lux',
-    beforePhoto: '/images/stair-before.jpg?v=4',
-    afterPhoto: '/images/stair-after.jpg?v=4',
+    beforePhoto: '/images/stair-before.jpg?v=5',
+    afterPhoto: '/images/stair-after.jpg?v=5',
   },
   {
     id: 'def-2',
@@ -966,7 +966,7 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'นายสุรชัย วิศวกรเครื่องกล',
     dueDate: '18 พ.ย. 2569',
     fixDetail: '',
-    beforePhoto: '/images/gas-before.jpg?v=4',
+    beforePhoto: '/images/gas-before.jpg?v=5',
     afterPhoto: '',
   },
   {
@@ -988,7 +988,7 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'น.ส.สุภาพร รักษ์ปลอดภัย',
     dueDate: '24 พ.ย. 2569',
     fixDetail: 'นัดทีมบำรุงรักษาล้างหัวกระจายอากาศและเติมเชื้อจุลินทรีย์รอบแรกแล้ว',
-    beforePhoto: '/images/wastewater-before.jpg?v=4',
+    beforePhoto: '/images/wastewater-before.jpg?v=5',
     afterPhoto: '',
   },
   {
@@ -1010,8 +1010,8 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'ทีมวิศวกรรมการแพทย์ รพ.ชลบุรี',
     dueDate: '19 พ.ย. 2569',
     fixDetail: 'ปรับเทียบอัตราการไหลใหม่แล้ว ค่าคลาดเคลื่อนลดเหลือ +1.8% รอวิศวกร ศบส. ยืนยัน',
-    beforePhoto: '/images/infusion-before.jpg?v=4',
-    afterPhoto: '/images/infusion-after.jpg?v=4',
+    beforePhoto: '/images/infusion-before.jpg?v=5',
+    afterPhoto: '/images/infusion-after.jpg?v=5',
   },
   {
     id: 'def-5',
@@ -1032,8 +1032,8 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'นายวิชัย ช่างไฟฟ้า',
     dueDate: '20 พ.ย. 2569',
     fixDetail: 'เปลี่ยนแบตเตอรี่โคมไฟฉุกเฉินครบทั้ง 4 จุด วัดความสว่างพื้นได้ 18 Lux',
-    beforePhoto: '/images/corridor-before.jpg?v=4',
-    afterPhoto: '/images/corridor-after.jpg?v=4',
+    beforePhoto: '/images/corridor-before.jpg?v=5',
+    afterPhoto: '/images/corridor-after.jpg?v=5',
   },
   {
     id: 'def-6',
@@ -1054,8 +1054,8 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'นายวิชัย ช่างไฟฟ้า',
     dueDate: '12 พ.ย. 2569',
     fixDetail: 'ปักแท่งกราวด์เพิ่ม 1 จุดและขันแน่นจุดต่อแล้ว ตรวจวัดซ้ำได้ 3.2 Ω วิศวกร ศบส. ยืนยันปิดเคสแล้ว',
-    beforePhoto: '/images/electrical-before.jpg?v=4',
-    afterPhoto: '/images/electrical-after.jpg?v=4',
+    beforePhoto: '/images/electrical-before.jpg?v=5',
+    afterPhoto: '/images/electrical-after.jpg?v=5',
   },
   {
     id: 'def-7',
@@ -1076,7 +1076,7 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'นายปรีชา ช่างอาคาร รพ.บ้านบึง',
     dueDate: '28 พ.ย. 2569',
     fixDetail: '',
-    beforePhoto: '/images/electrical-before.jpg?v=4',
+    beforePhoto: '/images/electrical-before.jpg?v=5',
     afterPhoto: '',
   },
   {
@@ -1098,8 +1098,8 @@ export const INITIAL_DEFECTS: DefectItem[] = [
     assignee: 'น.ส.กมลวรรณ จป.วิชาชีพ รพ.บางละมุง',
     dueDate: '26 พ.ย. 2569',
     fixDetail: 'ปรับตั้งปั๊มจ่ายคลอรีนแล้ว ตรวจวัดรอบเช้าได้ 0.34 mg/L อยู่ระหว่างเฝ้าระวังต่อเนื่อง',
-    beforePhoto: '/images/wastewater-before.jpg?v=4',
-    afterPhoto: '/images/wastewater-after.jpg?v=4',
+    beforePhoto: '/images/wastewater-before.jpg?v=5',
+    afterPhoto: '/images/wastewater-after.jpg?v=5',
   },
 ];
 

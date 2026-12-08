@@ -340,7 +340,7 @@ const activeDefect = computed<DefectItem | null>(
 );
 
 const beforePhotoSrc = computed<string>(() => {
-  if (!activeDefect.value) return '/images/stair-before.jpg?v=4';
+  if (!activeDefect.value) return '/images/stair-before.jpg?v=5';
   return (
     activeDefect.value.beforePhoto ||
     getCategoryEvidencePhotos(activeDefect.value.categoryId).before
@@ -348,7 +348,7 @@ const beforePhotoSrc = computed<string>(() => {
 });
 
 const afterPhotoSrc = computed<string>(() => {
-  if (!activeDefect.value) return '/images/stair-after.jpg?v=4';
+  if (!activeDefect.value) return '/images/stair-after.jpg?v=5';
   return (
     activeDefect.value.afterPhoto || getCategoryEvidencePhotos(activeDefect.value.categoryId).after
   );

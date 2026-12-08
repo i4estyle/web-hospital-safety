@@ -141,7 +141,7 @@
               <article class="col-12 col-sm-6">
                 <q-card flat bordered class="rounded-borders q-pa-sm">
                   <q-img
-                    src="/images/stair-before.jpg?v=4"
+                    src="/images/stair-before.jpg?v=5"
                     :ratio="16 / 9"
                     class="rounded-borders"
                   />
