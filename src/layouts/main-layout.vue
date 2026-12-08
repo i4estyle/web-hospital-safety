@@ -49,15 +49,17 @@
             class="hs-btn-outline hs-topbar-pill hs-nowrap"
             menu-anchor="bottom end"
             menu-self="top end"
+            :menu-offset="[0, 8]"
           >
-            <q-list style="min-width: 280px" class="q-py-xs">
+            <q-list style="min-width: 288px" class="q-py-sm">
               <q-item
                 v-for="h in demoStore.hospitals"
                 :key="h.id"
                 clickable
                 v-close-popup
                 :active="authStore.hospitalId === h.id"
-                active-class="hs-nav-item-active"
+                class="hs-dropdown-item"
+                active-class="hs-dropdown-item-active"
                 @click="onHospitalChange(h.id)"
               >
                 <q-item-section avatar style="min-width: 34px">

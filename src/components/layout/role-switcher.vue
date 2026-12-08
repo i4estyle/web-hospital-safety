@@ -7,8 +7,10 @@
     dropdown-icon="expand_more"
     :aria-label="activeRoleLabel"
     :class="['hs-btn-outline hs-topbar-pill hs-role-pill', avatarOnly ? 'hs-role-pill-avatar-only' : '']"
-    menu-anchor="bottom end"
-    menu-self="top end"
+    :menu-anchor="$q.screen.xs ? 'bottom middle' : 'bottom end'"
+    :menu-self="$q.screen.xs ? 'top middle' : 'top end'"
+    :menu-offset="[0, 8]"
+    content-class="hs-role-menu"
   >
     <template #label>
       <span class="hs-role-pill-inner">
@@ -22,8 +24,8 @@
         </span>
       </span>
     </template>
-    <q-list style="min-width: min(290px, calc(100vw - 24px))" class="q-py-xs">
-      <q-item-label header class="text-caption text-weight-bold text-primary">
+    <q-list class="hs-role-menu-list q-py-sm">
+      <q-item-label header class="text-caption text-weight-bold text-primary q-px-md q-py-xs">
         {{ t('roles.switchRole') }} ({{ t('app.demoMode') }})
       </q-item-label>
       <q-item
@@ -32,21 +34,25 @@
         clickable
         v-close-popup
         :active="authStore.roleId === rId"
-        active-class="hs-nav-item-active"
+        class="hs-dropdown-item"
+        active-class="hs-dropdown-item-active"
         @click="onSwitchRole(rId)"
       >
-        <q-item-section avatar>
-          <q-avatar size="34px" class="hs-profile-avatar-sm">
+        <q-item-section avatar style="min-width: 44px">
+          <q-avatar size="36px" class="hs-profile-avatar-sm">
             <img :src="ROLE_PROFILES[rId].avatarUrl" :alt="ROLE_PROFILES[rId].userName" />
           </q-avatar>
         </q-item-section>
         <q-item-section>
-          <q-item-label class="text-weight-medium">
+          <q-item-label class="text-weight-bold">
             {{ locale === 'en-US' ? ROLE_PROFILES[rId].nameEn : ROLE_PROFILES[rId].nameTh }}
           </q-item-label>
           <q-item-label caption>
             {{ ROLE_PROFILES[rId].userName }}
           </q-item-label>
+        </q-item-section>
+        <q-item-section v-if="authStore.roleId === rId" side>
+          <q-icon name="check_circle" color="primary" size="18px" />
         </q-item-section>
       </q-item>
     </q-list>

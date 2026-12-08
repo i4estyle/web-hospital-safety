@@ -9,6 +9,7 @@
     class="hs-btn-outline hs-locale-pill"
     menu-anchor="bottom end"
     menu-self="top end"
+    :menu-offset="[0, 8]"
   >
     <template #label>
       <span class="hs-locale-inner">
@@ -16,14 +17,15 @@
         <span class="hs-locale-code">{{ currentCode }}</span>
       </span>
     </template>
-    <q-list dense style="min-width: 164px" class="q-py-xs">
+    <q-list dense style="min-width: 172px" class="q-py-sm">
       <q-item
         v-for="opt in OPTIONS"
         :key="opt.value"
         clickable
         v-close-popup
         :active="locale === opt.value"
-        active-class="hs-nav-item-active"
+        class="hs-dropdown-item"
+        active-class="hs-dropdown-item-active"
         @click="selectLocale(opt.value)"
       >
         <q-item-section avatar style="min-width: 34px">
