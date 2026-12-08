@@ -123,6 +123,7 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
+      no-mini-animation
       :mini="isMini"
       :width="272"
       :mini-width="80"
@@ -188,7 +189,7 @@
                 >
                   <q-icon :name="item.icon" size="19px" />
                   <span
-                    v-if="isMini && getBadgeCount(item) > 0"
+                    v-if="getBadgeCount(item) > 0"
                     :class="[
                       'hs-nav-mini-badge',
                       item.badgeType === 'red' ? 'hs-mini-badge-red' : 'hs-mini-badge-amber',
@@ -201,7 +202,7 @@
                 <span class="hs-nav-label ellipsis">{{ t(item.labelKey) }}</span>
 
                 <span
-                  v-if="!isMini && getBadgeCount(item) > 0"
+                  v-if="getBadgeCount(item) > 0"
                   :class="[
                     'hs-nav-count',
                     item.badgeType === 'red' ? 'hs-nav-count-red' : 'hs-nav-count-amber',
@@ -279,13 +280,16 @@
             flat
             dense
             no-caps
-            :round="isMini"
-            icon="logout"
-            :label="isMini ? undefined : t('nav.backToLogin')"
             :aria-label="t('nav.backToLogin')"
-            :class="isMini ? 'hs-logout-mini-btn' : 'hs-logout-btn full-width'"
+            class="hs-logout-btn full-width"
             @click="onLogout"
           >
+            <span class="hs-logout-row">
+              <span class="hs-logout-icon-wrap">
+                <q-icon name="logout" size="18px" />
+              </span>
+              <span class="hs-logout-label">{{ t('nav.backToLogin') }}</span>
+            </span>
             <q-tooltip
               v-if="isMini"
               anchor="center right"

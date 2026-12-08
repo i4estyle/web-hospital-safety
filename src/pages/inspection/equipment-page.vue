@@ -100,6 +100,7 @@
             v-if="authStore.roleId === 'inspector'"
             no-caps
             unelevated
+            icon="add_circle"
             :label="t('equipment.addEquipmentBtn')"
             class="hs-btn-primary q-px-md text-caption hs-nowrap"
             style="min-height: 38px"
