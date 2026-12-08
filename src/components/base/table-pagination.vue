@@ -1,6 +1,6 @@
 <template>
   <footer class="hs-table-footer row items-center justify-between full-width">
-    <section class="hs-table-footer-meta row items-center no-wrap">
+    <section class="hs-table-footer-meta row items-center">
       <span class="hs-page-range-pill hs-tabular">
         {{ t('common.showingRange', { start: startIndex, end: endIndex, total: totalRows }) }}
       </span>
@@ -24,7 +24,7 @@
       v-if="pagesNumber > 1"
       :model-value="page"
       :max="pagesNumber"
-      :max-pages="5"
+      :max-pages="$q.screen.lt.sm ? 3 : 5"
       boundary-links
       direction-links
       ellipses

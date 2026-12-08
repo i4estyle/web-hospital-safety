@@ -1,7 +1,7 @@
 <template>
   <q-page class="hs-page-canvas">
     <section class="hs-page-inner">
-      <header class="row items-center justify-between q-mb-md hs-fade-section">
+      <header class="row items-center justify-between q-gutter-y-sm q-mb-md hs-fade-section">
         <h1 class="text-h5 text-weight-bold text-primary q-ma-none">{{ t('defects.title') }}</h1>
         <q-btn
           flat
@@ -22,7 +22,7 @@
         </span>
       </section>
 
-      <section class="hs-filter-bar q-mb-md hs-fade-section hs-stagger-1">
+      <section class="hs-filter-bar hs-filter-rail q-mb-md hs-fade-section hs-stagger-1">
         <button
           v-for="tab in filterTabs"
           :key="tab.value"
@@ -37,7 +37,7 @@
       </section>
 
       <section class="row q-col-gutter-lg hs-fade-section hs-stagger-2">
-        <section class="col-12 col-md-7 column" style="gap: 14px">
+        <section ref="defectListRef" class="col-12 col-md-7 column" style="gap: 14px">
           <q-card
             v-for="d in filteredDefects"
             :key="d.id"
@@ -68,13 +68,24 @@
           </q-card>
         </section>
 
-        <aside class="col-12 col-md-5">
+        <aside ref="detailPanelRef" class="col-12 col-md-5">
           <q-card
             v-if="activeDefect"
             flat
-            class="hs-card q-pa-lg"
+            class="hs-card q-pa-md q-pa-sm-lg"
             style="position: sticky; top: 84px"
           >
+            <section class="hs-mobile-back-bar">
+              <q-btn
+                flat
+                dense
+                no-caps
+                icon="arrow_upward"
+                :label="t('defects.title')"
+                class="hs-btn-outline q-px-sm text-caption"
+                @click="scrollToList"
+              />
+            </section>
             <header class="row items-center justify-between q-mb-md">
               <h2 class="text-subtitle1 text-weight-bold text-primary q-ma-none">
                 {{ t('defects.updatePanelTitle') }}
@@ -267,6 +278,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useQuasar } from 'quasar';
 import type { QForm } from 'quasar';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
@@ -277,6 +289,7 @@ import { useNotify } from '@/composables/use-notify';
 import StatusBadge from '@/components/base/status-badge.vue';
 import type { DefectItem, DefectStatus } from '@/types/domain.types';
 
+const $q = useQuasar();
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
@@ -287,6 +300,8 @@ const { showSuccess } = useNotify();
 const statusFilter = ref<string>('all');
 const selectedDefectId = ref<string>('');
 const defectFormRef = ref<QForm | null>(null);
+const defectListRef = ref<HTMLElement | null>(null);
+const detailPanelRef = ref<HTMLElement | null>(null);
 const draftStatus = ref<DefectStatus>('in-progress');
 const draftAssignee = ref<string>('');
 const draftFixDetail = ref<string>('');
@@ -394,6 +409,13 @@ const defectLabel = (status: DefectStatus): string => {
 
 const selectDefect = (d: DefectItem): void => {
   syncFormFromDefect(d);
+  if ($q.screen.lt.md) {
+    detailPanelRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+const scrollToList = (): void => {
+  defectListRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 const onSaveDefect = async (): Promise<void> => {

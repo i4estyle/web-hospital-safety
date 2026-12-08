@@ -23,11 +23,12 @@
             rounded
             dense
             bg-color="white"
+            class="hs-mobile-full-select"
             style="min-width: 240px"
           />
         </section>
 
-        <section class="row items-center q-gutter-sm">
+        <section class="row items-center q-gutter-sm hs-mobile-stack-actions">
           <q-btn
             flat
             no-caps
@@ -60,7 +61,7 @@
         </section>
       </header>
 
-      <q-card flat class="hs-card q-pa-lg q-pa-md-xl hs-fade-section hs-stagger-1">
+      <q-card flat class="hs-card q-pa-md q-pa-sm-lg q-pa-md-xl hs-fade-section hs-stagger-1">
         <q-banner
           v-if="currentSession.status === 'returned' && currentSession.returnReason"
           rounded
@@ -149,6 +150,7 @@
             @update:model-value="mainPagination.page = 1"
           />
           <q-table
+            v-if="$q.screen.gt.xs"
             v-model:pagination="mainPagination"
             flat
             bordered
@@ -210,6 +212,73 @@
               />
             </template>
           </q-table>
+
+          <section v-else>
+            <section class="hs-mobile-card-list">
+              <article
+                v-for="item in paginatedReportItems"
+                :key="item.id"
+                :class="[
+                  'hs-mobile-row-card',
+                  item.status === 'fail' ? 'hs-mobile-row-card-danger' : '',
+                ]"
+              >
+                <header class="hs-mobile-row-head">
+                  <section class="column" style="min-width: 0">
+                    <span
+                      :class="[
+                        'text-caption text-weight-bold hs-tabular',
+                        item.status === 'fail' ? 'text-negative' : 'text-primary',
+                      ]"
+                    >
+                      {{ item.code }}
+                    </span>
+                    <span class="text-body2 text-weight-bold text-primary">{{ item.title }}</span>
+                  </section>
+                  <status-badge
+                    :tone="
+                      item.status === 'pass' ? 'pass' : item.status === 'fail' ? 'fail' : 'pending'
+                    "
+                    :label="
+                      item.status === 'pass'
+                        ? t('checklist.btnPass')
+                        : item.status === 'fail'
+                          ? t('checklist.btnFail')
+                          : item.status === 'na'
+                            ? 'N/A'
+                            : t('checklist.statusPending')
+                    "
+                  />
+                </header>
+                <section class="hs-mobile-meta-grid">
+                  <section class="hs-mobile-meta-item">
+                    <span class="hs-mobile-meta-label">{{ t('dashboard.colMeasured') }}</span>
+                    <span
+                      :class="[
+                        'hs-mobile-meta-val hs-tabular',
+                        item.status === 'fail' ? 'text-negative' : 'text-primary',
+                      ]"
+                    >
+                      {{ item.measuredValue ? `${item.measuredValue} ${item.unit}` : '-' }}
+                    </span>
+                  </section>
+                  <section class="hs-mobile-meta-item">
+                    <span class="hs-mobile-meta-label">{{ t('dashboard.colCriteria') }}</span>
+                    <span class="hs-mobile-meta-val">{{ item.criteriaText }}</span>
+                  </section>
+                  <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                    <span class="hs-mobile-meta-label">{{ t('criteria.colLaw') }}</span>
+                    <span class="text-caption text-grey-7">{{ item.lawRef }}</span>
+                  </section>
+                </section>
+              </article>
+            </section>
+            <table-pagination
+              v-model:page="mainPagination.page"
+              v-model:rows-per-page="mainPagination.rowsPerPage"
+              :total-rows="filteredReportItems.length"
+            />
+          </section>
         </section>
 
         <section class="q-mb-lg">
@@ -222,6 +291,7 @@
             @update:model-value="redPagination.page = 1"
           />
           <q-table
+            v-if="$q.screen.gt.xs"
             v-model:pagination="redPagination"
             flat
             bordered
@@ -256,6 +326,40 @@
               />
             </template>
           </q-table>
+
+          <section v-else>
+            <section class="hs-mobile-card-list">
+              <article
+                v-for="item in paginatedFailItems"
+                :key="item.id"
+                class="hs-mobile-row-card hs-mobile-row-card-danger"
+              >
+                <header class="hs-mobile-row-head">
+                  <span class="text-body2 text-weight-bold text-primary">{{ item.title }}</span>
+                  <span class="text-caption text-weight-bold text-negative hs-tabular">
+                    {{ item.measuredValue }} {{ item.unit }}
+                  </span>
+                </header>
+                <section class="hs-mobile-meta-grid">
+                  <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                    <span class="hs-mobile-meta-label">{{ t('checklist.causeLabel') }}</span>
+                    <span class="hs-mobile-meta-val">
+                      {{ item.investigating ? t('checklist.investigatingCheck') : item.cause }}
+                    </span>
+                  </section>
+                  <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                    <span class="hs-mobile-meta-label">{{ t('checklist.recommendationLabel') }}</span>
+                    <span class="hs-mobile-meta-val">{{ item.recommendation }}</span>
+                  </section>
+                </section>
+              </article>
+            </section>
+            <table-pagination
+              v-model:page="redPagination.page"
+              v-model:rows-per-page="redPagination.rowsPerPage"
+              :total-rows="filteredFailItems.length"
+            />
+          </section>
         </section>
 
         <q-separator class="q-my-md" />
@@ -365,6 +469,16 @@ const filteredFailItems = computed(() => {
       i.cause.toLowerCase().includes(q) ||
       i.recommendation.toLowerCase().includes(q),
   );
+});
+
+const paginatedReportItems = computed(() => {
+  const start = (mainPagination.value.page - 1) * mainPagination.value.rowsPerPage;
+  return filteredReportItems.value.slice(start, start + mainPagination.value.rowsPerPage);
+});
+
+const paginatedFailItems = computed(() => {
+  const start = (redPagination.value.page - 1) * redPagination.value.rowsPerPage;
+  return filteredFailItems.value.slice(start, start + redPagination.value.rowsPerPage);
 });
 
 const naCount = computed<number>(() => reportItems.value.filter((i) => i.status === 'na').length);

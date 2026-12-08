@@ -35,7 +35,13 @@ export default {
     mobileSessions: 'Rounds',
     mobileEquipment: 'Equip',
     mobileChecklist: 'Inspect',
+    mobileReport: 'Report',
+    mobileApproval: 'Approve',
     mobileDefects: 'Alerts',
+    mobileCriteria: 'Criteria',
+    mobileArchive: 'Archive',
+    mobileAdmin: 'Admin',
+    mobileAudit: 'Audit',
   },
   roles: {
     inspector: 'Safety Inspector Engineer (HSS)',

@@ -3,7 +3,7 @@
     <section class="hs-page-inner">
       <header class="row items-center justify-between q-mb-md q-gutter-y-sm hs-fade-section">
         <h1 class="text-h5 text-weight-bold text-primary q-ma-none">{{ t('sessions.title') }}</h1>
-        <section class="row q-gutter-sm">
+        <section class="row q-gutter-sm hs-mobile-stack-actions">
           <q-btn
             flat
             no-caps
@@ -102,7 +102,7 @@
             </article>
 
             <section
-              class="col-12 col-lg-auto row items-center justify-end"
+              class="col-12 col-lg-auto hs-align-end-md"
               style="gap: 10px; flex-shrink: 0"
             >
               <q-btn

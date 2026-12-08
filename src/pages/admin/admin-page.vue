@@ -1,271 +1,425 @@
 <template>
   <q-page class="hs-page-wrap">
-    <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
-      <header class="col-12 col-md-auto">
-        <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('admin.title') }}</h1>
-        <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
-          {{ t('app.ministry') }} · MOPH SSO & RBAC
-        </p>
-      </header>
-      <nav class="col-12 col-md-auto row items-center q-gutter-sm">
-        <q-btn
-          outline
-          no-caps
-          rounded
-          color="primary"
-          icon="policy"
-          :label="t('admin.goAuditBtn')"
-          to="/audit"
-        />
-        <q-btn
-          outline
-          no-caps
-          rounded
-          color="negative"
-          icon="restart_alt"
-          :label="t('app.resetDemo')"
-          @click="handleResetDemo"
-        />
-      </nav>
-    </section>
+    <section class="hs-page-inner">
+      <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
+        <header class="col-12 col-md-auto">
+          <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('admin.title') }}</h1>
+          <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
+            {{ t('app.ministry') }} · MOPH SSO & RBAC
+          </p>
+        </header>
+        <nav class="col-12 col-md-auto row items-center q-gutter-sm hs-mobile-stack-actions">
+          <q-btn
+            outline
+            no-caps
+            rounded
+            color="primary"
+            icon="policy"
+            :label="t('admin.goAuditBtn')"
+            to="/audit"
+          />
+          <q-btn
+            outline
+            no-caps
+            rounded
+            color="negative"
+            icon="restart_alt"
+            :label="t('app.resetDemo')"
+            @click="handleResetDemo"
+          />
+        </nav>
+      </section>
 
-    <section
-      class="row items-center justify-between q-col-gutter-sm q-mb-md hs-fade-up hs-stagger-1"
-    >
-      <q-btn-toggle
-        v-model="activeTab"
-        unelevated
-        no-caps
-        rounded
-        toggle-color="primary"
-        color="white"
-        text-color="primary"
-        class="hs-surface-card"
-        :options="tabOptions"
-      />
-      <q-btn
-        v-if="activeTab === 'hospitals'"
-        color="primary"
-        unelevated
-        no-caps
-        rounded
-        icon="add_business"
-        :label="t('admin.addHospitalBtn')"
-        @click="openHospitalDialog"
-      />
-      <q-btn
-        v-else-if="activeTab === 'instruments'"
-        color="primary"
-        unelevated
-        no-caps
-        rounded
-        icon="biotech"
-        :label="t('admin.addInstrumentBtn')"
-        @click="openInstrumentDialog"
-      />
-    </section>
-
-    <q-card
-      v-if="activeTab === 'hospitals'"
-      flat
-      class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
-    >
-      <table-toolbar
-        v-model="hospitalSearch"
-        :total-count="filteredHospitals.length"
-        @update:model-value="hospitalPagination.page = 1"
-      />
-      <q-table
-        v-model:pagination="hospitalPagination"
-        flat
-        :rows="filteredHospitals"
-        :columns="hospitalColumns"
-        row-key="id"
-        :no-data-label="t('common.noData')"
-        wrap-cells
+      <section
+        class="row items-center justify-between q-col-gutter-sm q-mb-md hs-fade-up hs-stagger-1"
       >
-        <template #body-cell-code="props">
-          <q-td :props="props" class="hs-nowrap">
-            <span class="text-weight-bold text-primary">{{
-              (props.row as HospitalItem).code
-            }}</span>
-          </q-td>
-        </template>
-        <template #body-cell-beds="props">
-          <q-td :props="props" class="hs-nowrap hs-tabular">
-            {{ (props.row as HospitalItem).beds }}
-          </q-td>
-        </template>
-        <template #body-cell-buildingType="props">
-          <q-td :props="props">
-            <status-badge
-              :tone="(props.row as HospitalItem).buildingType === 'A' ? 'info' : 'warn'"
-              :label="
-                (props.row as HospitalItem).buildingType === 'A'
-                  ? t('admin.hospitalTypeA')
-                  : t('admin.hospitalTypeB')
-              "
+        <section class="hs-segmented-wrap">
+          <q-btn-toggle
+            v-model="activeTab"
+            unelevated
+            no-caps
+            rounded
+            toggle-color="primary"
+            color="white"
+            text-color="primary"
+            class="hs-surface-card"
+            :options="tabOptions"
+          />
+        </section>
+        <q-btn
+          v-if="activeTab === 'hospitals'"
+          color="primary"
+          unelevated
+          no-caps
+          rounded
+          icon="add_business"
+          :label="t('admin.addHospitalBtn')"
+          @click="openHospitalDialog"
+        />
+        <q-btn
+          v-else-if="activeTab === 'instruments'"
+          color="primary"
+          unelevated
+          no-caps
+          rounded
+          icon="biotech"
+          :label="t('admin.addInstrumentBtn')"
+          @click="openInstrumentDialog"
+        />
+      </section>
+
+      <q-card
+        v-if="activeTab === 'hospitals'"
+        flat
+        class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
+      >
+        <table-toolbar
+          v-model="hospitalSearch"
+          :total-count="filteredHospitals.length"
+          @update:model-value="hospitalPagination.page = 1"
+        />
+        <q-table
+          v-if="$q.screen.gt.xs"
+          v-model:pagination="hospitalPagination"
+          flat
+          :rows="filteredHospitals"
+          :columns="hospitalColumns"
+          row-key="id"
+          :no-data-label="t('common.noData')"
+          wrap-cells
+        >
+          <template #body-cell-code="props">
+            <q-td :props="props" class="hs-nowrap">
+              <span class="text-weight-bold text-primary">{{
+                (props.row as HospitalItem).code
+              }}</span>
+            </q-td>
+          </template>
+          <template #body-cell-beds="props">
+            <q-td :props="props" class="hs-nowrap hs-tabular">
+              {{ (props.row as HospitalItem).beds }}
+            </q-td>
+          </template>
+          <template #body-cell-buildingType="props">
+            <q-td :props="props">
+              <status-badge
+                :tone="(props.row as HospitalItem).buildingType === 'A' ? 'info' : 'warn'"
+                :label="
+                  (props.row as HospitalItem).buildingType === 'A'
+                    ? t('admin.hospitalTypeA')
+                    : t('admin.hospitalTypeB')
+                "
+              />
+            </q-td>
+          </template>
+          <template #body-cell-buildings="props">
+            <q-td :props="props" class="q-gutter-xs">
+              <q-chip
+                v-for="b in (props.row as HospitalItem).buildings"
+                :key="b"
+                dense
+                size="sm"
+                color="green-1"
+                text-color="primary"
+              >
+                {{ b }}
+              </q-chip>
+            </q-td>
+          </template>
+          <template #bottom>
+            <table-pagination
+              v-model:page="hospitalPagination.page"
+              v-model:rows-per-page="hospitalPagination.rowsPerPage"
+              :total-rows="filteredHospitals.length"
             />
-          </q-td>
-        </template>
-        <template #body-cell-buildings="props">
-          <q-td :props="props" class="q-gutter-xs">
-            <q-chip
-              v-for="b in (props.row as HospitalItem).buildings"
-              :key="b"
-              dense
-              size="sm"
-              color="green-1"
-              text-color="primary"
-            >
-              {{ b }}
-            </q-chip>
-          </q-td>
-        </template>
-        <template #bottom>
+          </template>
+        </q-table>
+
+        <section v-else>
+          <section class="hs-mobile-card-list">
+            <article v-for="h in paginatedHospitals" :key="h.id" class="hs-mobile-row-card">
+              <header class="hs-mobile-row-head">
+                <section class="column" style="min-width: 0">
+                  <span class="text-caption text-weight-bold text-primary hs-tabular">
+                    {{ h.code }}
+                  </span>
+                  <span class="text-body2 text-weight-bold text-primary">{{ h.name }}</span>
+                </section>
+                <status-badge
+                  :tone="h.buildingType === 'A' ? 'info' : 'warn'"
+                  :label="h.buildingType === 'A' ? t('admin.hospitalTypeA') : t('admin.hospitalTypeB')"
+                />
+              </header>
+              <section class="hs-mobile-meta-grid">
+                <section class="hs-mobile-meta-item">
+                  <span class="hs-mobile-meta-label">{{ t('common.beds') }}</span>
+                  <span class="hs-mobile-meta-val hs-tabular">{{ h.beds }}</span>
+                </section>
+                <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                  <span class="hs-mobile-meta-label">อาคารในระบบ</span>
+                  <section class="row wrap q-gutter-xs q-mt-xs">
+                    <q-chip
+                      v-for="b in h.buildings"
+                      :key="b"
+                      dense
+                      size="sm"
+                      color="green-1"
+                      text-color="primary"
+                    >
+                      {{ b }}
+                    </q-chip>
+                  </section>
+                </section>
+                <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                  <span class="hs-mobile-meta-label">เกณฑ์น้ำทิ้งอัตโนมัติ</span>
+                  <span class="text-caption text-grey-7">{{ h.wastewaterNote }}</span>
+                </section>
+              </section>
+            </article>
+          </section>
           <table-pagination
             v-model:page="hospitalPagination.page"
             v-model:rows-per-page="hospitalPagination.rowsPerPage"
             :total-rows="filteredHospitals.length"
           />
-        </template>
-      </q-table>
-    </q-card>
+        </section>
+      </q-card>
 
-    <q-card
-      v-else-if="activeTab === 'users'"
-      flat
-      class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
-    >
-      <table-toolbar
-        v-model="userSearch"
-        :total-count="filteredUsers.length"
-        @update:model-value="userPagination.page = 1"
-      />
-      <q-table
-        v-model:pagination="userPagination"
+      <q-card
+        v-else-if="activeTab === 'users'"
         flat
-        :rows="filteredUsers"
-        :columns="userColumns"
-        row-key="id"
-        :no-data-label="t('common.noData')"
-        wrap-cells
+        class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
       >
-        <template #body-cell-username="props">
-          <q-td :props="props">
-            <span class="text-weight-bold text-dark">{{
-              (props.row as SystemUserItem).fullName
-            }}</span>
-            <p class="text-caption text-grey-7 q-ma-none">
-              {{ (props.row as SystemUserItem).username }}
-            </p>
-          </q-td>
-        </template>
-        <template #body-cell-roles="props">
-          <q-td :props="props" class="q-gutter-xs">
-            <q-chip
-              v-for="r in (props.row as SystemUserItem).roles"
-              :key="r"
-              dense
-              size="sm"
-              color="green-1"
-              text-color="primary"
-              class="text-weight-bold"
-            >
-              {{ t(`roles.${r}`) }}
-            </q-chip>
-          </q-td>
-        </template>
-        <template #body-cell-hospitals="props">
-          <q-td :props="props">
-            {{ formatHospitalScope((props.row as SystemUserItem).hospitalIds) }}
-          </q-td>
-        </template>
-        <template #body-cell-sso="props">
-          <q-td :props="props">
-            <status-badge
-              :tone="(props.row as SystemUserItem).ssoLinked ? 'pass' : 'pending'"
-              :label="(props.row as SystemUserItem).ssoLinked ? 'MOPH SSO' : 'Local'"
+        <table-toolbar
+          v-model="userSearch"
+          :total-count="filteredUsers.length"
+          @update:model-value="userPagination.page = 1"
+        />
+        <q-table
+          v-if="$q.screen.gt.xs"
+          v-model:pagination="userPagination"
+          flat
+          :rows="filteredUsers"
+          :columns="userColumns"
+          row-key="id"
+          :no-data-label="t('common.noData')"
+          wrap-cells
+        >
+          <template #body-cell-username="props">
+            <q-td :props="props">
+              <span class="text-weight-bold text-dark">{{
+                (props.row as SystemUserItem).fullName
+              }}</span>
+              <p class="text-caption text-grey-7 q-ma-none">
+                {{ (props.row as SystemUserItem).username }}
+              </p>
+            </q-td>
+          </template>
+          <template #body-cell-roles="props">
+            <q-td :props="props" class="q-gutter-xs">
+              <q-chip
+                v-for="r in (props.row as SystemUserItem).roles"
+                :key="r"
+                dense
+                size="sm"
+                color="green-1"
+                text-color="primary"
+                class="text-weight-bold"
+              >
+                {{ t(`roles.${r}`) }}
+              </q-chip>
+            </q-td>
+          </template>
+          <template #body-cell-hospitals="props">
+            <q-td :props="props">
+              {{ formatHospitalScope((props.row as SystemUserItem).hospitalIds) }}
+            </q-td>
+          </template>
+          <template #body-cell-sso="props">
+            <q-td :props="props">
+              <status-badge
+                :tone="(props.row as SystemUserItem).ssoLinked ? 'pass' : 'pending'"
+                :label="(props.row as SystemUserItem).ssoLinked ? 'MOPH SSO' : 'Local'"
+              />
+            </q-td>
+          </template>
+          <template #body-cell-active="props">
+            <q-td :props="props">
+              <q-toggle
+                :model-value="(props.row as SystemUserItem).active"
+                color="primary"
+                @update:model-value="toggleUser((props.row as SystemUserItem).id)"
+              >
+                <q-tooltip class="bg-primary text-white">
+                  {{ (props.row as SystemUserItem).active ? 'Active' : 'Suspended' }}
+                </q-tooltip>
+              </q-toggle>
+            </q-td>
+          </template>
+          <template #bottom>
+            <table-pagination
+              v-model:page="userPagination.page"
+              v-model:rows-per-page="userPagination.rowsPerPage"
+              :total-rows="filteredUsers.length"
             />
-          </q-td>
-        </template>
-        <template #body-cell-active="props">
-          <q-td :props="props">
-            <q-toggle
-              :model-value="(props.row as SystemUserItem).active"
-              color="primary"
-              @update:model-value="toggleUser((props.row as SystemUserItem).id)"
-            >
-              <q-tooltip class="bg-primary text-white">
-                {{ (props.row as SystemUserItem).active ? 'Active' : 'Suspended' }}
-              </q-tooltip>
-            </q-toggle>
-          </q-td>
-        </template>
-        <template #bottom>
+          </template>
+        </q-table>
+
+        <section v-else>
+          <section class="hs-mobile-card-list">
+            <article v-for="u in paginatedUsers" :key="u.id" class="hs-mobile-row-card">
+              <header class="hs-mobile-row-head">
+                <section class="column" style="min-width: 0">
+                  <span class="text-body2 text-weight-bold text-primary">{{ u.fullName }}</span>
+                  <span class="text-caption text-grey-7">{{ u.username }} · {{ u.department }}</span>
+                </section>
+                <status-badge
+                  :tone="u.ssoLinked ? 'pass' : 'pending'"
+                  :label="u.ssoLinked ? 'MOPH SSO' : 'Local'"
+                />
+              </header>
+              <section class="hs-mobile-meta-grid">
+                <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                  <span class="hs-mobile-meta-label">บทบาท (RBAC)</span>
+                  <section class="row wrap q-gutter-xs q-mt-xs">
+                    <q-chip
+                      v-for="r in u.roles"
+                      :key="r"
+                      dense
+                      size="sm"
+                      color="green-1"
+                      text-color="primary"
+                      class="text-weight-bold"
+                    >
+                      {{ t(`roles.${r}`) }}
+                    </q-chip>
+                  </section>
+                </section>
+                <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                  <span class="hs-mobile-meta-label">ขอบเขตโรงพยาบาล</span>
+                  <span class="hs-mobile-meta-val">{{ formatHospitalScope(u.hospitalIds) }}</span>
+                </section>
+              </section>
+              <footer class="hs-mobile-row-actions">
+                <q-toggle
+                  :model-value="u.active"
+                  color="primary"
+                  :label="u.active ? 'Active' : 'Suspended'"
+                  @update:model-value="toggleUser(u.id)"
+                />
+              </footer>
+            </article>
+          </section>
           <table-pagination
             v-model:page="userPagination.page"
             v-model:rows-per-page="userPagination.rowsPerPage"
             :total-rows="filteredUsers.length"
           />
-        </template>
-      </q-table>
-    </q-card>
+        </section>
+      </q-card>
 
-    <q-card v-else flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
-      <table-toolbar
-        v-model="instrumentSearch"
-        :total-count="filteredInstruments.length"
-        @update:model-value="instrumentPagination.page = 1"
-      />
-      <q-table
-        v-model:pagination="instrumentPagination"
-        flat
-        :rows="filteredInstruments"
-        :columns="instrumentColumns"
-        row-key="id"
-        :no-data-label="t('common.noData')"
-        wrap-cells
-      >
-        <template #body-cell-code="props">
-          <q-td :props="props" class="hs-nowrap">
-            <span class="text-weight-bold text-primary">{{
-              (props.row as InstrumentItem).code
-            }}</span>
-          </q-td>
-        </template>
-        <template #body-cell-certificateNo="props">
-          <q-td :props="props" class="hs-nowrap hs-tabular">
-            {{ (props.row as InstrumentItem).certificateNo }}
-          </q-td>
-        </template>
-        <template #body-cell-calibratedAt="props">
-          <q-td :props="props" class="hs-nowrap">
-            {{ (props.row as InstrumentItem).calibratedAt }}
-          </q-td>
-        </template>
-        <template #body-cell-expiresAt="props">
-          <q-td :props="props" class="hs-nowrap">
-            {{ (props.row as InstrumentItem).expiresAt }}
-          </q-td>
-        </template>
-        <template #body-cell-status="props">
-          <q-td :props="props" class="hs-nowrap">
-            <status-badge
-              :tone="calibrationTone((props.row as InstrumentItem).status)"
-              :label="calibrationLabel((props.row as InstrumentItem).status)"
+      <q-card v-else flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+        <table-toolbar
+          v-model="instrumentSearch"
+          :total-count="filteredInstruments.length"
+          @update:model-value="instrumentPagination.page = 1"
+        />
+        <q-table
+          v-if="$q.screen.gt.xs"
+          v-model:pagination="instrumentPagination"
+          flat
+          :rows="filteredInstruments"
+          :columns="instrumentColumns"
+          row-key="id"
+          :no-data-label="t('common.noData')"
+          wrap-cells
+        >
+          <template #body-cell-code="props">
+            <q-td :props="props" class="hs-nowrap">
+              <span class="text-weight-bold text-primary">{{
+                (props.row as InstrumentItem).code
+              }}</span>
+            </q-td>
+          </template>
+          <template #body-cell-certificateNo="props">
+            <q-td :props="props" class="hs-nowrap hs-tabular">
+              {{ (props.row as InstrumentItem).certificateNo }}
+            </q-td>
+          </template>
+          <template #body-cell-calibratedAt="props">
+            <q-td :props="props" class="hs-nowrap">
+              {{ (props.row as InstrumentItem).calibratedAt }}
+            </q-td>
+          </template>
+          <template #body-cell-expiresAt="props">
+            <q-td :props="props" class="hs-nowrap">
+              {{ (props.row as InstrumentItem).expiresAt }}
+            </q-td>
+          </template>
+          <template #body-cell-status="props">
+            <q-td :props="props" class="hs-nowrap">
+              <status-badge
+                :tone="calibrationTone((props.row as InstrumentItem).status)"
+                :label="calibrationLabel((props.row as InstrumentItem).status)"
+              />
+            </q-td>
+          </template>
+          <template #bottom>
+            <table-pagination
+              v-model:page="instrumentPagination.page"
+              v-model:rows-per-page="instrumentPagination.rowsPerPage"
+              :total-rows="filteredInstruments.length"
             />
-          </q-td>
-        </template>
-        <template #bottom>
+          </template>
+        </q-table>
+
+        <section v-else>
+          <section class="hs-mobile-card-list">
+            <article
+              v-for="inst in paginatedInstruments"
+              :key="inst.id"
+              :class="[
+                'hs-mobile-row-card',
+                inst.status === 'expired' ? 'hs-mobile-row-card-danger' : '',
+              ]"
+            >
+              <header class="hs-mobile-row-head">
+                <section class="column" style="min-width: 0">
+                  <span class="text-caption text-weight-bold text-primary hs-tabular">
+                    {{ inst.code }}
+                  </span>
+                  <span class="text-body2 text-weight-bold text-primary">{{ inst.name }}</span>
+                  <span class="text-caption text-grey-7">{{ inst.model }}</span>
+                </section>
+                <status-badge
+                  :tone="calibrationTone(inst.status)"
+                  :label="calibrationLabel(inst.status)"
+                />
+              </header>
+              <section class="hs-mobile-meta-grid">
+                <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                  <span class="hs-mobile-meta-label">ใบรับรองสอบเทียบ</span>
+                  <span class="hs-mobile-meta-val hs-tabular">{{ inst.certificateNo }}</span>
+                </section>
+                <section class="hs-mobile-meta-item">
+                  <span class="hs-mobile-meta-label">สอบเทียบล่าสุด</span>
+                  <span class="hs-mobile-meta-val hs-tabular">{{ inst.calibratedAt }}</span>
+                </section>
+                <section class="hs-mobile-meta-item">
+                  <span class="hs-mobile-meta-label">หมดอายุ</span>
+                  <span class="hs-mobile-meta-val hs-tabular">{{ inst.expiresAt }}</span>
+                </section>
+              </section>
+            </article>
+          </section>
           <table-pagination
             v-model:page="instrumentPagination.page"
             v-model:rows-per-page="instrumentPagination.rowsPerPage"
             :total-rows="filteredInstruments.length"
           />
-        </template>
-      </q-table>
-    </q-card>
+        </section>
+      </q-card>
+    </section>
 
     <q-dialog v-model="hospitalDialog">
       <q-card>
@@ -561,6 +715,21 @@ const calibrationStatusOptions = computed(() => [
 
 const existingHospitalCodes = computed<string[]>(() => store.hospitals.map((h) => h.code));
 const existingInstrumentCodes = computed<string[]>(() => store.instruments.map((i) => i.code));
+
+const paginatedHospitals = computed<HospitalItem[]>(() => {
+  const start = (hospitalPagination.value.page - 1) * hospitalPagination.value.rowsPerPage;
+  return filteredHospitals.value.slice(start, start + hospitalPagination.value.rowsPerPage);
+});
+
+const paginatedUsers = computed<SystemUserItem[]>(() => {
+  const start = (userPagination.value.page - 1) * userPagination.value.rowsPerPage;
+  return filteredUsers.value.slice(start, start + userPagination.value.rowsPerPage);
+});
+
+const paginatedInstruments = computed<InstrumentItem[]>(() => {
+  const start = (instrumentPagination.value.page - 1) * instrumentPagination.value.rowsPerPage;
+  return filteredInstruments.value.slice(start, start + instrumentPagination.value.rowsPerPage);
+});
 
 const hospitalColumns: QTableColumn<HospitalItem>[] = [
   { name: 'code', label: 'รหัส รพ.', field: 'code', align: 'left', sortable: true },

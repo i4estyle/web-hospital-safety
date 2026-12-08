@@ -12,7 +12,7 @@
           <header class="row items-center justify-between no-wrap q-gutter-x-sm hs-fade-section">
             <section class="row items-center no-wrap q-gutter-x-md" style="min-width: 0">
               <span class="hs-login-emblem">
-                <q-icon name="verified_user" size="28px" color="primary" />
+                <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg" />
               </span>
               <section class="column" style="min-width: 0">
                 <span class="text-subtitle1 text-weight-bold text-white ellipsis">
@@ -119,7 +119,7 @@
                   class="hs-login-emblem"
                   style="width: 42px; height: 42px; border-radius: 13px"
                 >
-                  <q-icon name="verified_user" size="22px" color="primary" />
+                  <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg-sm" />
                 </span>
                 <section class="column">
                   <span class="text-caption" style="color: #b7e4c7">{{ t('app.brandSub') }}</span>
@@ -153,10 +153,10 @@
               class="hs-login-card full-width hs-fade-section hs-stagger-1"
               style="max-width: 440px"
             >
-              <q-card-section class="q-pa-lg q-pa-sm-xl">
-                <header class="column items-start q-mb-lg">
-                  <span class="hs-login-card-emblem q-mb-md">
-                    <q-icon name="health_and_safety" size="28px" color="primary" />
+              <q-card-section class="q-pa-md q-pa-sm-xl">
+                <header class="column items-start q-mb-md">
+                  <span class="hs-login-card-emblem q-mb-sm">
+                    <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg" />
                   </span>
                   <h2 class="text-h5 text-weight-bold text-primary q-ma-none">
                     {{ t('login.ssoTitle') }}

@@ -101,6 +101,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
     id: 'report',
     labelKey: 'nav.report',
+    mobileLabelKey: 'nav.mobileReport',
     icon: 'table_chart',
     to: '/report',
     roles: ['inspector', 'hospital', 'approver', 'executive'],
@@ -108,6 +109,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
     id: 'approval',
     labelKey: 'nav.approval',
+    mobileLabelKey: 'nav.mobileApproval',
     icon: 'draw',
     to: '/approval',
     roles: ['approver'],
@@ -125,6 +127,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
     id: 'criteria',
     labelKey: 'nav.criteria',
+    mobileLabelKey: 'nav.mobileCriteria',
     icon: 'gavel',
     to: '/criteria',
     roles: ['inspector', 'approver', 'admin'],
@@ -132,6 +135,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
     id: 'archive',
     labelKey: 'nav.archive',
+    mobileLabelKey: 'nav.mobileArchive',
     icon: 'folder_open',
     to: '/archive',
     roles: ['executive', 'inspector', 'hospital', 'approver'],
@@ -139,6 +143,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
     id: 'admin',
     labelKey: 'nav.admin',
+    mobileLabelKey: 'nav.mobileAdmin',
     icon: 'domain',
     to: '/admin',
     roles: ['admin'],
@@ -146,6 +151,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
     id: 'audit',
     labelKey: 'nav.audit',
+    mobileLabelKey: 'nav.mobileAudit',
     icon: 'history',
     to: '/audit',
     roles: ['admin'],

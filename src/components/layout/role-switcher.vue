@@ -5,7 +5,8 @@
     no-caps
     rounded
     dropdown-icon="expand_more"
-    class="hs-btn-outline hs-topbar-pill hs-role-pill"
+    :aria-label="activeRoleLabel"
+    :class="['hs-btn-outline hs-topbar-pill hs-role-pill', avatarOnly ? 'hs-role-pill-avatar-only' : '']"
     menu-anchor="bottom end"
     menu-self="top end"
   >
@@ -16,10 +17,12 @@
           :alt="authStore.currentProfile.userName"
           class="hs-topbar-avatar"
         />
-        <span class="hs-nowrap">{{ compact ? t('roles.switchRole') : activeRoleLabel }}</span>
+        <span v-if="!avatarOnly" class="hs-nowrap">
+          {{ compact ? t('roles.switchRole') : activeRoleLabel }}
+        </span>
       </span>
     </template>
-    <q-list style="min-width: 290px" class="q-py-xs">
+    <q-list style="min-width: min(290px, calc(100vw - 24px))" class="q-py-xs">
       <q-item-label header class="text-caption text-weight-bold text-primary">
         {{ t('roles.switchRole') }} ({{ t('app.demoMode') }})
       </q-item-label>
@@ -61,6 +64,7 @@ import type { RoleId } from '@/types/domain.types';
 
 defineProps<{
   compact?: boolean;
+  avatarOnly?: boolean;
 }>();
 
 const router = useRouter();

@@ -35,7 +35,13 @@ export default {
     mobileSessions: 'รอบตรวจ',
     mobileEquipment: 'อุปกรณ์',
     mobileChecklist: 'แบบตรวจ',
+    mobileReport: 'รายงาน',
+    mobileApproval: 'อนุมัติ',
     mobileDefects: 'จุดสีแดง',
+    mobileCriteria: 'เกณฑ์',
+    mobileArchive: 'คลัง',
+    mobileAdmin: 'ผู้ดูแล',
+    mobileAudit: 'Audit',
   },
   roles: {
     inspector: 'วิศวกรตรวจสอบความปลอดภัย (ศบส.)',

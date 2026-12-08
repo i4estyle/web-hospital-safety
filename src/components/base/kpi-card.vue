@@ -8,9 +8,14 @@
     ]"
     @click="clickable && emit('click')"
   >
-    <q-card-section class="q-pa-md">
-      <header class="row items-center justify-between no-wrap q-mb-sm" style="gap: 10px">
-        <span :class="['text-body2 text-weight-bold', danger ? 'text-negative' : 'text-grey-8']">
+    <q-card-section class="hs-kpi-body q-pa-md">
+      <header class="row items-center justify-between no-wrap q-mb-sm" style="gap: 8px">
+        <span
+          :class="[
+            'hs-kpi-title text-body2 text-weight-bold',
+            danger ? 'text-negative' : 'text-grey-8',
+          ]"
+        >
           {{ title }}
         </span>
         <span class="hs-kpi-jewel" :style="jewelStyle" aria-hidden="true">
@@ -19,13 +24,13 @@
       </header>
       <p
         :class="[
-          'text-h4 text-weight-bold q-my-xs hs-tabular',
+          'hs-kpi-value text-h4 text-weight-bold q-my-xs hs-tabular',
           danger ? 'text-negative' : 'text-primary',
         ]"
       >
         {{ value }}
       </p>
-      <footer class="row items-center justify-between q-mt-xs">
+      <footer class="row items-center justify-between q-mt-xs" style="gap: 6px">
         <span
           :class="['text-caption text-weight-medium', danger ? 'text-negative' : 'text-grey-7']"
         >

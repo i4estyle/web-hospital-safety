@@ -269,8 +269,8 @@
               <article v-for="(cat, idx) in categoryStats" :key="cat.id" class="hs-cat-row">
                 <header class="row items-center justify-between q-mb-sm" style="gap: 8px">
                   <span
-                    class="text-body2 text-weight-bold text-primary row items-center no-wrap"
-                    style="gap: 9px"
+                    class="text-body2 text-weight-bold text-primary row items-center"
+                    style="gap: 9px; min-width: 0; flex: 1 1 190px"
                   >
                     <span
                       :class="[
@@ -281,7 +281,9 @@
                     >
                       <q-icon :name="cat.icon" size="15px" />
                     </span>
-                    <span>{{ locale === 'en-US' ? cat.labelEn : cat.labelTh }}</span>
+                    <span style="min-width: 0">{{
+                      locale === 'en-US' ? cat.labelEn : cat.labelTh
+                    }}</span>
                   </span>
                   <section class="row items-center no-wrap" style="gap: 6px">
                     <span class="hs-meter-pill-pass hs-tabular">
@@ -391,6 +393,7 @@
         </q-card-section>
 
         <q-table
+          v-if="$q.screen.gt.xs"
           v-model:pagination="defectPagination"
           flat
           wrap-cells
@@ -451,6 +454,64 @@
             />
           </template>
         </q-table>
+
+        <section v-else class="q-px-sm q-pb-md">
+          <section class="hs-mobile-card-list">
+            <article
+              v-for="row in paginatedTopDefects"
+              :key="row.id"
+              class="hs-mobile-row-card hs-mobile-row-card-danger"
+            >
+              <header class="hs-mobile-row-head">
+                <section class="column" style="min-width: 0">
+                  <span class="text-caption text-weight-bold text-negative hs-tabular">
+                    {{ row.code }} · {{ row.building }}
+                  </span>
+                  <span class="text-body2 text-weight-bold text-primary">{{ row.title }}</span>
+                  <span class="text-caption text-grey-7">{{ row.categoryLabel }}</span>
+                </section>
+                <status-badge
+                  :tone="defectTone(row.status)"
+                  :label="defectStatusLabel(row.status)"
+                />
+              </header>
+
+              <section class="hs-mobile-meta-grid">
+                <section class="hs-mobile-meta-item">
+                  <span class="hs-mobile-meta-label">{{ t('dashboard.colMeasured') }}</span>
+                  <span class="hs-mobile-meta-val text-negative hs-tabular">
+                    {{ row.measuredText }}
+                  </span>
+                </section>
+                <section class="hs-mobile-meta-item">
+                  <span class="hs-mobile-meta-label">{{ t('dashboard.colCriteria') }}</span>
+                  <span class="hs-mobile-meta-val hs-tabular">{{ row.criteriaText }}</span>
+                </section>
+                <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                  <span class="text-caption text-grey-7">{{ row.lawRef }}</span>
+                </section>
+              </section>
+
+              <footer class="hs-mobile-row-actions">
+                <q-btn
+                  flat
+                  dense
+                  no-caps
+                  icon="visibility"
+                  :label="t('common.view')"
+                  class="hs-btn-outline q-px-md text-caption"
+                  @click="openDefectDetail"
+                />
+              </footer>
+            </article>
+          </section>
+
+          <table-pagination
+            v-model:page="defectPagination.page"
+            v-model:rows-per-page="defectPagination.rowsPerPage"
+            :total-rows="filteredTopDefects.length"
+          />
+        </section>
       </q-card>
     </section>
   </q-page>
@@ -564,6 +625,11 @@ const filteredTopDefects = computed(() => {
       d.categoryLabel.toLowerCase().includes(q) ||
       d.building.toLowerCase().includes(q),
   );
+});
+
+const paginatedTopDefects = computed(() => {
+  const start = (defectPagination.value.page - 1) * defectPagination.value.rowsPerPage;
+  return filteredTopDefects.value.slice(start, start + defectPagination.value.rowsPerPage);
 });
 
 const defectColumns = computed<QTableColumn[]>(() => [

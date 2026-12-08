@@ -12,7 +12,7 @@
           <status-badge tone="pending" :label="`N/A ${naCount}`" />
         </section>
 
-        <section class="row q-gutter-sm">
+        <section class="row q-gutter-sm hs-mobile-stack-actions">
           <q-btn
             flat
             no-caps
@@ -48,7 +48,7 @@
               :icon="inst.status === 'expired' ? 'error' : 'check_circle'"
               :color="inst.status === 'expired' ? 'red-1' : 'green-1'"
               :text-color="inst.status === 'expired' ? 'negative' : 'positive'"
-              class="text-caption text-weight-bold"
+              class="hs-wrap-chip text-caption text-weight-bold"
             >
               {{ inst.name }} #{{ inst.code }} —
               {{
@@ -64,7 +64,7 @@
               {{ t('checklist.calibrationExpiredWarn') }}
             </span>
           </section>
-          <section class="col-12 col-md-3 text-right">
+          <section class="col-12 col-md-3 hs-align-end-md">
             <q-btn
               flat
               dense
@@ -78,7 +78,7 @@
         </section>
       </q-card>
 
-      <section class="row q-gutter-xs q-mb-md hs-fade-section hs-stagger-1">
+      <section class="row q-gutter-xs q-mb-md hs-filter-rail hs-fade-section hs-stagger-1">
         <q-chip
           v-for="cat in INSPECTION_CATEGORIES"
           :key="cat.id"

@@ -7,9 +7,9 @@
       </header>
 
       <section class="row q-col-gutter-md hs-fade-section hs-stagger-1">
-        <aside class="col-12 col-md-4">
+        <aside ref="queueListRef" class="col-12 col-md-4">
           <q-card flat class="hs-card q-pa-md">
-            <section class="row wrap q-mb-md" style="gap: 8px">
+            <section class="row wrap hs-filter-rail q-mb-md" style="gap: 8px">
               <button
                 v-for="tab in [
                   {
@@ -53,7 +53,7 @@
                   'rounded-borders q-pa-md cursor-pointer hs-card-hover',
                   selectedId === s.id ? 'bg-green-1' : 'bg-white',
                 ]"
-                @click="selectedId = s.id"
+                @click="selectQueueSession(s.id)"
               >
                 <header class="row items-center justify-between q-mb-xs">
                   <span class="text-caption text-weight-bold text-primary hs-tabular">
@@ -89,8 +89,19 @@
           </q-card>
         </aside>
 
-        <section class="col-12 col-md-8">
-          <q-card v-if="selectedSession" flat class="hs-card q-pa-lg">
+        <section ref="reviewPanelRef" class="col-12 col-md-8">
+          <q-card v-if="selectedSession" flat class="hs-card q-pa-md q-pa-sm-lg">
+            <section class="hs-mobile-back-bar">
+              <q-btn
+                flat
+                dense
+                no-caps
+                icon="arrow_upward"
+                :label="t('approval.title')"
+                class="hs-btn-outline q-px-sm text-caption"
+                @click="scrollToQueue"
+              />
+            </section>
             <section class="row q-gutter-xs q-mb-md bg-green-1 rounded-borders q-pa-sm">
               <q-chip
                 dense
@@ -354,6 +365,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useQuasar } from 'quasar';
 import type { QForm } from 'quasar';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
@@ -368,6 +380,7 @@ const RETURN_REASONS = [
   'หน่วยวัดหรือเกณฑ์มาตรฐานไม่สอดคล้องกับประเภทพื้นที่',
 ];
 
+const $q = useQuasar();
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
@@ -377,6 +390,19 @@ const { showSuccess, showWarning } = useNotify();
 
 const queueTab = ref<SessionStatus>('pending-approval');
 const selectedId = ref<string>('INS-2569-013');
+const queueListRef = ref<HTMLElement | null>(null);
+const reviewPanelRef = ref<HTMLElement | null>(null);
+
+const selectQueueSession = (id: string): void => {
+  selectedId.value = id;
+  if ($q.screen.lt.md) {
+    reviewPanelRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+const scrollToQueue = (): void => {
+  queueListRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 const returnDialog = ref<boolean>(false);
 const esignDialog = ref<boolean>(false);
 const revisionDialog = ref<boolean>(false);

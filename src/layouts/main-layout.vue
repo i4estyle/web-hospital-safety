@@ -1,30 +1,31 @@
 <template>
   <q-layout view="lHh Lpr lFf">
     <q-header flat class="hs-topbar">
-      <q-toolbar class="q-px-md" style="min-height: 64px">
+      <q-toolbar class="hs-topbar-toolbar">
         <q-btn
-          v-if="$q.screen.lt.md"
+          v-if="isDrawerMobile"
           flat
           round
           dense
           icon="menu"
           color="primary"
-          class="q-mr-xs"
+          class="hs-topbar-menu-btn q-mr-xs"
+          :aria-label="t('nav.expandSidebar')"
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
         <section
-          class="row items-center q-gutter-x-sm no-wrap col"
-          style="min-width: 0; overflow: hidden"
+          class="row items-center no-wrap col"
+          style="min-width: 0; overflow: hidden; gap: 8px"
         >
-          <span v-if="$q.screen.lt.md" class="hs-brand-logo-wrap hs-brand-logo-sm">
+          <span v-if="isDrawerMobile" class="hs-brand-logo-wrap hs-brand-logo-sm">
             <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg-sm" />
           </span>
-          <section v-if="$q.screen.gt.xs" class="column" style="min-width: 0; overflow: hidden">
-            <span class="text-subtitle1 text-weight-bold text-primary ellipsis">
-              {{ currentHospital.name }}
+          <section class="column col" style="min-width: 0; overflow: hidden">
+            <span class="hs-topbar-hospital-name text-weight-bold text-primary ellipsis">
+              {{ $q.screen.xs ? shortHospitalName : currentHospital.name }}
             </span>
-            <span class="text-caption text-grey-7 ellipsis">
+            <span v-if="$q.screen.gt.xs" class="text-caption text-grey-7 ellipsis">
               {{
                 currentHospital.buildingType === 'A'
                   ? t('admin.hospitalTypeA')
@@ -76,7 +77,7 @@
             </q-list>
           </q-btn-dropdown>
 
-          <role-switcher :compact="$q.screen.lt.md" />
+          <role-switcher :compact="$q.screen.lt.md" :avatar-only="$q.screen.xs" />
           <locale-switcher />
 
           <q-btn
@@ -127,11 +128,11 @@
       :mini="isMini"
       :width="272"
       :mini-width="80"
-      :breakpoint="768"
+      :breakpoint="767"
       :class="['hs-sidebar column justify-between', isMini ? 'hs-sidebar-mini' : '']"
     >
       <button
-        v-if="$q.screen.gt.sm"
+        v-if="!isDrawerMobile"
         type="button"
         class="hs-sidebar-toggle"
         :aria-label="isMini ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
@@ -169,6 +170,30 @@
         </header>
 
         <div class="hs-sidebar-divider" />
+
+        <section
+          v-if="$q.screen.lt.lg && !authStore.isHospitalScoped && !isMini"
+          class="hs-drawer-hospital"
+        >
+          <q-select
+            :model-value="authStore.hospitalId"
+            :options="hospitalSelectOptions"
+            emit-value
+            map-options
+            dense
+            outlined
+            options-dense
+            bg-color="white"
+            dropdown-icon="expand_more"
+            :aria-label="t('login.hospitalLabel')"
+            class="hs-drawer-hospital-select"
+            @update:model-value="onHospitalChange"
+          >
+            <template #prepend>
+              <q-icon name="local_hospital" color="primary" size="18px" />
+            </template>
+          </q-select>
+        </section>
 
         <q-scroll-area class="col hs-sidebar-scroll">
           <q-list class="hs-nav-list">
@@ -310,14 +335,14 @@
       </router-view>
     </q-page-container>
 
-    <q-footer v-if="$q.screen.lt.md" class="hs-mobile-nav text-primary">
+    <q-footer v-if="isDrawerMobile" class="hs-mobile-nav text-primary">
       <q-tabs
         dense
         active-color="primary"
         indicator-color="transparent"
         align="justify"
         no-caps
-        class="q-py-xs"
+        class="hs-mobile-tabs"
       >
         <q-route-tab
           v-for="mItem in mobileNavItems"
@@ -325,8 +350,18 @@
           :to="mItem.to"
           :icon="mItem.icon"
           :label="t(mItem.mobileLabelKey ?? mItem.labelKey)"
-          class="text-caption"
-        />
+          class="hs-mobile-tab"
+          active-class="hs-mobile-tab-active"
+        >
+          <q-badge
+            v-if="mItem.badgeType === 'red' && openDefectCount > 0"
+            floating
+            rounded
+            color="negative"
+            :label="openDefectCount"
+            class="hs-mobile-tab-badge"
+          />
+        </q-route-tab>
       </q-tabs>
     </q-footer>
 
@@ -361,7 +396,15 @@ const leftDrawerOpen = ref<boolean>(false);
 const notiOpen = ref<boolean>(false);
 const sidebarMini = ref<boolean>(localStorage.getItem(SIDEBAR_MINI_KEY) === '1');
 
-const isMini = computed<boolean>(() => sidebarMini.value && $q.screen.gt.sm);
+const isDrawerMobile = computed<boolean>(() => $q.screen.width < 768);
+const isMini = computed<boolean>(() => sidebarMini.value && !isDrawerMobile.value);
+
+const hospitalSelectOptions = computed(() =>
+  demoStore.hospitals.map((h) => ({
+    label: `${h.name} (${h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'})`,
+    value: h.id,
+  })),
+);
 
 const toggleSidebarMini = (): void => {
   sidebarMini.value = !sidebarMini.value;
@@ -369,6 +412,10 @@ const toggleSidebarMini = (): void => {
 };
 
 const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
+
+const shortHospitalName = computed<string>(() =>
+  currentHospital.value.name.replace(/^โรงพยาบาล/, 'รพ.'),
+);
 
 const currentHospitalLabel = computed<string>(
   () =>
@@ -379,7 +426,16 @@ const visibleMenuItems = computed<NavMenuItem[]>(() =>
   NAV_MENU_ITEMS.filter((item) => item.roles.includes(authStore.roleId)),
 );
 
-const mobileNavItems = computed<NavMenuItem[]>(() => visibleMenuItems.value.slice(0, 5));
+const mobileNavItems = computed<NavMenuItem[]>(() => {
+  const items = visibleMenuItems.value;
+  if (items.length <= 5) return items;
+  const firstFour = items.slice(0, 4);
+  const defectsItem = items.find((i) => i.id === 'defects');
+  if (defectsItem && !firstFour.some((i) => i.id === 'defects')) {
+    return [...firstFour, defectsItem];
+  }
+  return items.slice(0, 5);
+});
 
 const openDefectCount = computed<number>(
   () =>

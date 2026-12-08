@@ -74,7 +74,7 @@
       </section>
 
       <q-card flat class="hs-card hs-action-bar q-mb-md hs-fade-section hs-stagger-2">
-        <section class="hs-filter-group">
+        <section class="hs-filter-group hs-filter-rail">
           <button
             v-for="cat in categoryFilterList"
             :key="cat"
@@ -86,7 +86,7 @@
           </button>
         </section>
 
-        <section class="hs-align-end-md">
+        <section class="hs-align-end-md hs-mobile-stack-1col">
           <q-btn
             flat
             no-caps
@@ -201,42 +201,76 @@
         </q-table>
       </q-card>
 
-      <section v-else class="q-gutter-y-sm hs-fade-section hs-stagger-3">
-        <q-card v-for="item in filteredEquipment" :key="item.id" flat class="hs-card q-pa-md">
-          <header class="row items-center justify-between q-mb-xs">
-            <span class="text-caption text-weight-bold text-primary hs-tabular">
-              {{ item.code }} · {{ item.assetNo }}
-            </span>
-            <status-badge :tone="statusTone(item.status)" :label="statusLabel(item)" />
-          </header>
-          <p class="text-body1 text-weight-bold text-primary q-my-xs">{{ item.name }}</p>
-          <p class="text-caption text-grey-7 q-mb-sm">
-            {{ item.location }} · {{ item.lastCalibrated }}
-          </p>
-          <footer v-if="authStore.roleId === 'inspector'" class="row justify-end">
-            <q-btn
-              v-if="item.status !== 'removed'"
-              flat
-              dense
-              no-caps
-              icon="remove_circle_outline"
-              color="negative"
-              :label="t('equipment.removeModalTitle')"
-              class="rounded-borders"
-              @click="openRemoveDialog(item)"
-            />
-            <q-btn
-              v-else
-              flat
-              dense
-              no-caps
-              icon="restore"
-              color="primary"
-              :label="t('equipment.restoreBtn')"
-              @click="onRestore(item)"
-            />
-          </footer>
+      <section v-else class="hs-fade-section hs-stagger-3">
+        <q-card flat class="hs-card q-pa-sm q-mb-sm">
+          <table-toolbar
+            v-model="searchQuery"
+            :total-count="filteredEquipment.length"
+            @update:model-value="eqPagination.page = 1"
+          />
         </q-card>
+        <section class="hs-mobile-card-list">
+          <article v-for="item in paginatedEquipment" :key="item.id" class="hs-mobile-row-card">
+            <header class="hs-mobile-row-head">
+              <section class="column" style="min-width: 0">
+                <span class="text-caption text-weight-bold text-primary hs-tabular">
+                  {{ item.code }} · {{ item.assetNo }}
+                </span>
+                <span class="text-body2 text-weight-bold text-primary">
+                  {{ item.name }}
+                  <q-badge
+                    v-if="item.addedOnSite"
+                    color="green-1"
+                    text-color="positive"
+                    class="q-ml-xs text-weight-bold"
+                  >
+                    {{ t('equipment.newTag') }}
+                  </q-badge>
+                </span>
+              </section>
+              <status-badge :tone="statusTone(item.status)" :label="statusLabel(item)" />
+            </header>
+            <section class="hs-mobile-meta-grid">
+              <section class="hs-mobile-meta-item">
+                <span class="hs-mobile-meta-label">{{ t('equipment.colLocation') }}</span>
+                <span class="hs-mobile-meta-val">{{ item.location }}</span>
+              </section>
+              <section class="hs-mobile-meta-item">
+                <span class="hs-mobile-meta-label">{{ t('equipment.colCalibration') }}</span>
+                <span class="hs-mobile-meta-val hs-tabular">{{ item.lastCalibrated }}</span>
+              </section>
+            </section>
+            <footer v-if="authStore.roleId === 'inspector'" class="hs-mobile-row-actions">
+              <q-btn
+                v-if="item.status !== 'removed'"
+                flat
+                dense
+                no-caps
+                icon="remove_circle_outline"
+                color="negative"
+                :label="t('equipment.removeModalTitle')"
+                class="hs-btn-outline q-px-sm text-caption"
+                @click="openRemoveDialog(item)"
+              />
+              <q-btn
+                v-else
+                flat
+                dense
+                no-caps
+                icon="restore"
+                color="primary"
+                :label="t('equipment.restoreBtn')"
+                class="hs-btn-outline q-px-sm text-caption"
+                @click="onRestore(item)"
+              />
+            </footer>
+          </article>
+        </section>
+        <table-pagination
+          v-model:page="eqPagination.page"
+          v-model:rows-per-page="eqPagination.rowsPerPage"
+          :total-rows="filteredEquipment.length"
+        />
       </section>
     </section>
 
@@ -419,6 +453,11 @@ const filteredEquipment = computed(() => {
 });
 
 const existingCodes = computed<string[]>(() => demoStore.equipment.map((e) => e.code));
+
+const paginatedEquipment = computed(() => {
+  const start = (eqPagination.value.page - 1) * eqPagination.value.rowsPerPage;
+  return filteredEquipment.value.slice(start, start + eqPagination.value.rowsPerPage);
+});
 
 const baselineCount = computed<number>(
   () => hospitalEquipment.value.filter((e) => !e.addedOnSite).length,

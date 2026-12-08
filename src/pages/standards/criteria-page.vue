@@ -1,36 +1,39 @@
 <template>
   <q-page class="hs-page-wrap">
-    <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
-      <header class="col-12 col-md-auto">
-        <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('criteria.title') }}</h1>
-        <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
-          {{ t('sessions.activeFormBadge') }} · HS4 / HA
-        </p>
-      </header>
-      <nav class="col-12 col-md-auto row items-center q-gutter-sm">
-        <q-btn-toggle
-          v-model="activeTab"
-          unelevated
-          no-caps
-          rounded
-          toggle-color="primary"
-          color="white"
-          text-color="primary"
-          class="hs-surface-card"
-          :options="tabOptions"
-        />
-        <q-btn
-          v-if="canEditCriteria"
-          color="primary"
-          unelevated
-          no-caps
-          rounded
-          icon="add_circle"
-          :label="t('criteria.addCriteriaBtn')"
-          @click="openAddDialog"
-        />
-      </nav>
-    </section>
+    <section class="hs-page-inner">
+      <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
+        <header class="col-12 col-md-auto">
+          <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('criteria.title') }}</h1>
+          <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
+            {{ t('sessions.activeFormBadge') }} · HS4 / HA
+          </p>
+        </header>
+        <nav class="col-12 col-md-auto row items-center q-gutter-sm">
+          <section class="hs-segmented-wrap">
+            <q-btn-toggle
+              v-model="activeTab"
+              unelevated
+              no-caps
+              rounded
+              toggle-color="primary"
+              color="white"
+              text-color="primary"
+              class="hs-surface-card"
+              :options="tabOptions"
+            />
+          </section>
+          <q-btn
+            v-if="canEditCriteria"
+            color="primary"
+            unelevated
+            no-caps
+            rounded
+            icon="add_circle"
+            :label="t('criteria.addCriteriaBtn')"
+            @click="openAddDialog"
+          />
+        </nav>
+      </section>
 
     <section v-if="activeTab === 'forms'" class="row q-col-gutter-md hs-fade-up hs-stagger-1">
       <article v-for="cat in INSPECTION_CATEGORIES" :key="cat.id" class="col-12 col-sm-6 col-md-4">
@@ -103,6 +106,7 @@
           emit-value
           map-options
           bg-color="white"
+          class="hs-mobile-full-select"
           style="min-width: 190px"
           :options="categoryFilterOptions"
           :label="t('criteria.colCategory')"
@@ -115,6 +119,7 @@
           emit-value
           map-options
           bg-color="white"
+          class="hs-mobile-full-select"
           style="min-width: 165px"
           :options="statusFilterOptions"
           :label="t('criteria.colStatus')"
@@ -123,6 +128,7 @@
       </table-toolbar>
 
       <q-table
+        v-if="$q.screen.gt.xs"
         v-model:pagination="stdPagination"
         flat
         :rows="filteredStandards"
@@ -176,7 +182,53 @@
           />
         </template>
       </q-table>
+
+      <section v-else>
+        <section class="hs-mobile-card-list">
+          <article v-for="std in paginatedStandards" :key="std.id" class="hs-mobile-row-card">
+            <header class="hs-mobile-row-head">
+              <section class="column" style="min-width: 0">
+                <span class="text-caption text-weight-bold text-primary hs-tabular">
+                  {{ std.code }}
+                  <q-badge color="green-1" text-color="primary" class="q-ml-xs">
+                    {{ std.version }}
+                  </q-badge>
+                </span>
+                <span class="text-body2 text-weight-bold text-primary">{{ std.topic }}</span>
+              </section>
+              <status-badge
+                :tone="std.status === 'verified' ? 'pass' : 'warn'"
+                :label="
+                  std.status === 'verified' ? t('criteria.verified') : t('criteria.pendingConfirm')
+                "
+              />
+            </header>
+            <section class="hs-mobile-meta-grid">
+              <section class="hs-mobile-meta-item">
+                <span class="hs-mobile-meta-label">{{ t('criteria.colCategory') }}</span>
+                <span class="hs-mobile-meta-val">{{ getCategoryLabel(std.categoryId) }}</span>
+              </section>
+              <section class="hs-mobile-meta-item">
+                <span class="hs-mobile-meta-label">{{ t('criteria.colThreshold') }}</span>
+                <span class="hs-mobile-meta-val hs-tabular">
+                  {{ std.threshold }} {{ std.unit }}
+                </span>
+              </section>
+              <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
+                <span class="hs-mobile-meta-label">{{ t('criteria.colLaw') }}</span>
+                <span class="text-caption text-grey-7">{{ std.lawRef }}</span>
+              </section>
+            </section>
+          </article>
+        </section>
+        <table-pagination
+          v-model:page="stdPagination.page"
+          v-model:rows-per-page="stdPagination.rowsPerPage"
+          :total-rows="filteredStandards.length"
+        />
+      </section>
     </q-card>
+    </section>
 
     <q-dialog v-model="historyDialog">
       <q-card>
@@ -411,6 +463,11 @@ const newStatusOptions = computed(() => [
 ]);
 
 const existingStandardCodes = computed<string[]>(() => store.standards.map((s) => s.code));
+
+const paginatedStandards = computed<LegalStandardItem[]>(() => {
+  const start = (stdPagination.value.page - 1) * stdPagination.value.rowsPerPage;
+  return filteredStandards.value.slice(start, start + stdPagination.value.rowsPerPage);
+});
 
 const filteredStandards = computed<LegalStandardItem[]>(() => {
   const q = (searchQuery.value ?? '').trim().toLowerCase();
