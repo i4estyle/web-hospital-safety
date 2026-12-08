@@ -23,6 +23,7 @@ export interface RoleProfile {
   nameEn: string;
   userName: string;
   userInitials: string;
+  avatarUrl: string;
   licenseOrTitle: string;
   defaultHospitalId: string;
   homeRoute: string;

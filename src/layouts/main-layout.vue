@@ -17,9 +17,9 @@
           class="row items-center q-gutter-x-sm no-wrap col"
           style="min-width: 0; overflow: hidden"
         >
-          <q-avatar v-if="$q.screen.lt.md" size="30px" color="primary" text-color="white">
-            <q-icon name="verified_user" size="16px" />
-          </q-avatar>
+          <span v-if="$q.screen.lt.md" class="hs-brand-logo-wrap hs-brand-logo-sm">
+            <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg-sm" />
+          </span>
           <section v-if="$q.screen.gt.xs" class="column" style="min-width: 0; overflow: hidden">
             <span class="text-subtitle1 text-weight-bold text-primary ellipsis">
               {{ currentHospital.name }}
@@ -123,27 +123,54 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
+      :mini="isMini"
       :width="272"
+      :mini-width="80"
       :breakpoint="768"
-      class="hs-sidebar column justify-between"
+      :class="['hs-sidebar column justify-between', isMini ? 'hs-sidebar-mini' : '']"
     >
-      <section class="column col no-wrap">
-        <header class="row items-center q-pa-md q-gutter-x-sm">
-          <q-avatar size="40px" color="primary" text-color="white">
-            <q-icon name="verified_user" size="22px" />
-          </q-avatar>
-          <section class="column">
-            <span class="text-subtitle2 text-weight-bold text-primary">
+      <button
+        v-if="$q.screen.gt.sm"
+        type="button"
+        class="hs-sidebar-toggle"
+        :aria-label="isMini ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+        :aria-expanded="!isMini"
+        @click="toggleSidebarMini"
+      >
+        <q-icon
+          name="chevron_left"
+          size="18px"
+          :class="['hs-toggle-chevron', isMini ? 'hs-toggle-chevron-flip' : '']"
+        />
+        <q-tooltip
+          anchor="center right"
+          self="center left"
+          :offset="[12, 0]"
+          class="hs-nav-tooltip"
+        >
+          {{ isMini ? t('nav.expandSidebar') : t('nav.collapseSidebar') }}
+        </q-tooltip>
+      </button>
+
+      <section class="column col no-wrap hs-sidebar-shell">
+        <header class="hs-sidebar-brand">
+          <span class="hs-brand-logo-wrap">
+            <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg" />
+          </span>
+          <section class="hs-brand-text column">
+            <span class="hs-brand-title ellipsis">
               {{ t('app.brandShort') }}
             </span>
-            <span class="text-caption text-grey-7">{{ t('app.brandSub') }}</span>
+            <span class="hs-brand-sub ellipsis">
+              {{ t('app.brandSub') }}
+            </span>
           </section>
         </header>
 
-        <q-separator class="q-mb-sm" />
+        <div class="hs-sidebar-divider" />
 
-        <q-scroll-area class="col">
-          <q-list padding>
+        <q-scroll-area class="col hs-sidebar-scroll">
+          <q-list class="hs-nav-list">
             <q-item
               v-for="item in visibleMenuItems"
               :key="item.id"
@@ -152,55 +179,123 @@
               class="hs-nav-item"
               active-class="hs-nav-item-active"
             >
-              <q-item-section avatar style="min-width: 34px">
-                <q-icon
-                  :name="item.icon"
-                  size="20px"
-                  :color="item.badgeType === 'red' ? 'negative' : undefined"
-                />
-              </q-item-section>
-              <q-item-section>
-                <q-item-label class="text-body2">{{ t(item.labelKey) }}</q-item-label>
-              </q-item-section>
-              <q-item-section v-if="item.badgeType === 'red' && openDefectCount > 0" side>
-                <q-badge rounded color="red-1" text-color="negative" class="text-weight-bold">
-                  {{ openDefectCount }}
-                </q-badge>
-              </q-item-section>
-              <q-item-section v-if="item.badgeType === 'pending' && pendingApprovalCount > 0" side>
-                <q-badge rounded color="amber-1" text-color="warning" class="text-weight-bold">
-                  {{ pendingApprovalCount }}
-                </q-badge>
-              </q-item-section>
+              <span class="hs-nav-row">
+                <span
+                  :class="[
+                    'hs-nav-icon-tile',
+                    item.badgeType === 'red' ? 'hs-nav-icon-tile-red' : '',
+                  ]"
+                >
+                  <q-icon :name="item.icon" size="19px" />
+                  <span
+                    v-if="isMini && getBadgeCount(item) > 0"
+                    :class="[
+                      'hs-nav-mini-badge',
+                      item.badgeType === 'red' ? 'hs-mini-badge-red' : 'hs-mini-badge-amber',
+                    ]"
+                  >
+                    {{ getBadgeCount(item) }}
+                  </span>
+                </span>
+
+                <span class="hs-nav-label ellipsis">{{ t(item.labelKey) }}</span>
+
+                <span
+                  v-if="!isMini && getBadgeCount(item) > 0"
+                  :class="[
+                    'hs-nav-count',
+                    item.badgeType === 'red' ? 'hs-nav-count-red' : 'hs-nav-count-amber',
+                  ]"
+                >
+                  {{ getBadgeCount(item) }}
+                </span>
+              </span>
+
+              <q-tooltip
+                v-if="isMini"
+                anchor="center right"
+                self="center left"
+                :offset="[14, 0]"
+                class="hs-nav-tooltip"
+              >
+                <span class="row items-center no-wrap q-gutter-x-xs">
+                  <span>{{ t(item.labelKey) }}</span>
+                  <span
+                    v-if="getBadgeCount(item) > 0"
+                    :class="[
+                      'hs-tooltip-pill',
+                      item.badgeType === 'red' ? 'hs-tooltip-pill-red' : 'hs-tooltip-pill-amber',
+                    ]"
+                  >
+                    {{ getBadgeCount(item) }}
+                  </span>
+                </span>
+              </q-tooltip>
             </q-item>
           </q-list>
         </q-scroll-area>
 
-        <q-separator />
+        <div class="hs-sidebar-divider" />
 
-        <footer class="q-pa-md">
-          <section class="row items-center q-gutter-x-sm q-mb-sm">
-            <q-avatar size="36px" color="primary" text-color="white" class="text-weight-bold">
-              {{ authStore.currentProfile.userInitials }}
-            </q-avatar>
-            <section class="column col">
-              <span class="text-body2 text-weight-bold text-primary ellipsis">
+        <footer class="hs-profile-footer">
+          <section class="hs-profile-card">
+            <span class="hs-profile-avatar-wrap">
+              <img
+                :src="authStore.currentProfile.avatarUrl"
+                :alt="authStore.currentProfile.userName"
+                class="hs-profile-avatar"
+              />
+              <span class="hs-avatar-dot" />
+            </span>
+            <section class="hs-profile-meta column">
+              <span class="hs-profile-name ellipsis">
                 {{ authStore.currentProfile.userName }}
               </span>
-              <span class="text-caption text-grey-7 ellipsis">
+              <span class="hs-profile-role ellipsis">
                 {{ authStore.currentProfile.licenseOrTitle }}
               </span>
+              <span class="hs-profile-status">
+                <span class="hs-status-pulse" />
+                {{ t('nav.onlineStatus') }}
+              </span>
             </section>
+            <q-tooltip
+              v-if="isMini"
+              anchor="center right"
+              self="center left"
+              :offset="[14, 0]"
+              class="hs-nav-tooltip"
+            >
+              <span class="column">
+                <span class="text-weight-bold">{{ authStore.currentProfile.userName }}</span>
+                <span class="text-caption" style="opacity: 0.84">
+                  {{ authStore.currentProfile.licenseOrTitle }}
+                </span>
+              </span>
+            </q-tooltip>
           </section>
+
           <q-btn
             flat
             dense
             no-caps
+            :round="isMini"
             icon="logout"
-            :label="t('nav.backToLogin')"
-            class="hs-btn-outline full-width q-py-xs text-caption"
+            :label="isMini ? undefined : t('nav.backToLogin')"
+            :aria-label="t('nav.backToLogin')"
+            :class="isMini ? 'hs-logout-mini-btn' : 'hs-logout-btn full-width'"
             @click="onLogout"
-          />
+          >
+            <q-tooltip
+              v-if="isMini"
+              anchor="center right"
+              self="center left"
+              :offset="[14, 0]"
+              class="hs-nav-tooltip"
+            >
+              {{ t('nav.backToLogin') }}
+            </q-tooltip>
+          </q-btn>
         </footer>
       </section>
     </q-drawer>
@@ -239,6 +334,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useQuasar } from 'quasar';
 import { NAV_MENU_ITEMS } from '@/constants/role-permissions';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
@@ -248,6 +344,9 @@ import LocaleSwitcher from '@/components/layout/locale-switcher.vue';
 import NotificationDrawer from '@/components/layout/notification-drawer.vue';
 import type { NavMenuItem } from '@/types/domain.types';
 
+const SIDEBAR_MINI_KEY = 'hs_sidebar_mini';
+
+const $q = useQuasar();
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
@@ -256,6 +355,14 @@ const { showSuccess } = useNotify();
 
 const leftDrawerOpen = ref<boolean>(false);
 const notiOpen = ref<boolean>(false);
+const sidebarMini = ref<boolean>(localStorage.getItem(SIDEBAR_MINI_KEY) === '1');
+
+const isMini = computed<boolean>(() => sidebarMini.value && $q.screen.gt.sm);
+
+const toggleSidebarMini = (): void => {
+  sidebarMini.value = !sidebarMini.value;
+  localStorage.setItem(SIDEBAR_MINI_KEY, sidebarMini.value ? '1' : '0');
+};
 
 const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
 
@@ -279,6 +386,12 @@ const openDefectCount = computed<number>(
 const pendingApprovalCount = computed<number>(
   () => demoStore.sessions.filter((s) => s.status === 'pending-approval').length,
 );
+
+const getBadgeCount = (item: NavMenuItem): number => {
+  if (item.badgeType === 'red') return openDefectCount.value;
+  if (item.badgeType === 'pending') return pendingApprovalCount.value;
+  return 0;
+};
 
 const unreadCount = computed<number>(
   () => demoStore.notifications.filter((n) => !n.read && n.roles.includes(authStore.roleId)).length,

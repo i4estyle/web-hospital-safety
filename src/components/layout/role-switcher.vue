@@ -5,12 +5,20 @@
     no-caps
     rounded
     dropdown-icon="expand_more"
-    class="hs-btn-outline hs-topbar-pill"
-    :icon="authStore.currentProfile.icon"
-    :label="compact ? t('roles.switchRole') : activeRoleLabel"
+    class="hs-btn-outline hs-topbar-pill hs-role-pill"
     menu-anchor="bottom end"
     menu-self="top end"
   >
+    <template #label>
+      <span class="hs-role-pill-inner">
+        <img
+          :src="authStore.currentProfile.avatarUrl"
+          :alt="authStore.currentProfile.userName"
+          class="hs-topbar-avatar"
+        />
+        <span class="hs-nowrap">{{ compact ? t('roles.switchRole') : activeRoleLabel }}</span>
+      </span>
+    </template>
     <q-list style="min-width: 290px" class="q-py-xs">
       <q-item-label header class="text-caption text-weight-bold text-primary">
         {{ t('roles.switchRole') }} ({{ t('app.demoMode') }})
@@ -25,7 +33,9 @@
         @click="onSwitchRole(rId)"
       >
         <q-item-section avatar>
-          <q-icon :name="ROLE_PROFILES[rId].icon" color="primary" />
+          <q-avatar size="34px" class="hs-profile-avatar-sm">
+            <img :src="ROLE_PROFILES[rId].avatarUrl" :alt="ROLE_PROFILES[rId].userName" />
+          </q-avatar>
         </q-item-section>
         <q-item-section>
           <q-item-label class="text-weight-medium">

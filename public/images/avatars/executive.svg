@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg)"/>
+  <circle cx="92" cy="26" r="24" fill="#ffffff" fill-opacity="0.38"/>
+  <path d="M34 54C34 32 45 21 60 21C75 21 86 32 86 54C86 70 81 82 74 86H46C39 82 34 70 34 54Z" fill="#27272a"/>
+  <path d="M21 120C24 94 40 84 60 84C80 84 96 94 99 120H21Z" fill="#ffffff"/>
+  <path d="M47 85L60 104L73 85H47Z" fill="#d1fae5"/>
+  <path d="M43 87C43 102 50 112 60 112C70 112 77 102 77 87" stroke="#1b4332" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+  <circle cx="77" cy="103" r="4.5" fill="#40916c" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="53" y="71" width="14" height="16" rx="6" fill="#ecc3a4"/>
+  <ellipse cx="60" cy="55" rx="19" ry="22" fill="#f6d3b9"/>
+  <path d="M41 51C43 35 53 30 64 31C73 32 78 39 79 51C74 42 67 38 58 38C49 38 44 43 41 51Z" fill="#27272a"/>
+  <circle cx="40" cy="61" r="2.4" fill="#ffffff"/>
+  <circle cx="80" cy="61" r="2.4" fill="#ffffff"/>
+  <circle cx="52" cy="55" r="2.2" fill="#1f2937"/>
+  <circle cx="68" cy="55" r="2.2" fill="#1f2937"/>
+  <path d="M54 65C57 68 63 68 66 65" stroke="#b0654a" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
