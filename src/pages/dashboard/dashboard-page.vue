@@ -1,6 +1,6 @@
 <template>
   <q-page class="hs-page-canvas">
-    <section class="q-mx-auto" style="max-width: 1260px">
+    <section class="hs-page-inner">
       <header class="row items-center justify-between q-mb-md q-gutter-y-sm hs-fade-section">
         <h1 class="text-h5 text-weight-bold text-primary q-ma-none">
           {{ t('dashboard.title') }}

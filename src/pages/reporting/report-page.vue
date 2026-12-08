@@ -1,6 +1,6 @@
 <template>
   <q-page class="hs-page-canvas">
-    <section class="q-mx-auto" style="max-width: 1080px">
+    <section class="hs-page-inner">
       <header
         class="hs-no-print row items-center justify-between q-mb-md q-gutter-y-sm hs-fade-section"
       >

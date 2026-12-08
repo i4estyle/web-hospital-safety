@@ -1,6 +1,6 @@
 <template>
   <q-page class="hs-page-canvas">
-    <section class="q-mx-auto" style="max-width: 1220px">
+    <section class="hs-page-inner">
       <header class="row items-center justify-between q-mb-md hs-fade-section">
         <h1 class="text-h5 text-weight-bold text-primary q-ma-none">{{ t('approval.title') }}</h1>
         <status-badge tone="info" :label="authStore.currentProfile.userName" />

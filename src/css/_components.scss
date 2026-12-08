@@ -7,6 +7,13 @@
   padding: 28px 36px 52px;
 }
 
+.hs-page-inner {
+  width: 100%;
+  max-width: 1680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 @media (max-width: 767px) {
   .hs-page-canvas,
   .hs-page-wrap {
