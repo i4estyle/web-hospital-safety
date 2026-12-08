@@ -6,8 +6,14 @@
 
 .q-dialog .q-card {
   border-radius: $hs-radius-lg !important;
-  border: 1px solid rgba(45, 106, 79, 0.16);
-  background: #ffffff !important;
+  border: 1px solid rgba(45, 106, 79, 0.2);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(248, 253, 250, 0.96) 100%
+  ) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: $hs-shadow-dialog !important;
   min-width: min(500px, 92vw);
   max-width: 620px;
@@ -16,8 +22,13 @@
   animation: hsDialogIn 260ms $hs-ease-out both;
 
   > .q-card__section:first-child {
-    background: linear-gradient(135deg, #eef7f2 0%, #f8fcfa 100%);
+    background: linear-gradient(
+      135deg,
+      rgba(232, 246, 238, 0.95) 0%,
+      rgba(246, 252, 249, 0.9) 100%
+    );
     border-bottom: 1px solid rgba(45, 106, 79, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
     padding: 20px 26px;
     flex-wrap: nowrap !important;
     gap: 12px;

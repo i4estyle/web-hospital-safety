@@ -2,26 +2,20 @@
   <q-card
     flat
     :class="[
-      danger ? 'hs-card-red' : 'hs-card',
+      danger ? 'hs-card-red hs-kpi-card hs-kpi-card-danger' : 'hs-card hs-kpi-card',
       clickable ? 'hs-card-hover cursor-pointer' : '',
       'full-height',
     ]"
     @click="clickable && emit('click')"
   >
     <q-card-section class="q-pa-md">
-      <header class="row items-center justify-between no-wrap q-mb-sm">
+      <header class="row items-center justify-between no-wrap q-mb-sm" style="gap: 10px">
         <span :class="['text-body2 text-weight-bold', danger ? 'text-negative' : 'text-grey-8']">
           {{ title }}
         </span>
-        <q-avatar
-          size="40px"
-          :style="{
-            backgroundColor: iconBg ?? (danger ? '#fee2e2' : '#d6efe0'),
-            color: iconColor ?? (danger ? '#dc2626' : '#1b4332'),
-          }"
-        >
+        <span class="hs-kpi-jewel" :style="jewelStyle" aria-hidden="true">
           <q-icon :name="icon" size="22px" />
-        </q-avatar>
+        </span>
       </header>
       <p
         :class="[
@@ -47,7 +41,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue';
+
+const props = defineProps<{
   title: string;
   value: string;
   caption?: string;
@@ -62,4 +58,23 @@ defineProps<{
 const emit = defineEmits<{
   click: [];
 }>();
+
+const jewelStyle = computed<Record<string, string>>(() => {
+  if (props.danger) {
+    return {
+      background: 'linear-gradient(135deg, #f87171 0%, #dc2626 100%)',
+      color: '#ffffff',
+    };
+  }
+  if (props.iconBg === '#fef3c7' || props.iconColor === '#b45309') {
+    return {
+      background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)',
+      color: '#ffffff',
+    };
+  }
+  return {
+    background: 'linear-gradient(135deg, #40916c 0%, #1b4332 100%)',
+    color: '#ffffff',
+  };
+});
 </script>

@@ -28,15 +28,17 @@ $hs-radius: 20px;
 $hs-radius-lg: 24px;
 
 $hs-shadow:
+  inset 0 1px 0 rgba(255, 255, 255, 0.94),
   0 1px 2px rgba(18, 49, 35, 0.04),
-  0 8px 24px rgba(18, 49, 35, 0.05);
+  0 10px 28px rgba(18, 49, 35, 0.06);
 $hs-shadow-gloss:
-  inset 0 1px 0 rgba(255, 255, 255, 0.95),
-  0 12px 32px rgba(27, 67, 50, 0.09),
-  0 0 0 1px rgba(64, 145, 108, 0.26);
+  inset 0 1px 0 rgba(255, 255, 255, 0.98),
+  0 14px 36px rgba(27, 67, 50, 0.11),
+  0 0 0 1px rgba(64, 145, 108, 0.28);
 $hs-shadow-dialog:
-  0 28px 64px rgba(14, 40, 28, 0.22),
-  0 4px 16px rgba(14, 40, 28, 0.08);
+  inset 0 1px 0 rgba(255, 255, 255, 0.92),
+  0 28px 68px rgba(14, 40, 28, 0.24),
+  0 6px 18px rgba(14, 40, 28, 0.09);
 
 $hs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 $hs-ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);

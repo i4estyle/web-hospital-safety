@@ -233,41 +233,52 @@
 
       <section class="row q-col-gutter-md q-mb-md hs-fade-section hs-stagger-3">
         <article class="col-12 col-md-7">
-          <q-card flat class="hs-card q-pa-md full-height">
-            <header class="row items-center justify-between q-mb-md">
-              <section class="column">
-                <span class="text-subtitle1 text-weight-bold text-primary">
-                  {{ t('dashboard.chartTitle') }}
+          <q-card flat class="hs-card q-pa-lg full-height">
+            <header class="row items-center justify-between q-mb-md" style="gap: 12px">
+              <section class="row items-center no-wrap" style="gap: 12px">
+                <span class="hs-section-jewel" aria-hidden="true">
+                  <q-icon name="analytics" size="20px" />
                 </span>
-                <span class="text-caption text-grey-7">{{ t('dashboard.chartSub') }}</span>
+                <section class="column">
+                  <span class="text-subtitle1 text-weight-bold text-primary">
+                    {{ t('dashboard.chartTitle') }}
+                  </span>
+                  <span class="text-caption text-grey-7">{{ t('dashboard.chartSub') }}</span>
+                </section>
               </section>
               <q-btn
                 v-if="authStore.roleId === 'inspector'"
                 flat
                 dense
                 no-caps
-                class="hs-btn-outline q-px-sm text-caption"
+                icon="open_in_new"
+                class="hs-btn-outline q-px-md text-caption"
                 :label="t('dashboard.openForm')"
                 to="/checklist"
               />
             </header>
 
-            <section class="q-gutter-y-md">
-              <article v-for="cat in categoryStats" :key="cat.id">
-                <header class="row items-center justify-between q-mb-xs">
+            <section class="column" style="gap: 10px">
+              <article v-for="cat in categoryStats" :key="cat.id" class="hs-cat-row">
+                <header class="row items-center justify-between q-mb-xs" style="gap: 8px">
                   <span
-                    class="text-body2 text-weight-medium text-primary row items-center q-gutter-x-xs"
+                    class="text-body2 text-weight-bold text-primary row items-center no-wrap"
+                    style="gap: 9px"
                   >
-                    <q-icon
-                      :name="cat.icon"
-                      size="18px"
-                      :color="cat.failCount > 0 ? 'negative' : 'primary'"
-                    />
+                    <span
+                      :class="[
+                        'hs-cat-icon-badge',
+                        cat.failCount > 0 ? 'hs-cat-icon-badge-fail' : '',
+                      ]"
+                      aria-hidden="true"
+                    >
+                      <q-icon :name="cat.icon" size="15px" />
+                    </span>
                     <span>{{ locale === 'en-US' ? cat.labelEn : cat.labelTh }}</span>
                   </span>
                   <span
                     :class="[
-                      'text-caption text-weight-bold hs-tabular',
+                      'text-caption text-weight-bold hs-tabular hs-nowrap',
                       cat.failCount > 0 ? 'text-negative' : 'text-positive',
                     ]"
                   >
@@ -279,10 +290,11 @@
                 </header>
                 <q-linear-progress
                   rounded
-                  size="10px"
+                  size="9px"
                   :value="cat.passPct / 100"
                   :color="cat.failCount > 0 ? 'secondary' : 'positive'"
-                  :track-color="cat.failCount > 0 ? 'red-2' : 'green-1'"
+                  :track-color="cat.failCount > 0 ? 'red-1' : 'green-1'"
+                  class="hs-gloss-progress"
                 />
               </article>
             </section>
@@ -290,63 +302,62 @@
         </article>
 
         <article class="col-12 col-md-5">
-          <q-card flat class="hs-card q-pa-md full-height">
-            <header class="q-mb-md">
-              <p class="text-subtitle1 text-weight-bold text-primary q-ma-none">
-                {{ t('dashboard.buildingRiskTitle') }}
-              </p>
-              <span class="text-caption text-grey-7">{{ t('dashboard.buildingRiskSub') }}</span>
+          <q-card flat class="hs-card q-pa-lg full-height">
+            <header class="row items-center no-wrap q-mb-md" style="gap: 12px">
+              <span class="hs-section-jewel hs-section-jewel-danger" aria-hidden="true">
+                <q-icon name="domain_verification" size="20px" />
+              </span>
+              <section class="column">
+                <p class="text-subtitle1 text-weight-bold text-primary q-ma-none">
+                  {{ t('dashboard.buildingRiskTitle') }}
+                </p>
+                <span class="text-caption text-grey-7">{{ t('dashboard.buildingRiskSub') }}</span>
+              </section>
             </header>
-            <section class="q-gutter-y-sm">
-              <q-card
+            <section class="column" style="gap: 10px">
+              <article
                 v-for="b in buildingRiskSummary"
                 :key="b.building"
-                flat
-                bordered
-                class="rounded-borders q-pa-sm bg-grey-1"
+                :class="['hs-risk-tile', b.items.length === 0 ? 'hs-risk-tile-safe' : '']"
               >
-                <header class="row items-center justify-between q-mb-xs">
+                <header class="row items-center justify-between q-mb-xs" style="gap: 8px">
                   <span class="text-body2 text-weight-bold text-primary">{{ b.building }}</span>
                   <status-badge
                     :tone="b.items.length > 0 ? 'fail' : 'pass'"
                     :label="`${b.items.length} ${t('dashboard.pointsUnit')}`"
                   />
                 </header>
-                <section class="row q-gutter-xs">
-                  <q-chip
-                    v-for="it in b.items"
-                    :key="it.id"
-                    dense
-                    color="white"
-                    text-color="negative"
-                    class="text-caption"
-                  >
+                <section v-if="b.items.length > 0" class="row wrap q-pt-xs" style="gap: 6px">
+                  <span v-for="it in b.items" :key="it.id" class="hs-defect-tag hs-tabular">
                     {{ it.code }} ({{ it.measuredText }})
-                  </q-chip>
+                  </span>
                 </section>
-              </q-card>
+              </article>
             </section>
           </q-card>
         </article>
       </section>
 
       <q-card flat class="hs-card hs-fade-section hs-stagger-4">
-        <q-card-section class="row items-center justify-between">
-          <section class="column">
-            <span
-              class="text-subtitle1 text-weight-bold text-negative row items-center q-gutter-x-xs"
-            >
-              <q-icon name="error_outline" color="negative" />
-              <span>{{ t('dashboard.topRedTitle') }}</span>
+        <q-card-section class="row items-center justify-between" style="gap: 12px">
+          <section class="row items-center no-wrap" style="gap: 12px">
+            <span class="hs-section-jewel hs-section-jewel-danger" aria-hidden="true">
+              <q-icon name="priority_high" size="20px" />
             </span>
-            <span class="text-caption text-grey-7">{{ t('dashboard.topRedSub') }}</span>
+            <section class="column">
+              <span class="text-subtitle1 text-weight-bold text-negative">
+                {{ t('dashboard.topRedTitle') }}
+              </span>
+              <span class="text-caption text-grey-7">{{ t('dashboard.topRedSub') }}</span>
+            </section>
           </section>
           <q-btn
             v-if="authStore.roleId === 'inspector' || authStore.roleId === 'hospital'"
             flat
             dense
             no-caps
-            color="negative"
+            icon-right="arrow_forward"
+            class="hs-btn-outline q-px-md text-caption"
             :label="t('dashboard.viewAllRed', { count: hospitalDefects.length })"
             to="/defects"
           />
