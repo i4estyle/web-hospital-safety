@@ -145,7 +145,9 @@
                 : currentHospital.wastewaterNote
             }}
           </span>
-          <q-tooltip class="bg-primary text-white text-caption"> ประกาศ ทส. พ.ศ. 2548 </q-tooltip>
+          <q-tooltip class="bg-primary text-white text-caption">
+            {{ t('dashboard.wastewaterLawTooltip') }}
+          </q-tooltip>
         </section>
       </section>
 
@@ -349,9 +351,15 @@
                   />
                 </header>
                 <section v-if="b.items.length > 0" class="row wrap q-pt-xs" style="gap: 6px">
-                  <span v-for="it in b.items" :key="it.id" class="hs-defect-tag hs-tabular">
+                  <button
+                    v-for="it in b.items"
+                    :key="it.id"
+                    type="button"
+                    class="hs-defect-tag hs-defect-tag-btn hs-tabular"
+                    @click="openDefectDetail(it.id)"
+                  >
                     {{ it.code }} ({{ it.measuredText }})
-                  </span>
+                  </button>
                 </section>
               </article>
             </section>
@@ -438,7 +446,7 @@
                 icon="visibility"
                 color="primary"
                 :aria-label="t('common.view')"
-                @click="openDefectDetail"
+                @click="openDefectDetail(props.row.id)"
               >
                 <q-tooltip class="bg-primary text-white text-caption">
                   {{ t('common.view') }}
@@ -500,7 +508,7 @@
                   icon="visibility"
                   :label="t('common.view')"
                   class="hs-btn-outline q-px-md text-caption"
-                  @click="openDefectDetail"
+                  @click="openDefectDetail(row.id)"
                 />
               </footer>
             </article>
@@ -662,13 +670,13 @@ const goToArchive = async (): Promise<void> => {
   await router.push('/archive');
 };
 
-const openDefectDetail = async (): Promise<void> => {
+const openDefectDetail = async (defectId?: string): Promise<void> => {
   if (
     authStore.roleId === 'inspector' ||
     authStore.roleId === 'hospital' ||
     authStore.roleId === 'executive'
   ) {
-    await router.push('/defects');
+    await router.push(defectId ? { path: '/defects', query: { focus: defectId } } : '/defects');
     return;
   }
   if (authStore.roleId === 'approver') {

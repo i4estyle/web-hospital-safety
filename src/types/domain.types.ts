@@ -182,8 +182,11 @@ export interface NotificationItem {
   id: string;
   type: 'red-alert' | 'calibration' | 'report';
   title: string;
+  titleEn?: string;
   detail: string;
+  detailEn?: string;
   timestamp: string;
+  timestampEn?: string;
   read: boolean;
   targetRoute: string;
   roles: RoleId[];

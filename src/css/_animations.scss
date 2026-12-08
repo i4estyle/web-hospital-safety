@@ -41,6 +41,85 @@
   }
 }
 
+@keyframes hsFocusSpotlight {
+  0% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(220, 38, 38, 0),
+      0 6px 20px rgba(220, 38, 38, 0.08);
+  }
+  12% {
+    transform: scale(1.012);
+    box-shadow:
+      0 0 0 3px rgba(220, 38, 38, 0.72),
+      0 0 0 9px rgba(254, 202, 202, 0.65),
+      0 14px 36px rgba(220, 38, 38, 0.24);
+  }
+  32% {
+    transform: scale(1.006);
+    box-shadow:
+      0 0 0 2.5px rgba(220, 38, 38, 0.56),
+      0 0 0 7px rgba(254, 202, 202, 0.45),
+      0 12px 30px rgba(220, 38, 38, 0.18);
+  }
+  55% {
+    transform: scale(1.008);
+    box-shadow:
+      0 0 0 3px rgba(220, 38, 38, 0.62),
+      0 0 0 8px rgba(254, 202, 202, 0.52),
+      0 14px 32px rgba(220, 38, 38, 0.2);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(220, 38, 38, 0),
+      0 8px 24px rgba(220, 38, 38, 0.12);
+  }
+}
+
+@keyframes hsFocusPanelPulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(45, 106, 79, 0),
+      $hs-shadow;
+  }
+  16% {
+    box-shadow:
+      0 0 0 2.5px rgba(45, 106, 79, 0.52),
+      0 0 0 8px rgba(183, 228, 199, 0.55),
+      0 14px 34px rgba(27, 67, 50, 0.18);
+  }
+  58% {
+    box-shadow:
+      0 0 0 2px rgba(45, 106, 79, 0.36),
+      0 0 0 6px rgba(183, 228, 199, 0.34),
+      0 10px 26px rgba(27, 67, 50, 0.12);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(45, 106, 79, 0),
+      $hs-shadow;
+  }
+}
+
+@keyframes hsFocusSheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0) skewX(-18deg);
+  }
+  18% {
+    opacity: 0.72;
+  }
+  52% {
+    opacity: 0;
+    transform: translate3d(150%, 0, 0) skewX(-18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(150%, 0, 0) skewX(-18deg);
+  }
+}
+
 .hs-fade-section,
 .hs-fade-up {
   animation: hsCascadeIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -88,7 +167,10 @@
   .hs-btn-primary,
   .hs-btn-outline,
   .hs-meter-fill,
-  .hs-meter-fill::after {
+  .hs-meter-fill::after,
+  .hs-focus-spotlight,
+  .hs-focus-spotlight::before,
+  .hs-focus-panel-pulse {
     animation: none !important;
     transition: none !important;
   }

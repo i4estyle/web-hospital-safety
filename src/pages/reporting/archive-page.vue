@@ -429,7 +429,7 @@ const exportSingleCsv = (session: InspectionSession): void => {
   const counts = getSessionCounts(session.id);
   downloadCsv(
     `${session.reportNo}-Rev${session.revision}.csv`,
-    ['Report No', 'Hospital', 'Date', 'Approver (e-Sign)', 'Revision', 'Pass', 'Red Alert'],
+    ['Report No', 'Hospital', 'Date', 'Approver (e-Sign)', 'Revision', 'Pass', 'Defects'],
     [
       [
         session.reportNo,

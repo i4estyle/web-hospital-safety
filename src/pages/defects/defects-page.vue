@@ -38,41 +38,50 @@
 
       <section class="row q-col-gutter-lg hs-fade-section hs-stagger-2">
         <section ref="defectListRef" class="col-12 col-md-7 column" style="gap: 14px">
-          <q-card
+          <div
             v-for="d in filteredDefects"
             :key="d.id"
-            flat
-            :class="[
-              d.status === 'closed' ? 'hs-card' : 'hs-card-red',
-              'hs-card-hover q-pa-md cursor-pointer',
-              selectedDefectId === d.id ? 'shadow-4' : '',
-            ]"
-            @click="selectDefect(d)"
+            :ref="(el) => setDefectCardRef(d.id, el)"
+            class="hs-defect-card-anchor"
           >
-            <header class="row items-center justify-between q-mb-xs">
-              <span
-                :class="[
-                  'text-caption text-weight-bold hs-tabular',
-                  d.status === 'closed' ? 'text-positive' : 'text-negative',
-                ]"
-              >
-                {{ d.code }} · {{ d.categoryLabel }}
-              </span>
-              <status-badge :tone="defectTone(d.status)" :label="defectLabel(d.status)" />
-            </header>
-            <h2 class="text-subtitle1 text-weight-bold text-primary q-my-xs">
-              {{ d.title }} ({{ d.measuredText }} / {{ d.criteriaText }})
-            </h2>
-            <p class="text-body2 text-grey-8 q-mb-xs">{{ d.recommendation }}</p>
-            <span class="text-caption text-grey-6"> {{ d.assignee }} · {{ d.dueDate }} </span>
-          </q-card>
+            <q-card
+              flat
+              :class="[
+                d.status === 'closed' ? 'hs-card' : 'hs-card-red',
+                'hs-card-hover q-pa-md cursor-pointer',
+                selectedDefectId === d.id ? 'hs-defect-selected' : '',
+                focusedDefectId === d.id ? 'hs-focus-spotlight' : '',
+              ]"
+              @click="selectDefect(d)"
+            >
+              <header class="row items-center justify-between q-mb-xs" style="gap: 8px">
+                <span
+                  :class="[
+                    'text-caption text-weight-bold hs-tabular',
+                    d.status === 'closed' ? 'text-positive' : 'text-negative',
+                  ]"
+                >
+                  {{ d.code }} · {{ d.categoryLabel }}
+                </span>
+                <status-badge :tone="defectTone(d.status)" :label="defectLabel(d.status)" />
+              </header>
+              <h2 class="text-subtitle1 text-weight-bold text-primary q-my-xs">
+                {{ d.title }} ({{ d.measuredText }} / {{ d.criteriaText }})
+              </h2>
+              <p class="text-body2 text-grey-8 q-mb-xs">{{ d.recommendation }}</p>
+              <span class="text-caption text-grey-6"> {{ d.assignee }} · {{ d.dueDate }} </span>
+            </q-card>
+          </div>
         </section>
 
         <aside ref="detailPanelRef" class="col-12 col-md-5">
           <q-card
             v-if="activeDefect"
             flat
-            class="hs-card q-pa-md q-pa-sm-lg"
+            :class="[
+              'hs-card q-pa-md q-pa-sm-lg',
+              focusedPanel ? 'hs-focus-panel-pulse' : '',
+            ]"
             style="position: sticky; top: 84px"
           >
             <section class="hs-mobile-back-bar">
@@ -102,7 +111,7 @@
               <template #avatar>
                 <q-icon name="visibility" color="primary" size="20px" />
               </template>
-              โหมดติดตามสำหรับผู้บริหาร / ทีมพัฒนาคุณภาพ HA (ดูความคืบหน้าและหลักฐานภาพก่อน–หลังแก้ไข)
+              {{ t('defects.executiveBanner') }}
             </q-banner>
 
             <q-form ref="defectFormRef" class="hs-defect-form" @submit.prevent="onSaveDefect">
@@ -186,11 +195,15 @@
                     @click="hasAfterPhoto = true"
                   >
                     <q-icon name="add_a_photo" size="22px" color="primary" />
-                    <span class="text-caption text-weight-bold text-primary">แนบภาพหลังซ่อม</span>
+                    <span class="text-caption text-weight-bold text-primary">
+                      {{ t('defects.attachAfterBtn') }}
+                    </span>
                   </button>
                   <section v-else class="hs-evidence-empty-box">
                     <q-icon name="hourglass_empty" size="20px" color="primary" />
-                    <span class="text-caption text-primary">รอแนบภาพหลังแก้ไข</span>
+                    <span class="text-caption text-primary">
+                      {{ t('defects.awaitingAfterPhoto') }}
+                    </span>
                   </section>
                 </article>
               </section>
@@ -243,7 +256,8 @@
           style="border-top: 1px solid rgba(45, 106, 79, 0.12)"
         >
           <span class="text-caption text-grey-7">
-            {{ activeDefect.building }} · เกณฑ์ {{ activeDefect.criteriaText }}
+            {{ activeDefect.building }} · {{ t('common.criteriaShort') }}
+            {{ activeDefect.criteriaText }}
           </span>
           <section class="row items-center" style="gap: 8px">
             <q-btn
@@ -253,9 +267,10 @@
               no-caps
               icon="compare"
               :label="
-                previewKind === 'before'
-                  ? `ดู${t('defects.afterLabel')}`
-                  : `ดู${t('defects.beforeLabel')}`
+                t('defects.viewPhotoLabel', {
+                  label:
+                    previewKind === 'before' ? t('defects.afterLabel') : t('defects.beforeLabel'),
+                })
               "
               class="hs-btn-outline q-px-md text-caption"
               @click="previewKind = previewKind === 'before' ? 'after' : 'before'"
@@ -276,7 +291,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuasar } from 'quasar';
 import type { QForm } from 'quasar';
@@ -289,7 +306,10 @@ import { useNotify } from '@/composables/use-notify';
 import StatusBadge from '@/components/base/status-badge.vue';
 import type { DefectItem, DefectStatus } from '@/types/domain.types';
 
+const FOCUS_HIGHLIGHT_MS = 2600;
+
 const $q = useQuasar();
+const route = useRoute();
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
@@ -299,9 +319,21 @@ const { showSuccess } = useNotify();
 
 const statusFilter = ref<string>('all');
 const selectedDefectId = ref<string>('');
+const focusedDefectId = ref<string>('');
+const focusedPanel = ref<boolean>(false);
 const defectFormRef = ref<QForm | null>(null);
 const defectListRef = ref<HTMLElement | null>(null);
 const detailPanelRef = ref<HTMLElement | null>(null);
+const defectCardMap = new Map<string, HTMLElement>();
+let focusTimer: ReturnType<typeof setTimeout> | null = null;
+
+const setDefectCardRef = (id: string, el: Element | ComponentPublicInstance | null): void => {
+  if (el instanceof HTMLElement) {
+    defectCardMap.set(id, el);
+  } else {
+    defectCardMap.delete(id);
+  }
+};
 const draftStatus = ref<DefectStatus>('in-progress');
 const draftAssignee = ref<string>('');
 const draftFixDetail = ref<string>('');
@@ -380,6 +412,56 @@ const syncFormFromDefect = (d: DefectItem | null): void => {
 };
 
 watch(activeDefect, (next) => syncFormFromDefect(next), { immediate: true });
+
+const triggerFocusFromQuery = async (rawFocus: unknown): Promise<void> => {
+  const focusKey = typeof rawFocus === 'string' ? rawFocus.trim() : '';
+  if (!focusKey) return;
+  const target = scopedDefects.value.find((d) => d.id === focusKey || d.code === focusKey);
+  if (!target) return;
+
+  statusFilter.value = 'all';
+  syncFormFromDefect(target);
+
+  if (focusTimer !== null) {
+    clearTimeout(focusTimer);
+    focusTimer = null;
+  }
+  focusedDefectId.value = '';
+  focusedPanel.value = false;
+
+  await nextTick();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const cardEl = defectCardMap.get(target.id);
+      cardEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      focusedDefectId.value = target.id;
+      focusedPanel.value = true;
+      focusTimer = setTimeout(() => {
+        focusedDefectId.value = '';
+        focusedPanel.value = false;
+        focusTimer = null;
+      }, FOCUS_HIGHLIGHT_MS);
+    });
+  });
+};
+
+onMounted(() => {
+  void triggerFocusFromQuery(route.query.focus);
+});
+
+watch(
+  () => route.query.focus,
+  (nextFocus) => {
+    void triggerFocusFromQuery(nextFocus);
+  },
+);
+
+onBeforeUnmount(() => {
+  if (focusTimer !== null) {
+    clearTimeout(focusTimer);
+    focusTimer = null;
+  }
+});
 
 const statusOptions = computed(() => {
   const base = [

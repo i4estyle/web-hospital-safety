@@ -405,7 +405,10 @@ const hasExpiredInstrument = computed<boolean>(() =>
 const validInstrumentOptions = computed(() =>
   demoStore.instruments
     .filter((i) => i.status === 'valid')
-    .map((i) => ({ label: `#${i.code} · ${i.name} (ถึง ${i.expiresAt})`, value: i.id })),
+    .map((i) => ({
+      label: `#${i.code} · ${i.name} (${t('checklist.validUntil', { date: i.expiresAt })})`,
+      value: i.id,
+    })),
 );
 
 const failCountByCategory = (catId: InspectionCategoryId): number =>

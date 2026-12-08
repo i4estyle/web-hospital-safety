@@ -162,8 +162,8 @@
                     class="rounded-borders"
                   />
                   <footer class="row items-center justify-between q-mt-xs">
-                    <span class="text-caption text-grey-7">ENV-L02: บันไดชั้น 4 (72 Lux)</span>
-                    <status-badge tone="pass" label="PDPA ผ่าน" />
+                    <span class="text-caption text-grey-7">ENV-L02 · 72 Lux</span>
+                    <status-badge tone="pass" :label="t('approval.pdpaPassBadge')" />
                   </footer>
                 </q-card>
               </article>
@@ -246,7 +246,7 @@
           <q-card-section class="column" style="gap: 14px">
             <q-select
               v-model="returnReason"
-              :options="RETURN_REASONS"
+              :options="returnReasonOptions"
               outlined
               dense
               hide-bottom-space
@@ -374,12 +374,6 @@ import { useNotify } from '@/composables/use-notify';
 import StatusBadge from '@/components/base/status-badge.vue';
 import type { SessionStatus } from '@/types/domain.types';
 
-const RETURN_REASONS = [
-  'หลักฐานภาพถ่ายไม่ชัดเจนหรือเข้าข่ายข้อมูลส่วนบุคคล (PDPA)',
-  'ข้อมูลสาเหตุหรือคำแนะนำจุดสีแดงยังไม่ครบถ้วน',
-  'หน่วยวัดหรือเกณฑ์มาตรฐานไม่สอดคล้องกับประเภทพื้นที่',
-];
-
 const $q = useQuasar();
 const router = useRouter();
 const { t } = useI18n();
@@ -387,6 +381,12 @@ const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
 const { requiredTextRule, pinRule } = useValidation();
 const { showSuccess, showWarning } = useNotify();
+
+const returnReasonOptions = computed<string[]>(() => [
+  t('approval.returnReasonPdpa'),
+  t('approval.returnReasonDefect'),
+  t('approval.returnReasonCriteria'),
+]);
 
 const queueTab = ref<SessionStatus>('pending-approval');
 const selectedId = ref<string>('INS-2569-013');
@@ -411,7 +411,7 @@ const returnFormRef = ref<QForm | null>(null);
 const esignFormRef = ref<QForm | null>(null);
 const revFormRef = ref<QForm | null>(null);
 
-const returnReason = ref<string>(RETURN_REASONS[0]!);
+const returnReason = ref<string>(t('approval.returnReasonPdpa'));
 const returnComment = ref<string>('');
 const signerName = ref<string>(authStore.currentProfile.userName);
 const signerPin = ref<string>('123456');

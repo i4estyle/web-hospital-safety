@@ -68,7 +68,12 @@
                 <q-item-section>
                   <q-item-label class="text-weight-bold">{{ h.name }}</q-item-label>
                   <q-item-label caption>
-                    {{ h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข' }} · {{ h.beds }}
+                    {{
+                      h.buildingType === 'A'
+                        ? t('common.buildingTypeShortA')
+                        : t('common.buildingTypeShortB')
+                    }}
+                    · {{ h.beds }}
                     {{ t('common.beds') }}
                   </q-item-label>
                 </q-item-section>
@@ -403,7 +408,7 @@ const isMini = computed<boolean>(() => sidebarMini.value && !isDrawerMobile.valu
 
 const hospitalSelectOptions = computed(() =>
   demoStore.hospitals.map((h) => ({
-    label: `${h.name} (${h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'})`,
+    label: `${h.name} (${h.buildingType === 'A' ? t('common.buildingTypeShortA') : t('common.buildingTypeShortB')})`,
     value: h.id,
   })),
 );
@@ -421,7 +426,7 @@ const shortHospitalName = computed<string>(() =>
 
 const currentHospitalLabel = computed<string>(
   () =>
-    `${currentHospital.value.name} (${currentHospital.value.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'})`,
+    `${currentHospital.value.name} (${currentHospital.value.buildingType === 'A' ? t('common.buildingTypeShortA') : t('common.buildingTypeShortB')})`,
 );
 
 const visibleMenuItems = computed<NavMenuItem[]>(() =>

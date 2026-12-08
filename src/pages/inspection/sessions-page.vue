@@ -82,7 +82,7 @@
                 <status-badge
                   v-if="redCountForSession(session.id) > 0"
                   tone="fail"
-                  :label="`พบจุดสีแดง ${redCountForSession(session.id)} ข้อ`"
+                  :label="t('sessions.defectCountBadge', { count: redCountForSession(session.id) })"
                 />
               </section>
               <h2 class="text-h6 text-weight-bold text-primary q-mt-none q-mb-xs">
@@ -272,7 +272,7 @@ const statusFilterOptions = computed(() => [
 
 const hospitalOptions = computed(() =>
   demoStore.hospitals.map((h) => ({
-    label: `${h.name} (${h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'} · ${h.beds} ${t('common.beds')})`,
+    label: `${h.name} (${h.buildingType === 'A' ? t('common.buildingTypeShortA') : t('common.buildingTypeShortB')} · ${h.beds} ${t('common.beds')})`,
     value: h.id,
   })),
 );

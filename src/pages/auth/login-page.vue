@@ -252,7 +252,7 @@
           </section>
 
           <footer v-if="$q.screen.gt.sm" class="text-center text-caption text-grey-6 q-pb-md">
-            SafetyCheck รพ. · HS4 &amp; HA
+            {{ t('app.brandShort') }} · HS4 &amp; HA
           </footer>
         </main>
       </q-page>

@@ -250,22 +250,19 @@
             <template #avatar>
               <q-icon name="verified" color="primary" />
             </template>
-            <strong>v1.2 (ใช้งานปัจจุบัน · 01 ธ.ค. 2569)</strong> — ปรับปรุงเกณฑ์น้ำทิ้งอาคาร ก/ข
-            และอ้างอิงกฎกระทรวงไฟฟ้า 2558
+            <strong>{{ t('criteria.histV12Title') }}</strong> — {{ t('criteria.histV12Desc') }}
           </q-banner>
           <q-banner rounded class="bg-grey-2 text-grey-8">
             <template #avatar>
               <q-icon name="history" color="grey-7" />
             </template>
-            <strong>v1.1 (01 ต.ค. 2568)</strong> — เพิ่มเกณฑ์เครื่องให้สารละลาย (Infusion Pump) ±5% ตาม
-            SMM 03-1
+            <strong>{{ t('criteria.histV11Title') }}</strong> — {{ t('criteria.histV11Desc') }}
           </q-banner>
           <q-banner rounded class="bg-grey-2 text-grey-8">
             <template #avatar>
               <q-icon name="archive" color="grey-7" />
             </template>
-            <strong>v1.0 (01 ม.ค. 2568)</strong> — โครงสร้างมาตรฐานเริ่มต้น 6 หมวด
-            (เก็บประวัติผลตรวจย้อนหลังครบ)
+            <strong>{{ t('criteria.histV10Title') }}</strong> — {{ t('criteria.histV10Desc') }}
           </q-banner>
         </q-card-section>
         <q-card-actions align="right">

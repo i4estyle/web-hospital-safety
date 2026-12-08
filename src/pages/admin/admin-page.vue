@@ -156,7 +156,7 @@
                   <span class="hs-mobile-meta-val hs-tabular">{{ h.beds }}</span>
                 </section>
                 <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
-                  <span class="hs-mobile-meta-label">อาคารในระบบ</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colBuildings') }}</span>
                   <section class="row wrap q-gutter-xs q-mt-xs">
                     <q-chip
                       v-for="b in h.buildings"
@@ -171,7 +171,7 @@
                   </section>
                 </section>
                 <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
-                  <span class="hs-mobile-meta-label">เกณฑ์น้ำทิ้งอัตโนมัติ</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colWastewaterRule') }}</span>
                   <span class="text-caption text-grey-7">{{ h.wastewaterNote }}</span>
                 </section>
               </section>
@@ -280,7 +280,7 @@
               </header>
               <section class="hs-mobile-meta-grid">
                 <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
-                  <span class="hs-mobile-meta-label">บทบาท (RBAC)</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colRoles') }}</span>
                   <section class="row wrap q-gutter-xs q-mt-xs">
                     <q-chip
                       v-for="r in u.roles"
@@ -296,7 +296,7 @@
                   </section>
                 </section>
                 <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
-                  <span class="hs-mobile-meta-label">ขอบเขตโรงพยาบาล</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colHospitalScope') }}</span>
                   <span class="hs-mobile-meta-val">{{ formatHospitalScope(u.hospitalIds) }}</span>
                 </section>
               </section>
@@ -304,7 +304,7 @@
                 <q-toggle
                   :model-value="u.active"
                   color="primary"
-                  :label="u.active ? 'Active' : 'Suspended'"
+                  :label="u.active ? t('admin.statusActive') : t('admin.statusSuspended')"
                   @update:model-value="toggleUser(u.id)"
                 />
               </footer>
@@ -398,15 +398,15 @@
               </header>
               <section class="hs-mobile-meta-grid">
                 <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
-                  <span class="hs-mobile-meta-label">ใบรับรองสอบเทียบ</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colCertNo') }}</span>
                   <span class="hs-mobile-meta-val hs-tabular">{{ inst.certificateNo }}</span>
                 </section>
                 <section class="hs-mobile-meta-item">
-                  <span class="hs-mobile-meta-label">สอบเทียบล่าสุด</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colCalibratedAt') }}</span>
                   <span class="hs-mobile-meta-val hs-tabular">{{ inst.calibratedAt }}</span>
                 </section>
                 <section class="hs-mobile-meta-item">
-                  <span class="hs-mobile-meta-label">หมดอายุ</span>
+                  <span class="hs-mobile-meta-label">{{ t('admin.colExpiresAt') }}</span>
                   <span class="hs-mobile-meta-val hs-tabular">{{ inst.expiresAt }}</span>
                 </section>
               </section>
@@ -442,7 +442,7 @@
               dense
               hide-bottom-space
               bg-color="white"
-              label="รหัสโรงพยาบาล"
+              :label="t('admin.fieldHospitalCode')"
               placeholder="HOSP-RY01"
               :rules="[uniqueCodeRule(existingHospitalCodes)]"
             />
@@ -478,8 +478,8 @@
               dense
               hide-bottom-space
               bg-color="white"
-              label="รายชื่ออาคาร (คั่นด้วยเครื่องหมายจุลภาค ,)"
-              placeholder="อาคารผู้ป่วยนอก (OPD), อาคารผ่าตัด (OR)"
+              :label="t('admin.fieldBuildings')"
+              :placeholder="t('admin.fieldBuildingsPlaceholder')"
               :rules="[requiredTextRule(3, 240)]"
             />
           </q-card-section>
@@ -518,7 +518,7 @@
               dense
               hide-bottom-space
               bg-color="white"
-              label="รหัสเครื่องมือวัด"
+              :label="t('admin.fieldInstCode')"
               placeholder="SLM-03"
               :rules="[uniqueCodeRule(existingInstrumentCodes)]"
             />
@@ -528,7 +528,7 @@
               dense
               hide-bottom-space
               bg-color="white"
-              label="ชื่อเครื่องมือตรวจวัด"
+              :label="t('admin.fieldInstName')"
               :rules="[requiredTextRule(3, 140)]"
             />
             <q-input
@@ -537,7 +537,7 @@
               dense
               hide-bottom-space
               bg-color="white"
-              label="ยี่ห้อ / รุ่น"
+              :label="t('admin.colInstModel')"
               :rules="[requiredTextRule(2, 100)]"
             />
             <q-input
@@ -546,7 +546,7 @@
               dense
               hide-bottom-space
               bg-color="white"
-              label="เลขที่ใบรับรองสอบเทียบ"
+              :label="t('admin.fieldCertNo')"
               placeholder="CAL-2569-9901"
               :rules="[requiredTextRule(3, 60)]"
             />
@@ -558,7 +558,7 @@
                 hide-bottom-space
                 bg-color="white"
                 class="col-12 col-sm-6"
-                label="วันที่สอบเทียบ"
+                :label="t('admin.fieldCalDate')"
                 :rules="[requiredTextRule(4, 30)]"
               />
               <q-input
@@ -568,7 +568,7 @@
                 hide-bottom-space
                 bg-color="white"
                 class="col-12 col-sm-6"
-                label="วันหมดอายุสอบเทียบ"
+                :label="t('admin.fieldExpDate')"
                 :rules="[requiredTextRule(4, 30)]"
               />
             </section>
@@ -580,7 +580,7 @@
               emit-value
               map-options
               bg-color="white"
-              label="สถานะสอบเทียบ"
+              :label="t('admin.colCalStatus')"
               :options="calibrationStatusOptions"
             />
           </q-card-section>
@@ -731,33 +731,43 @@ const paginatedInstruments = computed<InstrumentItem[]>(() => {
   return filteredInstruments.value.slice(start, start + instrumentPagination.value.rowsPerPage);
 });
 
-const hospitalColumns: QTableColumn<HospitalItem>[] = [
-  { name: 'code', label: 'รหัส รพ.', field: 'code', align: 'left', sortable: true },
-  { name: 'name', label: 'ชื่อโรงพยาบาลรัฐ', field: 'name', align: 'left' },
-  { name: 'buildingType', label: 'ประเภทอาคาร (น้ำทิ้ง)', field: 'buildingType', align: 'center' },
-  { name: 'beds', label: 'จำนวนเตียง', field: 'beds', align: 'right', sortable: true },
-  { name: 'buildings', label: 'อาคารในระบบ', field: 'buildings', align: 'left' },
-  { name: 'wastewaterNote', label: 'เกณฑ์น้ำทิ้งอัตโนมัติ', field: 'wastewaterNote', align: 'left' },
-];
+const hospitalColumns = computed<QTableColumn<HospitalItem>[]>(() => [
+  { name: 'code', label: t('admin.colHospitalCode'), field: 'code', align: 'left', sortable: true },
+  { name: 'name', label: t('admin.colHospitalName'), field: 'name', align: 'left' },
+  {
+    name: 'buildingType',
+    label: t('admin.colBuildingType'),
+    field: 'buildingType',
+    align: 'center',
+  },
+  { name: 'beds', label: t('admin.colBeds'), field: 'beds', align: 'right', sortable: true },
+  { name: 'buildings', label: t('admin.colBuildings'), field: 'buildings', align: 'left' },
+  {
+    name: 'wastewaterNote',
+    label: t('admin.colWastewaterRule'),
+    field: 'wastewaterNote',
+    align: 'left',
+  },
+]);
 
-const userColumns: QTableColumn<SystemUserItem>[] = [
-  { name: 'username', label: 'ชื่อผู้ใช้งาน', field: 'fullName', align: 'left' },
-  { name: 'department', label: 'หน่วยงาน', field: 'department', align: 'left' },
-  { name: 'roles', label: 'บทบาท (RBAC)', field: 'roles', align: 'left' },
-  { name: 'hospitals', label: 'ขอบเขตโรงพยาบาล', field: 'hospitalIds', align: 'left' },
-  { name: 'sso', label: 'ยืนยันตัวตน', field: 'ssoLinked', align: 'center' },
-  { name: 'active', label: 'เปิดใช้งาน', field: 'active', align: 'center' },
-];
+const userColumns = computed<QTableColumn<SystemUserItem>[]>(() => [
+  { name: 'username', label: t('admin.colUsername'), field: 'fullName', align: 'left' },
+  { name: 'department', label: t('admin.colDepartment'), field: 'department', align: 'left' },
+  { name: 'roles', label: t('admin.colRoles'), field: 'roles', align: 'left' },
+  { name: 'hospitals', label: t('admin.colHospitalScope'), field: 'hospitalIds', align: 'left' },
+  { name: 'sso', label: t('admin.colAuth'), field: 'ssoLinked', align: 'center' },
+  { name: 'active', label: t('admin.colActive'), field: 'active', align: 'center' },
+]);
 
-const instrumentColumns: QTableColumn<InstrumentItem>[] = [
-  { name: 'code', label: 'รหัส', field: 'code', align: 'left', sortable: true },
-  { name: 'name', label: 'ชื่อเครื่องมือวัด', field: 'name', align: 'left' },
-  { name: 'model', label: 'ยี่ห้อ / รุ่น', field: 'model', align: 'left' },
-  { name: 'certificateNo', label: 'ใบรับรองสอบเทียบ', field: 'certificateNo', align: 'left' },
-  { name: 'calibratedAt', label: 'สอบเทียบล่าสุด', field: 'calibratedAt', align: 'left' },
-  { name: 'expiresAt', label: 'หมดอายุ', field: 'expiresAt', align: 'left' },
-  { name: 'status', label: 'สถานะสอบเทียบ', field: 'status', align: 'center' },
-];
+const instrumentColumns = computed<QTableColumn<InstrumentItem>[]>(() => [
+  { name: 'code', label: t('admin.colInstCode'), field: 'code', align: 'left', sortable: true },
+  { name: 'name', label: t('admin.colInstName'), field: 'name', align: 'left' },
+  { name: 'model', label: t('admin.colInstModel'), field: 'model', align: 'left' },
+  { name: 'certificateNo', label: t('admin.colCertNo'), field: 'certificateNo', align: 'left' },
+  { name: 'calibratedAt', label: t('admin.colCalibratedAt'), field: 'calibratedAt', align: 'left' },
+  { name: 'expiresAt', label: t('admin.colExpiresAt'), field: 'expiresAt', align: 'left' },
+  { name: 'status', label: t('admin.colCalStatus'), field: 'status', align: 'center' },
+]);
 
 const formatHospitalScope = (ids: string[]): string => {
   if (ids.includes('all')) return t('dashboard.allHospitals');

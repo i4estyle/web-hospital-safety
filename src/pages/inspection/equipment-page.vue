@@ -82,7 +82,7 @@
             :class="['hs-filter-pill', selectedCategory === cat ? 'hs-filter-pill-active' : '']"
             @click="selectedCategory = cat"
           >
-            {{ cat === 'all' ? t('equipment.allCategory') : cat }}
+            {{ cat === 'all' ? t('equipment.allCategory') : formatCategoryLabel(cat) }}
           </button>
         </section>
 
@@ -357,7 +357,7 @@
             </p>
             <q-select
               v-model="removeReason"
-              :options="REMOVE_REASONS"
+              :options="removeReasonOptions"
               outlined
               dense
               hide-bottom-space
@@ -407,13 +407,29 @@ const EQUIPMENT_CATEGORIES = [
   'จุดจ่ายออกซิเจน',
 ];
 
-const REMOVE_REASONS = ['ย้ายแผนก', 'จำหน่ายออก', 'ส่งซ่อมภายนอก', 'ไม่พบอุปกรณ์หน้างาน'];
+const EQUIPMENT_CATEGORY_EN: Record<string, string> = {
+  'เครื่องให้สารละลาย (Infusion Pump)': 'Infusion Pump',
+  เครื่องกระตุกหัวใจ: 'Defibrillator',
+  เครื่องช่วยหายใจ: 'Ventilator',
+  ถังดับเพลิง: 'Fire Extinguisher',
+  จุดจ่ายออกซิเจน: 'Oxygen Outlet',
+};
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+const formatCategoryLabel = (cat: string): string =>
+  locale.value === 'en-US' ? (EQUIPMENT_CATEGORY_EN[cat] ?? cat) : cat;
 const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
 const { requiredTextRule, optionalTextRule, uniqueCodeRule } = useValidation();
 const { showSuccess } = useNotify();
+
+const removeReasonOptions = computed<string[]>(() => [
+  t('equipment.reasonRelocated'),
+  t('equipment.reasonDisposed'),
+  t('equipment.reasonExternalRepair'),
+  t('equipment.reasonNotFound'),
+]);
 
 const selectedCategory = ref<string>('all');
 const searchQuery = ref<string>('');
@@ -429,7 +445,7 @@ const draftAssetNo = ref<string>('6515-001-0106');
 const draftCategory = ref<string>(EQUIPMENT_CATEGORIES[0]!);
 const draftName = ref<string>('Infusion Pump Mindray BeneFusion VP5');
 const draftLocation = ref<string>('อาคารผู้ป่วยใน 9 ชั้น - ICU เตียง 6');
-const removeReason = ref<string>(REMOVE_REASONS[0]!);
+const removeReason = ref<string>(t('equipment.reasonRelocated'));
 const removeNote = ref<string>('');
 
 const hospitalEquipment = computed(() =>
@@ -503,10 +519,12 @@ const statusTone = (status: EquipmentStatus): 'pass' | 'fail' | 'warn' | 'pendin
 };
 
 const statusLabel = (item: EquipmentItem): string => {
-  if (item.status === 'normal') return 'ใช้งานปกติ';
-  if (item.status === 'broken') return 'ชำรุด';
-  if (item.status === 'calibrating') return 'รอสอบเทียบ';
-  return item.removeReason ? `นำออก (${item.removeReason})` : 'นำออกแล้ว';
+  if (item.status === 'normal') return t('equipment.statusNormal');
+  if (item.status === 'broken') return t('equipment.statusBroken');
+  if (item.status === 'calibrating') return t('equipment.statusCalibrating');
+  return item.removeReason
+    ? t('equipment.statusRemovedWithReason', { reason: item.removeReason })
+    : t('equipment.statusRemoved');
 };
 
 const openAddDialog = (): void => {
@@ -525,7 +543,7 @@ const onAddConfirm = async (): Promise<void> => {
       category: draftCategory.value,
       hospitalId: authStore.hospitalId,
       location: draftLocation.value,
-      lastCalibrated: 'รอสอบเทียบ',
+      lastCalibrated: t('equipment.statusCalibrating'),
       status: 'normal',
     },
     authStore.currentProfile.userName,
@@ -536,7 +554,7 @@ const onAddConfirm = async (): Promise<void> => {
 
 const openRemoveDialog = (item: EquipmentItem): void => {
   targetRemove.value = item;
-  removeReason.value = REMOVE_REASONS[0]!;
+  removeReason.value = removeReasonOptions.value[0]!;
   removeNote.value = '';
   removeDialog.value = true;
 };

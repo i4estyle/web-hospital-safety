@@ -36,7 +36,7 @@ import type {
   SystemUserItem,
 } from '@/types/domain.types';
 
-const DEMO_STORAGE_KEY = 'hs_demo_data_v5';
+const DEMO_STORAGE_KEY = 'hs_demo_data_v6';
 
 interface DemoSnapshot {
   hospitals: HospitalItem[];
@@ -173,13 +173,18 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
     detail: string,
     targetRoute: string,
     roles: RoleId[],
+    titleEn?: string,
+    detailEn?: string,
   ): void => {
     notifications.value.unshift({
       id: `noti-${Date.now()}`,
       type,
       title,
+      ...(titleEn ? { titleEn } : {}),
       detail,
+      ...(detailEn ? { detailEn } : {}),
       timestamp: 'เมื่อสักครู่',
+      timestampEn: 'Just now',
       read: false,
       targetRoute,
       roles,
@@ -375,10 +380,12 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
         });
         pushNotification(
           'red-alert',
-          `พบจุดแจ้งเตือนสีแดงใหม่: ${item.code}`,
+          `พบข้อบกพร่องใหม่: ${item.code}`,
           `${item.title} วัดได้ ${measuredText} (เกณฑ์ ${item.criteriaText})`,
-          '/defects',
+          `/defects?focus=${item.code}`,
           ['inspector', 'hospital', 'executive'],
+          `New Defect Recorded: ${item.code}`,
+          `${item.title} measured ${measuredText} (criteria ${item.criteriaText})`,
         );
       }
     } else if (existing && item.status === 'pass') {
@@ -407,7 +414,7 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
         actorName,
         'วิศวกรตรวจสอบความปลอดภัย',
         hosp.name,
-        `บันทึกค่าตกเกณฑ์สีแดง (${item.code})`,
+        `บันทึกข้อบกพร่องไม่ผ่านเกณฑ์ (${item.code})`,
         prev,
         `${item.measuredValue} ${item.unit} (ไม่ผ่าน ${item.criteriaText})`,
         'alert',
@@ -493,6 +500,8 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
       `${hosp.name} ส่งตรวจโดย ${actorName}`,
       '/approval',
       ['approver'],
+      `Report ${session.reportNo} Pending Approval`,
+      `${hosp.name} submitted by ${actorName}`,
     );
     persist();
   };
@@ -520,6 +529,8 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
       `ลงนามโดย ${signerName} พร้อมส่งออก HS4/HA`,
       '/archive',
       ['inspector', 'hospital', 'executive'],
+      `Report ${session.reportNo} Approved (Rev.${session.revision})`,
+      `Signed by ${signerName} — ready for HS4/HA export`,
     );
     persist();
   };
@@ -551,6 +562,8 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
       `${session.returnReason}: ${session.returnComment}`,
       '/report',
       ['inspector'],
+      `Report ${session.reportNo} Returned for Revision`,
+      `${session.returnReason}: ${session.returnComment}`,
     );
     persist();
   };
@@ -621,10 +634,12 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
     );
     pushNotification(
       'report',
-      `อัปเดตการแก้ไขจุดสีแดง ${target.code}`,
+      `อัปเดตการแก้ไขข้อบกพร่อง ${target.code}`,
       `${hosp.name}: ${target.fixDetail || target.status}`,
-      '/defects',
+      `/defects?focus=${target.id}`,
       ['inspector', 'executive'],
+      `Defect ${target.code} Progress Updated`,
+      `${hosp.name}: ${target.fixDetail || target.status}`,
     );
     persist();
   };

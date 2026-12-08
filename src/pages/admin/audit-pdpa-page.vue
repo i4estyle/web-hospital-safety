@@ -210,8 +210,8 @@
                   :tone="(props.row as PdpaRequestItem).status === 'completed' ? 'pass' : 'warn'"
                   :label="
                     (props.row as PdpaRequestItem).status === 'completed'
-                      ? 'เสร็จสิ้น'
-                      : 'รอดำเนินการ'
+                      ? t('audit.pdpaStatusDone')
+                      : t('audit.pdpaStatusPending')
                   "
                 />
               </q-td>
@@ -226,7 +226,7 @@
                   rounded
                   color="primary"
                   icon="check"
-                  label="ดำเนินการเสร็จสิ้น"
+                  :label="t('audit.pdpaCompleteBtn')"
                   @click="completeRequest((props.row as PdpaRequestItem).id)"
                 />
                 <span v-else class="text-caption text-grey-6">—</span>
@@ -257,12 +257,16 @@
                   </section>
                   <status-badge
                     :tone="req.status === 'completed' ? 'pass' : 'warn'"
-                    :label="req.status === 'completed' ? 'เสร็จสิ้น' : 'รอดำเนินการ'"
+                    :label="
+                      req.status === 'completed'
+                        ? t('audit.pdpaStatusDone')
+                        : t('audit.pdpaStatusPending')
+                    "
                   />
                 </header>
                 <section class="hs-mobile-meta-grid">
                   <section class="hs-mobile-meta-item hs-mobile-meta-span-2">
-                    <span class="hs-mobile-meta-label">ประเภทสิทธิ (PDPA ม.30–36)</span>
+                    <span class="hs-mobile-meta-label">{{ t('audit.pdpaColRight') }}</span>
                     <span class="hs-mobile-meta-val">{{ req.rightType }}</span>
                   </section>
                 </section>
@@ -274,7 +278,7 @@
                     rounded
                     color="primary"
                     icon="check"
-                    label="ดำเนินการเสร็จสิ้น"
+                    :label="t('audit.pdpaCompleteBtn')"
                     @click="completeRequest(req.id)"
                   />
                 </footer>
@@ -311,10 +315,10 @@
             }})
           </p>
           <q-banner rounded class="bg-red-1 text-red-9">
-            <strong>ค่าเดิม (Before):</strong> {{ selectedLog.beforeVal }}
+            <strong>{{ t('audit.beforeValLabel') }}:</strong> {{ selectedLog.beforeVal }}
           </q-banner>
           <q-banner rounded class="bg-green-1 text-primary">
-            <strong>ค่าใหม่ (After):</strong> {{ selectedLog.afterVal }}
+            <strong>{{ t('audit.afterValLabel') }}:</strong> {{ selectedLog.afterVal }}
           </q-banner>
         </q-card-section>
         <q-card-actions align="right">
@@ -369,12 +373,12 @@ const tabOptions = computed(() => [
   { label: t('audit.tabPdpa'), value: 'pdpa' },
 ]);
 
-const severityOptions = [
-  { label: 'ทุกระดับเหตุการณ์', value: 'all' },
-  { label: 'แจ้งเตือน / จุดสีแดง', value: 'alert' },
-  { label: 'อนุมัติ / สำเร็จ', value: 'success' },
-  { label: 'ทั่วไป', value: 'normal' },
-];
+const severityOptions = computed(() => [
+  { label: t('audit.sevAll'), value: 'all' },
+  { label: t('audit.sevAlert'), value: 'alert' },
+  { label: t('audit.sevSuccess'), value: 'success' },
+  { label: t('audit.sevNormal'), value: 'normal' },
+]);
 
 const filteredLogs = computed<AuditLogItem[]>(() => {
   const q = (searchQuery.value ?? '').trim().toLowerCase();
@@ -407,14 +411,14 @@ const auditColumns = computed<QTableColumn<AuditLogItem>[]>(() => [
   { name: 'detail', label: t('audit.colDetail'), field: 'id', align: 'center' },
 ]);
 
-const pdpaColumns: QTableColumn<PdpaRequestItem>[] = [
-  { name: 'id', label: 'รหัสคำขอ', field: 'id', align: 'left' },
-  { name: 'date', label: 'วันที่ยื่นคำขอ', field: 'date', align: 'left' },
-  { name: 'requester', label: 'ผู้ยื่นคำขอ', field: 'requester', align: 'left' },
-  { name: 'rightType', label: 'ประเภทสิทธิ (PDPA ม.30–36)', field: 'rightType', align: 'left' },
-  { name: 'status', label: 'สถานะ', field: 'status', align: 'center' },
-  { name: 'action', label: 'ดำเนินการ', field: 'id', align: 'right' },
-];
+const pdpaColumns = computed<QTableColumn<PdpaRequestItem>[]>(() => [
+  { name: 'id', label: t('audit.pdpaColId'), field: 'id', align: 'left' },
+  { name: 'date', label: t('audit.pdpaColDate'), field: 'date', align: 'left' },
+  { name: 'requester', label: t('audit.pdpaColRequester'), field: 'requester', align: 'left' },
+  { name: 'rightType', label: t('audit.pdpaColRight'), field: 'rightType', align: 'left' },
+  { name: 'status', label: t('audit.pdpaColStatus'), field: 'status', align: 'center' },
+  { name: 'action', label: t('audit.pdpaColAction'), field: 'id', align: 'right' },
+]);
 
 const severityTone = (sev: AuditLogItem['severity']): 'fail' | 'pass' | 'info' => {
   if (sev === 'alert') return 'fail';

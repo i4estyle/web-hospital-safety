@@ -62,9 +62,15 @@
               </q-avatar>
             </q-item-section>
             <q-item-section>
-              <q-item-label class="text-weight-bold text-body2">{{ item.title }}</q-item-label>
-              <q-item-label caption lines="2">{{ item.detail }}</q-item-label>
-              <q-item-label caption class="text-grey-6 q-mt-xs">{{ item.timestamp }}</q-item-label>
+              <q-item-label class="text-weight-bold text-body2">
+                {{ locale === 'en-US' && item.titleEn ? item.titleEn : item.title }}
+              </q-item-label>
+              <q-item-label caption lines="2">
+                {{ locale === 'en-US' && item.detailEn ? item.detailEn : item.detail }}
+              </q-item-label>
+              <q-item-label caption class="text-grey-6 q-mt-xs">
+                {{ locale === 'en-US' && item.timestampEn ? item.timestampEn : item.timestamp }}
+              </q-item-label>
             </q-item-section>
           </q-item>
           <q-item v-if="roleNotifications.length === 0">
@@ -95,7 +101,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
 
