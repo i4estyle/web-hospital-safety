@@ -183,9 +183,7 @@
 
     <q-page-container>
       <router-view #default="{ Component, route }">
-        <transition name="hs-route">
-          <component :is="Component" :key="route.fullPath" />
-        </transition>
+        <component :is="Component" :key="route.fullPath" />
       </router-view>
     </q-page-container>
 

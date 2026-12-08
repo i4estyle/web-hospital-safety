@@ -23,15 +23,16 @@
         </section>
       </header>
 
-      <q-card flat class="hs-card q-pa-md q-mb-md hs-fade-section hs-stagger-1">
-        <section class="row items-center q-col-gutter-sm">
-          <article class="col-12 col-sm-5">
+      <q-card flat class="hs-card q-px-lg q-py-md q-mb-lg hs-fade-section hs-stagger-1">
+        <section class="row items-center justify-between q-col-gutter-md">
+          <article class="col-12 col-sm-6 col-md-5">
             <q-input
               v-model="searchQuery"
               outlined
-              rounded
               dense
               clearable
+              hide-bottom-space
+              bg-color="white"
               :placeholder="t('sessions.searchPlaceholder')"
               :rules="[optionalTextRule(80)]"
             >
@@ -40,26 +41,33 @@
               </template>
             </q-input>
           </article>
-          <article class="col-12 col-sm-3">
+          <article class="col-12 col-sm-6 col-md-3">
             <q-select
               v-model="statusFilter"
               :options="statusFilterOptions"
               emit-value
               map-options
               outlined
-              rounded
               dense
+              hide-bottom-space
+              bg-color="white"
             />
           </article>
-          <article class="col-12 col-sm-4 text-right">
-            <q-chip color="green-1" text-color="primary" class="text-caption text-weight-medium">
+          <article class="col-12 col-md-4 row items-center justify-md-end">
+            <q-chip
+              color="green-1"
+              text-color="primary"
+              icon="verified"
+              class="text-caption text-weight-bold q-px-md q-ma-none"
+              style="height: 40px"
+            >
               {{ t('sessions.activeFormBadge') }}
             </q-chip>
           </article>
         </section>
       </q-card>
 
-      <section class="q-gutter-y-md hs-fade-section hs-stagger-2">
+      <section class="column hs-fade-section hs-stagger-2" style="gap: 16px">
         <q-card
           v-for="session in filteredSessions"
           :key="session.id"
@@ -67,8 +75,8 @@
           class="hs-card hs-card-hover q-pa-lg"
         >
           <section class="row items-center justify-between q-col-gutter-md">
-            <article class="col-12 col-md-7">
-              <section class="row items-center q-gutter-xs q-mb-xs">
+            <article class="col-12 col-lg">
+              <section class="row items-center q-gutter-xs q-mb-sm">
                 <status-badge tone="info" :label="session.id" />
                 <status-badge :tone="sessionTone(session.status)" :label="sessionLabel(session)" />
                 <status-badge
@@ -77,13 +85,15 @@
                   :label="`พบจุดสีแดง ${redCountForSession(session.id)} ข้อ`"
                 />
               </section>
-              <h2 class="text-h6 text-weight-bold text-primary q-my-xs">
+              <h2 class="text-h6 text-weight-bold text-primary q-mt-none q-mb-xs">
                 {{ demoStore.getHospitalById(session.hospitalId).name }}
-                ({{
-                  demoStore.getHospitalById(session.hospitalId).buildingType === 'A'
-                    ? t('admin.hospitalTypeA')
-                    : t('admin.hospitalTypeB')
-                }})
+                <span class="text-body2 text-weight-medium text-grey-7">
+                  ({{
+                    demoStore.getHospitalById(session.hospitalId).buildingType === 'A'
+                      ? t('admin.hospitalTypeA')
+                      : t('admin.hospitalTypeB')
+                  }})
+                </span>
               </h2>
               <p class="text-body2 text-grey-7 q-ma-none">
                 {{ session.areaSummary }} · {{ session.inspectorName }} ·
@@ -91,19 +101,24 @@
               </p>
             </article>
 
-            <section class="col-12 col-md-5 row justify-md-end q-gutter-sm">
+            <section
+              class="col-12 col-lg-auto row items-center justify-end"
+              style="gap: 10px; flex-shrink: 0"
+            >
               <q-btn
                 v-if="!session.locked"
                 flat
                 no-caps
-                class="hs-btn-outline q-px-md"
+                class="hs-btn-outline q-px-md hs-nowrap"
+                style="min-height: 40px"
                 :label="t('sessions.equipmentTabBtn')"
                 @click="openSessionPath(session.id, '/equipment')"
               />
               <q-btn
                 flat
                 no-caps
-                class="hs-btn-outline q-px-md"
+                class="hs-btn-outline q-px-md hs-nowrap"
+                style="min-height: 40px"
                 :label="
                   session.locked ? t('sessions.approvedReportBtn') : t('sessions.viewReportBtn')
                 "
@@ -115,7 +130,8 @@
                 unelevated
                 icon-right="arrow_forward"
                 :label="t('sessions.startChecklistBtn')"
-                class="hs-btn-primary q-px-md"
+                class="hs-btn-primary q-px-lg hs-nowrap"
+                style="min-height: 40px"
                 @click="openSessionPath(session.id, '/checklist')"
               />
             </section>

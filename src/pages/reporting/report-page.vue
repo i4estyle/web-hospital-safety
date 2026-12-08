@@ -1,7 +1,9 @@
 <template>
   <q-page class="hs-page-canvas">
     <section class="q-mx-auto" style="max-width: 1080px">
-      <header class="row items-center justify-between q-mb-md q-gutter-y-sm hs-fade-section">
+      <header
+        class="hs-no-print row items-center justify-between q-mb-md q-gutter-y-sm hs-fade-section"
+      >
         <section class="row items-center q-gutter-sm">
           <q-btn
             v-if="authStore.roleId === 'inspector'"

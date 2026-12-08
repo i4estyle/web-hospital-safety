@@ -30,21 +30,38 @@
       <q-card flat class="hs-hero-banner q-pa-lg q-mb-md hs-fade-section hs-stagger-1">
         <section class="row items-center justify-between q-col-gutter-md">
           <article class="col-12 col-md-8">
-            <section class="row q-gutter-xs q-mb-sm">
-              <q-chip
-                dense
-                class="text-white"
-                style="background: rgba(255, 255, 255, 0.14)"
-                icon="local_hospital"
+            <section class="row items-center q-gutter-sm q-mb-sm">
+              <span
+                class="row items-center q-gutter-x-xs q-px-md q-py-xs text-caption text-weight-bold"
+                style="
+                  border-radius: 999px;
+                  background: rgba(255, 255, 255, 0.14);
+                  border: 1px solid rgba(216, 243, 220, 0.28);
+                  color: #f0faf4;
+                "
               >
-                {{ currentHospital.name }} · {{ currentHospital.beds }} {{ t('common.beds') }}
-              </q-chip>
-              <q-chip dense class="text-white" style="background: rgba(255, 255, 255, 0.14)">
+                <q-icon name="local_hospital" size="15px" style="color: #95d5b2" />
+                <span
+                  >{{ currentHospital.name }} · {{ currentHospital.beds }}
+                  {{ t('common.beds') }}</span
+                >
+              </span>
+              <span
+                class="q-px-md q-py-xs text-caption text-weight-bold hs-tabular"
+                style="
+                  border-radius: 999px;
+                  background: rgba(255, 255, 255, 0.12);
+                  border: 1px solid rgba(216, 243, 220, 0.22);
+                  color: #d8f3dc;
+                "
+              >
                 {{ demoStore.activeSession.id }}
-              </q-chip>
+              </span>
             </section>
-            <h2 class="text-h5 text-weight-bold q-my-xs">{{ t('dashboard.heroTitle') }}</h2>
-            <p class="text-body2 q-mb-none" style="opacity: 0.9">
+            <h2 class="text-h5 text-weight-bold q-my-xs text-white" style="line-height: 1.3">
+              {{ t('dashboard.heroTitle') }}
+            </h2>
+            <p class="text-body2 q-mb-none" style="color: #d8f3dc">
               {{
                 t('dashboard.heroDesc', {
                   redCount: openDefects.length,
@@ -53,7 +70,7 @@
               }}
             </p>
           </article>
-          <section class="col-12 col-md-4 row justify-md-end q-gutter-sm">
+          <section class="col-12 col-md-4 row items-center justify-md-end q-gutter-sm">
             <q-btn
               v-if="authStore.roleId === 'inspector'"
               no-caps
@@ -62,7 +79,8 @@
               text-color="primary"
               icon="fact_check"
               :label="t('dashboard.enterChecklist')"
-              class="text-weight-bold rounded-borders q-px-md"
+              class="text-weight-bold q-px-md hs-nowrap"
+              style="border-radius: 12px; min-height: 42px"
               to="/checklist"
             />
             <q-btn
@@ -72,24 +90,25 @@
               color="white"
               icon="table_chart"
               :label="t('dashboard.viewReport')"
-              class="rounded-borders q-px-md"
+              class="q-px-md hs-nowrap"
+              style="border-radius: 12px; min-height: 42px; background: rgba(255, 255, 255, 0.08)"
               to="/report"
             />
           </section>
         </section>
       </q-card>
 
-      <q-card flat class="hs-card q-pa-md q-mb-md hs-fade-section hs-stagger-1">
-        <section class="row items-center q-col-gutter-sm">
-          <article class="col-12 col-sm-6 col-md-4">
+      <q-card flat class="hs-card q-px-lg q-py-md q-mb-md hs-fade-section hs-stagger-2">
+        <section class="row items-center justify-between q-col-gutter-md">
+          <article class="col-12 col-md-4">
             <q-select
               v-model="selectedBuilding"
               :options="buildingOptions"
               emit-value
               map-options
               outlined
-              rounded
               dense
+              hide-bottom-space
               bg-color="white"
               :aria-label="t('dashboard.allBuildings')"
             >
@@ -98,19 +117,28 @@
               </template>
             </q-select>
           </article>
-          <article class="col-12 col-sm-6 col-md-8 row items-center q-gutter-xs">
-            <q-chip outline color="primary" dense class="q-px-sm q-py-xs text-caption">
+          <article class="col-12 col-md-8 row items-center justify-md-end q-gutter-sm">
+            <q-chip
+              outline
+              color="primary"
+              class="q-px-md text-caption text-weight-bold hs-nowrap q-ma-none"
+              style="height: 36px"
+            >
               {{ t('dashboard.fiscalYear') }}
             </q-chip>
-            <q-chip outline color="secondary" dense class="q-px-sm q-py-xs text-caption">
+            <q-chip
+              outline
+              color="secondary"
+              class="q-px-md text-caption text-weight-bold hs-nowrap q-ma-none"
+              style="height: 36px"
+            >
               {{ t('dashboard.latestRound') }}
             </q-chip>
             <q-chip
               color="green-1"
               text-color="primary"
-              dense
-              class="text-caption text-weight-bold q-px-sm q-py-xs"
-              style="height: auto; white-space: normal"
+              class="text-caption text-weight-bold q-px-md q-ma-none"
+              style="min-height: 36px"
             >
               {{
                 locale === 'en-US'

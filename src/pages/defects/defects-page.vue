@@ -71,10 +71,18 @@
         </section>
 
         <aside class="col-12 col-md-5">
-          <q-card v-if="activeDefect" flat class="hs-card q-pa-lg">
-            <h2 class="text-h6 text-weight-bold text-primary q-mt-none q-mb-md">
-              {{ t('defects.updatePanelTitle') }} ({{ activeDefect.code }})
-            </h2>
+          <q-card
+            v-if="activeDefect"
+            flat
+            class="hs-card q-pa-lg"
+            style="position: sticky; top: 84px"
+          >
+            <header class="row items-center justify-between q-mb-md">
+              <h2 class="text-subtitle1 text-weight-bold text-primary q-ma-none">
+                {{ t('defects.updatePanelTitle') }}
+              </h2>
+              <status-badge tone="info" :label="activeDefect.code" />
+            </header>
 
             <q-banner
               v-if="authStore.roleId === 'executive'"
@@ -88,7 +96,12 @@
               โหมดติดตามสำหรับผู้บริหาร / ทีมพัฒนาคุณภาพ HA (ดูความคืบหน้าและหลักฐานภาพก่อน–หลังแก้ไข)
             </q-banner>
 
-            <q-form ref="defectFormRef" class="q-gutter-y-md" @submit.prevent="onSaveDefect">
+            <q-form
+              ref="defectFormRef"
+              class="column"
+              style="gap: 14px"
+              @submit.prevent="onSaveDefect"
+            >
               <q-select
                 v-model="draftStatus"
                 :options="statusOptions"
@@ -97,6 +110,7 @@
                 map-options
                 outlined
                 dense
+                hide-bottom-space
                 :label="t('defects.statusLabel')"
               />
               <q-input
@@ -104,6 +118,7 @@
                 :readonly="authStore.roleId === 'executive'"
                 outlined
                 dense
+                hide-bottom-space
                 :label="t('defects.assigneeLabel')"
                 :rules="[requiredTextRule(3, 120)]"
               />
@@ -114,11 +129,12 @@
                 rows="3"
                 outlined
                 dense
+                hide-bottom-space
                 :label="t('defects.fixDetailLabel')"
                 :rules="[requiredTextRule(5, 320)]"
               />
 
-              <section class="row q-col-gutter-sm">
+              <section class="row q-col-gutter-md q-pt-xs">
                 <article class="col-6">
                   <span class="text-caption text-weight-bold text-negative block q-mb-xs">
                     {{ t('defects.beforeLabel') }} ({{ activeDefect.measuredText }})
@@ -127,6 +143,7 @@
                     :src="activeDefect.beforePhoto || '/images/stair-before.svg'"
                     :ratio="16 / 9"
                     class="rounded-borders"
+                    style="border: 1px solid rgba(220, 38, 38, 0.25)"
                   />
                 </article>
                 <article class="col-6">
@@ -138,6 +155,7 @@
                     src="/images/stair-after.svg"
                     :ratio="16 / 9"
                     class="rounded-borders"
+                    style="border: 1px solid rgba(22, 163, 74, 0.28)"
                   />
                   <q-btn
                     v-else-if="authStore.roleId !== 'executive'"
@@ -145,7 +163,7 @@
                     no-caps
                     icon="add_a_photo"
                     label="แนบภาพหลังซ่อม"
-                    class="hs-btn-outline full-width q-py-lg text-caption"
+                    class="hs-btn-outline full-width q-py-md text-caption"
                     @click="hasAfterPhoto = true"
                   />
                   <q-banner v-else dense rounded class="bg-grey-2 text-grey-7 text-caption">
@@ -161,7 +179,8 @@
                 unelevated
                 icon="save"
                 :label="t('defects.saveUpdateBtn')"
-                class="hs-btn-primary full-width q-py-sm"
+                class="hs-btn-primary full-width q-mt-xs hs-nowrap"
+                style="min-height: 46px"
               />
             </q-form>
           </q-card>

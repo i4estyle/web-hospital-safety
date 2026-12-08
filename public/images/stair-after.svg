@@ -1,26 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270">
   <defs>
-    <linearGradient id="brightWall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f5f9f6"/>
-      <stop offset="100%" stop-color="#dfeae3"/>
+    <linearGradient id="brightBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0f9f4"/>
+      <stop offset="55%" stop-color="#e3f1ea"/>
+      <stop offset="100%" stop-color="#d2e6dc"/>
     </linearGradient>
-    <radialGradient id="ledGlow" cx="50%" cy="15%" r="55%">
+    <linearGradient id="brightWallL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dcece3"/>
+      <stop offset="100%" stop-color="#eef7f2"/>
+    </linearGradient>
+    <linearGradient id="brightWallR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eef7f2"/>
+      <stop offset="100%" stop-color="#d4e7dd"/>
+    </linearGradient>
+    <radialGradient id="ledGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#ecfdf5" stop-opacity="0.5"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="stepTopBright" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2efe8"/>
+    </linearGradient>
   </defs>
-  <rect width="360" height="200" fill="url(#brightWall)"/>
-  <rect width="360" height="200" fill="url(#ledGlow)"/>
-  <rect x="115" y="14" width="130" height="10" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5"/>
-  <polygon points="40,180 150,180 280,95 280,180" fill="#cbd8d0"/>
-  <rect x="145" y="155" width="135" height="14" fill="#e2ebe5"/>
-  <rect x="145" y="155" width="135" height="3" fill="#eab308"/>
-  <rect x="170" y="135" width="110" height="14" fill="#d7e3dc"/>
-  <rect x="170" y="135" width="110" height="3" fill="#eab308"/>
-  <rect x="195" y="115" width="85" height="14" fill="#ccd9d1"/>
-  <rect x="195" y="115" width="85" height="3" fill="#eab308"/>
-  <rect x="220" y="95" width="60" height="14" fill="#c0cfc6"/>
-  <line x1="140" y1="150" x2="275" y2="75" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
-  <rect x="14" y="14" width="122" height="24" rx="12" fill="#15803d" opacity="0.95"/>
-  <text x="75" y="30" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="700">135 Lux · PASS</text>
+  <rect width="480" height="270" fill="url(#brightBg)"/>
+  <polygon points="0,0 130,45 130,225 0,270" fill="url(#brightWallL)"/>
+  <polygon points="480,0 350,45 350,225 480,270" fill="url(#brightWallR)"/>
+  <rect x="130" y="45" width="220" height="180" fill="#f6fbf8"/>
+  <polygon points="0,0 480,0 350,45 130,45" fill="#ffffff"/>
+  <ellipse cx="240" cy="48" rx="180" ry="68" fill="url(#ledGlow)"/>
+  <rect x="168" y="15" width="144" height="11" rx="5.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <rect x="174" y="17.5" width="132" height="6" rx="3" fill="#ffffff"/>
+  <rect x="366" y="72" width="56" height="24" rx="4" fill="#15803d" stroke="#4ade80" stroke-width="1.4"/>
+  <text x="394" y="88" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1">EXIT</text>
+  <rect x="150" y="64" width="76" height="118" rx="3" fill="#e6f2ec" stroke="#9cc5b1" stroke-width="1.5"/>
+  <rect x="172" y="82" width="32" height="54" rx="2" fill="#d4e9de"/>
+  <rect x="215" y="120" width="5" height="18" rx="2" fill="#475569"/>
+  <polygon points="130,225 350,225 480,270 0,270" fill="#d9ebe1"/>
+  <polygon points="240,182 350,182 365,192 232,192" fill="url(#stepTopBright)" stroke="#cbd5e1" stroke-width="0.8"/>
+  <rect x="232" y="192" width="133" height="10" fill="#c7ddd1"/>
+  <polygon points="222,202 375,202 392,214 210,214" fill="url(#stepTopBright)" stroke="#cbd5e1" stroke-width="0.8"/>
+  <rect x="210" y="214" width="182" height="12" fill="#bad5c7"/>
+  <polygon points="196,226 402,226 424,240 182,240" fill="url(#stepTopBright)" stroke="#cbd5e1" stroke-width="0.8"/>
+  <rect x="182" y="240" width="242" height="14" fill="#accbb9"/>
+  <line x1="234" y1="152" x2="416" y2="226" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>
+  <line x1="256" y1="162" x2="256" y2="192" stroke="#52826c" stroke-width="3"/>
+  <line x1="316" y1="186" x2="316" y2="218" stroke="#52826c" stroke-width="3"/>
+  <line x1="382" y1="212" x2="382" y2="246" stroke="#52826c" stroke-width="3"/>
+  <rect x="16" y="16" width="152" height="30" rx="15" fill="#15803d"/>
+  <circle cx="32" cy="31" r="5" fill="#bbf7d0"/>
+  <text x="97" y="35" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="12" font-weight="700">135 Lux · ผ่านเกณฑ์</text>
+  <rect x="16" y="232" width="132" height="22" rx="11" fill="#1b4332" fill-opacity="0.82"/>
+  <text x="82" y="247" text-anchor="middle" fill="#ecfdf5" font-family="sans-serif" font-size="10.5" font-weight="600">บันไดชั้น 4 · หลังแก้ไข</text>
 </svg>
