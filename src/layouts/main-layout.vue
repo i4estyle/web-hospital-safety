@@ -581,7 +581,7 @@ const onResetDemo = (): void => {
 };
 
 const onLogout = async (): Promise<void> => {
-  authStore.logout();
+  await authStore.logout();
   await router.push('/login');
 };
 </script>

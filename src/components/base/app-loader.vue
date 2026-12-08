@@ -1,78 +1,55 @@
 <template>
-  <transition name="hs-loader-fade" appear>
+  <transition name="hs-loader-fade">
     <section
       v-if="visible"
-      class="hs-loader-overlay flex flex-center column"
+      :class="['hs-loader-overlay flex flex-center', modeClass]"
       role="status"
       aria-live="polite"
       aria-busy="true"
     >
-      <span class="hs-loader-orb hs-loader-orb-a" aria-hidden="true" />
-      <span class="hs-loader-orb hs-loader-orb-b" aria-hidden="true" />
       <span class="hs-loader-grid" aria-hidden="true" />
 
-      <q-card
-        flat
-        :class="['hs-loader-card text-center', isDone ? 'hs-loader-card-done' : '']"
-      >
-        <span class="hs-loader-card-sheen" aria-hidden="true" />
+      <article :class="['hs-loader-card', isDone ? 'hs-loader-card-done' : '']">
+        <span
+          class="hs-loader-topline"
+          :style="{ transform: `scaleX(${clampedProgress})` }"
+          aria-hidden="true"
+        />
 
-        <section class="hs-loader-emblem-wrap">
-          <span class="hs-loader-pulse-ring" aria-hidden="true" />
-          <span class="hs-loader-orbit-arc" aria-hidden="true" />
-
-          <svg
-            class="hs-loader-ring-svg"
-            viewBox="0 0 104 104"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="hsLoaderRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#173c2c" />
-                <stop offset="55%" stop-color="#2d6a4f" />
-                <stop offset="100%" stop-color="#52b788" />
-              </linearGradient>
-            </defs>
-            <circle
-              class="hs-loader-ring-track"
-              cx="52"
-              cy="52"
-              r="46"
-            />
-            <circle
-              class="hs-loader-ring-fill"
-              cx="52"
-              cy="52"
-              r="46"
-              :stroke-dasharray="RING_CIRCUMFERENCE"
-              :stroke-dashoffset="ringDashOffset"
-            />
-          </svg>
-
-          <span class="hs-loader-medallion">
+        <header class="hs-loader-head">
+          <span class="hs-loader-emblem">
+            <svg class="hs-loader-ring" viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="hs-loader-ring-bg" cx="32" cy="32" r="28" />
+              <circle
+                class="hs-loader-ring-val"
+                cx="32"
+                cy="32"
+                r="28"
+                :stroke-dasharray="RING_CIRCUMFERENCE"
+                :stroke-dashoffset="ringDashOffset"
+              />
+            </svg>
             <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-loader-logo" />
           </span>
-        </section>
 
-        <span class="hs-loader-eyebrow">{{ t('app.brandSub') }}</span>
+          <section class="hs-loader-heading">
+            <span class="hs-loader-eyebrow">{{ t(`${i18nPrefix}.eyebrow`) }}</span>
+            <h2 class="hs-loader-title">{{ t(`${i18nPrefix}.title`) }}</h2>
+          </section>
 
-        <p class="hs-loader-title">
-          {{ t('app.loadingTitle') }}
-        </p>
+          <span :class="['hs-loader-mode-badge', isDone ? 'hs-loader-mode-badge-done' : '']">
+            <q-icon :name="isDone ? 'check' : modeIcon" size="18px" />
+          </span>
+        </header>
 
-        <section class="hs-loader-stage-wrap">
-          <transition name="hs-stage-swap" mode="out-in">
-            <span :key="stageKey" class="hs-loader-stage-pill">
-              <q-icon
-                v-if="isDone"
-                name="check_circle"
-                size="15px"
-                class="hs-loader-stage-check"
-              />
-              <span v-else class="hs-loader-stage-dot" />
-              <span class="hs-loader-stage-text">{{ t(stageKey) }}</span>
-            </span>
-          </transition>
+        <section v-if="profile" class="hs-loader-identity">
+          <span class="hs-loader-avatar-frame">
+            <img :src="profile.avatarUrl" :alt="profile.userName" class="hs-loader-avatar-img" />
+          </span>
+          <section class="hs-loader-identity-meta">
+            <span class="hs-loader-user-name ellipsis">{{ profile.userName }}</span>
+            <span class="hs-loader-role-name ellipsis">{{ roleDisplayName }}</span>
+          </section>
         </section>
 
         <section
@@ -81,20 +58,13 @@
           :aria-valuenow="percent"
           aria-valuemin="0"
           aria-valuemax="100"
-          :aria-label="t('app.loadingTitle')"
+          :aria-label="t(`${i18nPrefix}.title`)"
         >
-          <section class="hs-loader-meter-head">
-            <section class="hs-loader-milestones">
-              <span
-                v-for="milestone in MILESTONES"
-                :key="milestone.label"
-                :class="[
-                  'hs-loader-chip',
-                  clampedProgress >= milestone.threshold ? 'hs-loader-chip-active' : '',
-                ]"
-              >
-                <span class="hs-loader-chip-dot" />
-                {{ milestone.label }}
+          <section class="hs-loader-status-row">
+            <section class="hs-loader-stage-slot">
+              <span class="hs-loader-stage-line">
+                <span :class="['hs-loader-indicator', isDone ? 'hs-loader-indicator-done' : '']" />
+                <span class="hs-loader-stage-text">{{ t(stageKey) }}</span>
               </span>
             </section>
             <span class="hs-loader-percent hs-tabular">{{ percent }}%</span>
@@ -105,22 +75,30 @@
               class="hs-loader-bar"
               :style="{ transform: `scaleX(${clampedProgress})` }"
             />
-            <span
-              class="hs-loader-spark-rail"
-              :style="{ transform: `translate3d(${clampedProgress * 100}%, 0, 0)` }"
-            >
-              <span
-                :class="[
-                  'hs-loader-spark',
-                  clampedProgress > 0.015 && clampedProgress < 0.995
-                    ? 'hs-loader-spark-visible'
+          </section>
+
+          <section class="hs-loader-steps">
+            <section
+              v-for="step in phaseSteps"
+              :key="step.index"
+              :class="[
+                'hs-loader-step',
+                clampedProgress >= step.doneAt
+                  ? 'hs-loader-step-done'
+                  : clampedProgress >= step.activeAt
+                    ? 'hs-loader-step-active'
                     : '',
-                ]"
-              />
-            </span>
+              ]"
+            >
+              <span class="hs-loader-step-line" />
+              <span class="hs-loader-step-label">
+                <span class="hs-loader-step-num hs-tabular">{{ step.code }}</span>
+                <span class="ellipsis">{{ t(step.labelKey) }}</span>
+              </span>
+            </section>
           </section>
         </section>
-      </q-card>
+      </article>
     </section>
   </transition>
 </template>
@@ -128,27 +106,34 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { LoaderMode } from '@/stores/auth-role.store';
+import type { RoleProfile } from '@/types/domain.types';
 
-interface LoaderMilestone {
-  label: string;
-  threshold: number;
+interface PhaseStep {
+  index: number;
+  code: string;
+  labelKey: string;
+  activeAt: number;
+  doneAt: number;
 }
 
-const RING_RADIUS = 46;
+const RING_RADIUS = 28;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const MILESTONES: readonly LoaderMilestone[] = [
-  { label: 'RBAC', threshold: 0.2 },
-  { label: 'HS4 · HA', threshold: 0.55 },
-  { label: 'PDPA', threshold: 0.88 },
-];
+const props = withDefaults(
+  defineProps<{
+    visible: boolean;
+    progress: number;
+    mode?: LoaderMode;
+    profile?: RoleProfile | null;
+  }>(),
+  {
+    mode: 'login',
+    profile: null,
+  },
+);
 
-const props = defineProps<{
-  visible: boolean;
-  progress: number;
-}>();
-
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const clampedProgress = computed<number>(() => Math.max(0, Math.min(1, props.progress)));
 
@@ -160,10 +145,43 @@ const ringDashOffset = computed<number>(
   () => RING_CIRCUMFERENCE * (1 - clampedProgress.value),
 );
 
+const i18nPrefix = computed<string>(() => {
+  if (props.mode === 'logout') return 'app.loader.logout';
+  if (props.mode === 'switch-role') return 'app.loader.switchRole';
+  return 'app.loader.login';
+});
+
+const modeClass = computed<string>(() => {
+  if (props.mode === 'logout') return 'hs-loader-mode-logout';
+  if (props.mode === 'switch-role') return 'hs-loader-mode-switch';
+  return 'hs-loader-mode-login';
+});
+
+const modeIcon = computed<string>(() => {
+  if (props.mode === 'logout') return 'logout';
+  if (props.mode === 'switch-role') return 'swap_horiz';
+  return 'login';
+});
+
+const roleDisplayName = computed<string>(() => {
+  if (!props.profile) return '';
+  return locale.value === 'en-US' ? props.profile.nameEn : props.profile.nameTh;
+});
+
 const stageKey = computed<string>(() => {
-  if (clampedProgress.value >= 0.95) return 'app.loadingStage4';
-  if (clampedProgress.value >= 0.64) return 'app.loadingStage3';
-  if (clampedProgress.value >= 0.3) return 'app.loadingStage2';
-  return 'app.loadingStage1';
+  const prefix = i18nPrefix.value;
+  if (clampedProgress.value >= 0.95) return `${prefix}.stage4`;
+  if (clampedProgress.value >= 0.68) return `${prefix}.stage3`;
+  if (clampedProgress.value >= 0.34) return `${prefix}.stage2`;
+  return `${prefix}.stage1`;
+});
+
+const phaseSteps = computed<PhaseStep[]>(() => {
+  const prefix = i18nPrefix.value;
+  return [
+    { index: 1, code: '01', labelKey: `${prefix}.step1`, activeAt: 0.02, doneAt: 0.36 },
+    { index: 2, code: '02', labelKey: `${prefix}.step2`, activeAt: 0.34, doneAt: 0.72 },
+    { index: 3, code: '03', labelKey: `${prefix}.step3`, activeAt: 0.7, doneAt: 0.98 },
+  ];
 });
 </script>

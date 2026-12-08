@@ -3,6 +3,8 @@ import { defineStore } from 'pinia';
 import { ROLE_PROFILES } from '@/constants/role-permissions';
 import type { RoleId, RoleProfile } from '@/types/domain.types';
 
+export type LoaderMode = 'login' | 'logout' | 'switch-role';
+
 const AUTH_STORAGE_KEY = 'hs_demo_auth_v1';
 
 interface PersistedAuth {
@@ -19,6 +21,8 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
   const username = ref<string>('kittipong.j@moph.go.th');
   const isPageLoading = ref<boolean>(false);
   const loadingProgress = ref<number>(0);
+  const loaderMode = ref<LoaderMode>('login');
+  const loaderTargetProfile = ref<RoleProfile | null>(null);
   let activeLoaderRunId = 0;
   let activeRafId: number | null = null;
   let activeTimerId: number | null = null;
@@ -83,9 +87,15 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     return Math.max(0, Math.min(1, sineEase * 0.72 + subtleMomentum * 0.28));
   };
 
-  const runTransitionLoader = async (durationMs = 1050): Promise<void> => {
+  const runTransitionLoader = async (
+    mode: LoaderMode,
+    durationMs = 900,
+    targetProfile?: RoleProfile,
+  ): Promise<void> => {
     clearLoaderHandles();
     const runId = ++activeLoaderRunId;
+    loaderMode.value = mode;
+    loaderTargetProfile.value = targetProfile ?? currentProfile.value;
     loadingProgress.value = 0;
     isPageLoading.value = true;
 
@@ -140,7 +150,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     username.value = ssoUsername;
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(920);
+    await runTransitionLoader('login', 920, ROLE_PROFILES[nextRole]);
   };
 
   const switchRole = async (nextRole: RoleId): Promise<string> => {
@@ -150,7 +160,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     }
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(760);
+    await runTransitionLoader('switch-role', 780, ROLE_PROFILES[nextRole]);
     return ROLE_PROFILES[nextRole].homeRoute;
   };
 
@@ -162,7 +172,9 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     persist();
   };
 
-  const logout = (): void => {
+  const logout = async (): Promise<void> => {
+    const outgoingProfile = currentProfile.value;
+    await runTransitionLoader('logout', 740, outgoingProfile);
     isAuthenticated.value = false;
     persist();
   };
@@ -174,6 +186,8 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     username,
     isPageLoading,
     loadingProgress,
+    loaderMode,
+    loaderTargetProfile,
     currentProfile,
     isHospitalScoped,
     runTransitionLoader,

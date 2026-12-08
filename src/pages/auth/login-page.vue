@@ -128,7 +128,35 @@
                   </span>
                 </section>
               </section>
-              <locale-switcher />
+              <section class="row items-center no-wrap" style="gap: 8px">
+                <locale-switcher />
+                <q-btn
+                  v-if="isFullscreenSupported && $q.screen.gt.xs"
+                  flat
+                  round
+                  dense
+                  :icon="isFullscreen ? 'fullscreen_exit' : 'fullscreen'"
+                  color="primary"
+                  :class="[
+                    'hs-topbar-icon-btn hs-fullscreen-btn',
+                    isFullscreen ? 'hs-topbar-icon-btn-active' : '',
+                  ]"
+                  :aria-label="isFullscreen ? t('app.exitFullscreen') : t('app.enterFullscreen')"
+                  :aria-pressed="isFullscreen"
+                  @click="onToggleFullscreen"
+                >
+                  <q-tooltip
+                    ref="mobileFullscreenTooltipRef"
+                    anchor="bottom end"
+                    self="top end"
+                    :offset="[0, 10]"
+                    :delay="180"
+                    class="hs-nav-tooltip"
+                  >
+                    {{ isFullscreen ? t('app.exitFullscreen') : t('app.enterFullscreen') }}
+                  </q-tooltip>
+                </q-btn>
+              </section>
             </header>
             <p class="text-body2 q-ma-none" style="color: #d8f3dc">
               {{ t('login.badge') }}
@@ -138,8 +166,35 @@
           <header
             v-if="$q.screen.gt.sm"
             class="row items-center justify-end full-width q-pa-lg q-pb-none"
+            style="gap: 8px"
           >
             <locale-switcher />
+            <q-btn
+              v-if="isFullscreenSupported"
+              flat
+              round
+              dense
+              :icon="isFullscreen ? 'fullscreen_exit' : 'fullscreen'"
+              color="primary"
+              :class="[
+                'hs-topbar-icon-btn hs-fullscreen-btn',
+                isFullscreen ? 'hs-topbar-icon-btn-active' : '',
+              ]"
+              :aria-label="isFullscreen ? t('app.exitFullscreen') : t('app.enterFullscreen')"
+              :aria-pressed="isFullscreen"
+              @click="onToggleFullscreen"
+            >
+              <q-tooltip
+                ref="desktopFullscreenTooltipRef"
+                anchor="bottom end"
+                self="top end"
+                :offset="[0, 10]"
+                :delay="180"
+                class="hs-nav-tooltip"
+              >
+                {{ isFullscreen ? t('app.exitFullscreen') : t('app.enterFullscreen') }}
+              </q-tooltip>
+            </q-btn>
           </header>
 
           <section
@@ -264,11 +319,12 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import type { QForm } from 'quasar';
+import type { QForm, QTooltip } from 'quasar';
 import { ROLE_PROFILES } from '@/constants/role-permissions';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useValidation } from '@/composables/use-validation';
 import { useNotify } from '@/composables/use-notify';
+import { useFullscreen } from '@/composables/use-fullscreen';
 import LocaleSwitcher from '@/components/layout/locale-switcher.vue';
 
 const router = useRouter();
@@ -276,12 +332,21 @@ const { t, locale } = useI18n();
 const authStore = useAuthRoleStore();
 const { ssoUserRule, requiredTextRule } = useValidation();
 const { showSuccess, showInfo } = useNotify();
+const { isFullscreen, isSupported: isFullscreenSupported, toggleFullscreen } = useFullscreen();
 
 const formRef = ref<QForm | null>(null);
+const desktopFullscreenTooltipRef = ref<InstanceType<typeof QTooltip> | null>(null);
+const mobileFullscreenTooltipRef = ref<InstanceType<typeof QTooltip> | null>(null);
 const username = ref<string>('kittipong.j@moph.go.th');
 const password = ref<string>('Safety@2569');
 const showPassword = ref<boolean>(false);
 const rememberMe = ref<boolean>(true);
+
+const onToggleFullscreen = async (): Promise<void> => {
+  desktopFullscreenTooltipRef.value?.hide();
+  mobileFullscreenTooltipRef.value?.hide();
+  await toggleFullscreen();
+};
 
 const onSubmit = async (): Promise<void> => {
   const valid = await formRef.value?.validate();
