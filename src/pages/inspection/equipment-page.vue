@@ -111,14 +111,19 @@
         </section>
       </q-card>
 
-      <q-card v-if="$q.screen.gt.xs" flat class="hs-card hs-fade-section hs-stagger-3">
+      <q-card v-if="$q.screen.gt.xs" flat class="hs-card q-pa-md hs-fade-section hs-stagger-3">
+        <table-toolbar
+          v-model="searchQuery"
+          :total-count="filteredEquipment.length"
+          @update:model-value="eqPagination.page = 1"
+        />
         <q-table
+          v-model:pagination="eqPagination"
           flat
           wrap-cells
           :rows="filteredEquipment"
           :columns="columns"
           row-key="id"
-          :rows-per-page-options="[10, 20]"
           class="hs-table"
         >
           <template #body-cell-code="props">
@@ -177,6 +182,13 @@
                 </q-tooltip>
               </q-btn>
             </q-td>
+          </template>
+          <template #bottom>
+            <table-pagination
+              v-model:page="eqPagination.page"
+              v-model:rows-per-page="eqPagination.rowsPerPage"
+              :total-rows="filteredEquipment.length"
+            />
           </template>
         </q-table>
       </q-card>
@@ -350,6 +362,8 @@ import { useValidation } from '@/composables/use-validation';
 import { useNotify } from '@/composables/use-notify';
 import KpiCard from '@/components/base/kpi-card.vue';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 import type { EquipmentItem, EquipmentStatus } from '@/types/domain.types';
 
 const EQUIPMENT_CATEGORIES = [
@@ -369,6 +383,8 @@ const { requiredTextRule, optionalTextRule, uniqueCodeRule } = useValidation();
 const { showSuccess } = useNotify();
 
 const selectedCategory = ref<string>('all');
+const searchQuery = ref<string>('');
+const eqPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
 const addDialog = ref<boolean>(false);
 const removeDialog = ref<boolean>(false);
 const addFormRef = ref<QForm | null>(null);
@@ -389,11 +405,19 @@ const hospitalEquipment = computed(() =>
 
 const categoryFilterList = computed<string[]>(() => ['all', ...EQUIPMENT_CATEGORIES]);
 
-const filteredEquipment = computed(() =>
-  hospitalEquipment.value.filter(
-    (e) => selectedCategory.value === 'all' || e.category === selectedCategory.value,
-  ),
-);
+const filteredEquipment = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  return hospitalEquipment.value.filter((e) => {
+    const matchCat = selectedCategory.value === 'all' || e.category === selectedCategory.value;
+    const matchQ =
+      !q ||
+      e.code.toLowerCase().includes(q) ||
+      e.assetNo.toLowerCase().includes(q) ||
+      e.name.toLowerCase().includes(q) ||
+      e.location.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+});
 
 const existingCodes = computed<string[]>(() => demoStore.equipment.map((e) => e.code));
 

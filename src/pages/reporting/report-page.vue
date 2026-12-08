@@ -141,14 +141,19 @@
           <h2 class="text-subtitle1 text-weight-bold text-primary q-mt-none q-mb-sm">
             {{ t('report.section2') }}
           </h2>
+          <table-toolbar
+            v-model="mainSearch"
+            :total-count="filteredReportItems.length"
+            @update:model-value="mainPagination.page = 1"
+          />
           <q-table
+            v-model:pagination="mainPagination"
             flat
             bordered
-            :rows="reportItems"
+            wrap-cells
+            :rows="filteredReportItems"
             :columns="mainColumns"
             row-key="id"
-            hide-pagination
-            :rows-per-page-options="[0]"
             class="hs-table rounded-borders"
           >
             <template #body-cell-code="props">
@@ -195,6 +200,13 @@
                 />
               </q-td>
             </template>
+            <template #bottom>
+              <table-pagination
+                v-model:page="mainPagination.page"
+                v-model:rows-per-page="mainPagination.rowsPerPage"
+                :total-rows="filteredReportItems.length"
+              />
+            </template>
           </q-table>
         </section>
 
@@ -202,14 +214,19 @@
           <h2 class="text-subtitle1 text-weight-bold text-negative q-mt-none q-mb-sm">
             {{ t('report.section3') }}
           </h2>
+          <table-toolbar
+            v-model="redSearch"
+            :total-count="filteredFailItems.length"
+            @update:model-value="redPagination.page = 1"
+          />
           <q-table
+            v-model:pagination="redPagination"
             flat
             bordered
-            :rows="failItems"
+            wrap-cells
+            :rows="filteredFailItems"
             :columns="redColumns"
             row-key="id"
-            hide-pagination
-            :rows-per-page-options="[0]"
             class="rounded-borders"
           >
             <template #header="props">
@@ -228,6 +245,13 @@
               <q-td :props="props">
                 {{ props.row.investigating ? t('checklist.investigatingCheck') : props.row.cause }}
               </q-td>
+            </template>
+            <template #bottom>
+              <table-pagination
+                v-model:page="redPagination.page"
+                v-model:rows-per-page="redPagination.rowsPerPage"
+                :total-rows="filteredFailItems.length"
+              />
             </template>
           </q-table>
         </section>
@@ -278,6 +302,8 @@ import { useSafetyDemoStore } from '@/stores/safety-demo.store';
 import { useExport } from '@/composables/use-export';
 import { useNotify } from '@/composables/use-notify';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 
 const { t } = useI18n();
 const authStore = useAuthRoleStore();
@@ -286,6 +312,10 @@ const { downloadCsv, printReportPdf } = useExport();
 const { showSuccess, showError } = useNotify();
 
 const selectedSessionId = ref<string>(demoStore.activeSessionId);
+const mainSearch = ref<string>('');
+const redSearch = ref<string>('');
+const mainPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
+const redPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 5 });
 
 const sessionOptions = computed(() =>
   demoStore.sessions.map((s) => ({
@@ -302,11 +332,35 @@ const hospital = computed(() => demoStore.getHospitalById(currentSession.value.h
 
 const reportItems = computed(() => demoStore.checklist);
 
+const filteredReportItems = computed(() => {
+  const q = mainSearch.value.trim().toLowerCase();
+  if (!q) return reportItems.value;
+  return reportItems.value.filter(
+    (i) =>
+      i.code.toLowerCase().includes(q) ||
+      i.title.toLowerCase().includes(q) ||
+      i.lawRef.toLowerCase().includes(q) ||
+      i.building.toLowerCase().includes(q),
+  );
+});
+
 const passCount = computed<number>(
   () => reportItems.value.filter((i) => i.status === 'pass').length,
 );
 
 const failItems = computed(() => reportItems.value.filter((i) => i.status === 'fail'));
+
+const filteredFailItems = computed(() => {
+  const q = redSearch.value.trim().toLowerCase();
+  if (!q) return failItems.value;
+  return failItems.value.filter(
+    (i) =>
+      i.code.toLowerCase().includes(q) ||
+      i.title.toLowerCase().includes(q) ||
+      i.cause.toLowerCase().includes(q) ||
+      i.recommendation.toLowerCase().includes(q),
+  );
+});
 
 const naCount = computed<number>(() => reportItems.value.filter((i) => i.status === 'na').length);
 

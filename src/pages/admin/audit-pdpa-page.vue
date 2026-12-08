@@ -36,22 +36,11 @@
       flat
       class="hs-surface-card q-pa-md hs-fade-up hs-stagger-1"
     >
-      <section class="row q-col-gutter-sm items-center q-mb-md">
-        <q-input
-          v-model="searchQuery"
-          outlined
-          dense
-          clearable
-          bg-color="white"
-          class="col-12 col-md-7"
-          :placeholder="t('common.search')"
-          :rules="[optionalTextRule(100)]"
-          hide-bottom-space
-        >
-          <template #prepend>
-            <q-icon name="search" color="primary" />
-          </template>
-        </q-input>
+      <table-toolbar
+        v-model="searchQuery"
+        :total-count="filteredLogs.length"
+        @update:model-value="auditPagination.page = 1"
+      >
         <q-select
           v-model="severityFilter"
           outlined
@@ -59,18 +48,19 @@
           emit-value
           map-options
           bg-color="white"
-          class="col-12 col-md-5"
+          style="min-width: 190px"
           :options="severityOptions"
           :label="t('common.filter')"
+          @update:model-value="auditPagination.page = 1"
         />
-      </section>
+      </table-toolbar>
 
       <q-table
+        v-model:pagination="auditPagination"
         flat
         :rows="filteredLogs"
         :columns="auditColumns"
         row-key="id"
-        :pagination="{ rowsPerPage: 12 }"
         :no-data-label="t('common.noData')"
         wrap-cells
       >
@@ -105,6 +95,13 @@
             />
           </q-td>
         </template>
+        <template #bottom>
+          <table-pagination
+            v-model:page="auditPagination.page"
+            v-model:rows-per-page="auditPagination.rowsPerPage"
+            :total-rows="filteredLogs.length"
+          />
+        </template>
       </q-table>
     </q-card>
 
@@ -125,15 +122,21 @@
       </q-card>
 
       <q-card flat class="hs-surface-card q-pa-md">
-        <h2 class="text-subtitle1 text-weight-bold text-dark q-ma-none q-mb-md">
+        <h2 class="text-subtitle1 text-weight-bold text-dark q-ma-none q-mb-sm">
           {{ t('audit.pdpaRequestTitle') }}
         </h2>
+        <table-toolbar
+          v-model="pdpaSearch"
+          :total-count="filteredPdpaRequests.length"
+          @update:model-value="pdpaPagination.page = 1"
+        />
         <q-table
+          v-model:pagination="pdpaPagination"
           flat
-          :rows="store.pdpaRequests"
+          :rows="filteredPdpaRequests"
           :columns="pdpaColumns"
           row-key="id"
-          :pagination="{ rowsPerPage: 8 }"
+          :no-data-label="t('common.noData')"
           wrap-cells
         >
           <template #body-cell-status="props">
@@ -161,6 +164,13 @@
               />
               <span v-else class="text-caption text-grey-6">—</span>
             </q-td>
+          </template>
+          <template #bottom>
+            <table-pagination
+              v-model:page="pdpaPagination.page"
+              v-model:rows-per-page="pdpaPagination.rowsPerPage"
+              :total-rows="filteredPdpaRequests.length"
+            />
           </template>
         </q-table>
       </q-card>
@@ -212,9 +222,10 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QTableColumn } from 'quasar';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
-import { useValidation } from '@/composables/use-validation';
 import { useExport } from '@/composables/use-export';
 import { useNotify } from '@/composables/use-notify';
 import type { AuditLogItem, PdpaRequestItem } from '@/types/domain.types';
@@ -222,15 +233,28 @@ import type { AuditLogItem, PdpaRequestItem } from '@/types/domain.types';
 const { t } = useI18n();
 const auth = useAuthRoleStore();
 const store = useSafetyDemoStore();
-const { optionalTextRule } = useValidation();
 const { downloadCsv } = useExport();
 const notify = useNotify();
 
 const activeTab = ref<'audit' | 'pdpa'>('audit');
 const searchQuery = ref<string>('');
+const pdpaSearch = ref<string>('');
 const severityFilter = ref<string>('all');
+const auditPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
+const pdpaPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
 const diffDialog = ref<boolean>(false);
 const selectedLog = ref<AuditLogItem | null>(null);
+
+const filteredPdpaRequests = computed<PdpaRequestItem[]>(() => {
+  const q = pdpaSearch.value.trim().toLowerCase();
+  if (!q) return store.pdpaRequests;
+  return store.pdpaRequests.filter(
+    (r) =>
+      r.id.toLowerCase().includes(q) ||
+      r.requester.toLowerCase().includes(q) ||
+      r.rightType.toLowerCase().includes(q),
+  );
+});
 
 const tabOptions = computed(() => [
   { label: t('audit.tabAudit'), value: 'audit' },

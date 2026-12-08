@@ -58,22 +58,12 @@
     </section>
 
     <q-card flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
-      <section class="row q-col-gutter-sm items-center q-mb-md">
-        <q-input
-          v-model="searchQuery"
-          outlined
-          dense
-          clearable
-          bg-color="white"
-          class="col-12 col-md-4"
-          :placeholder="t('sessions.searchPlaceholder')"
-          :rules="[optionalTextRule(100)]"
-          hide-bottom-space
-        >
-          <template #prepend>
-            <q-icon name="search" color="primary" />
-          </template>
-        </q-input>
+      <table-toolbar
+        v-model="searchQuery"
+        :placeholder="t('sessions.searchPlaceholder')"
+        :total-count="filteredReports.length"
+        @update:model-value="archivePagination.page = 1"
+      >
         <q-select
           v-model="hospitalFilter"
           outlined
@@ -81,25 +71,26 @@
           emit-value
           map-options
           bg-color="white"
-          class="col-12 col-sm-6 col-md-4"
+          style="min-width: 210px"
           :disable="isHospitalScoped"
           :options="hospitalOptions"
           :label="t('archive.colHospital')"
+          @update:model-value="archivePagination.page = 1"
         />
         <q-toggle
           v-model="latestOnly"
           color="primary"
-          class="col-12 col-sm-6 col-md-4"
           :label="t('archive.latestOnly')"
+          @update:model-value="archivePagination.page = 1"
         />
-      </section>
+      </table-toolbar>
 
       <q-table
+        v-model:pagination="archivePagination"
         flat
         :rows="filteredReports"
         :columns="columns"
         row-key="id"
-        :pagination="{ rowsPerPage: 10 }"
         :no-data-label="t('common.noData')"
         wrap-cells
       >
@@ -186,6 +177,13 @@
             </q-btn>
           </q-td>
         </template>
+        <template #bottom>
+          <table-pagination
+            v-model:page="archivePagination.page"
+            v-model:rows-per-page="archivePagination.rowsPerPage"
+            :total-rows="filteredReports.length"
+          />
+        </template>
       </q-table>
     </q-card>
   </q-page>
@@ -198,9 +196,10 @@ import { useI18n } from 'vue-i18n';
 import type { QTableColumn } from 'quasar';
 import KpiCard from '@/components/base/kpi-card.vue';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
-import { useValidation } from '@/composables/use-validation';
 import { useExport } from '@/composables/use-export';
 import { useNotify } from '@/composables/use-notify';
 import type { InspectionSession } from '@/types/domain.types';
@@ -209,7 +208,6 @@ const { t } = useI18n();
 const router = useRouter();
 const auth = useAuthRoleStore();
 const store = useSafetyDemoStore();
-const { optionalTextRule } = useValidation();
 const { downloadCsv, printReportPdf } = useExport();
 const notify = useNotify();
 
@@ -220,6 +218,7 @@ const isHospitalScoped = computed<boolean>(
 const searchQuery = ref<string>('');
 const hospitalFilter = ref<string>(isHospitalScoped.value ? auth.hospitalId : 'all');
 const latestOnly = ref<boolean>(true);
+const archivePagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
 
 watch(
   () => [auth.roleId, auth.hospitalId],

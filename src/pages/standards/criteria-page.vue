@@ -95,22 +95,11 @@
     </section>
 
     <q-card v-else flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-1">
-      <section class="row q-col-gutter-sm items-center q-mb-md">
-        <q-input
-          v-model="searchQuery"
-          outlined
-          dense
-          clearable
-          bg-color="white"
-          class="col-12 col-md-5"
-          :placeholder="t('common.search')"
-          :rules="[optionalTextRule(100)]"
-          hide-bottom-space
-        >
-          <template #prepend>
-            <q-icon name="search" color="primary" />
-          </template>
-        </q-input>
+      <table-toolbar
+        v-model="searchQuery"
+        :total-count="filteredStandards.length"
+        @update:model-value="stdPagination.page = 1"
+      >
         <q-select
           v-model="selectedCategory"
           outlined
@@ -118,9 +107,10 @@
           emit-value
           map-options
           bg-color="white"
-          class="col-12 col-sm-6 col-md-4"
+          style="min-width: 190px"
           :options="categoryFilterOptions"
           :label="t('criteria.colCategory')"
+          @update:model-value="stdPagination.page = 1"
         />
         <q-select
           v-model="selectedStatus"
@@ -129,18 +119,19 @@
           emit-value
           map-options
           bg-color="white"
-          class="col-12 col-sm-6 col-md-3"
+          style="min-width: 165px"
           :options="statusFilterOptions"
           :label="t('criteria.colStatus')"
+          @update:model-value="stdPagination.page = 1"
         />
-      </section>
+      </table-toolbar>
 
       <q-table
+        v-model:pagination="stdPagination"
         flat
         :rows="filteredStandards"
         :columns="columns"
         row-key="id"
-        :pagination="{ rowsPerPage: 12 }"
         :no-data-label="t('common.noData')"
         wrap-cells
       >
@@ -180,6 +171,13 @@
               "
             />
           </q-td>
+        </template>
+        <template #bottom>
+          <table-pagination
+            v-model:page="stdPagination.page"
+            v-model:rows-per-page="stdPagination.rowsPerPage"
+            :total-rows="filteredStandards.length"
+          />
         </template>
       </q-table>
     </q-card>
@@ -335,6 +333,8 @@ import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QForm, QTableColumn } from 'quasar';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 import { INSPECTION_CATEGORIES, type CategoryMeta } from '@/constants/mock-seed';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
@@ -345,13 +345,14 @@ import type { InspectionCategoryId, LegalStandardItem } from '@/types/domain.typ
 const { t, locale } = useI18n();
 const auth = useAuthRoleStore();
 const store = useSafetyDemoStore();
-const { requiredTextRule, optionalTextRule, uniqueCodeRule } = useValidation();
+const { requiredTextRule, uniqueCodeRule } = useValidation();
 const notify = useNotify();
 
 const activeTab = ref<'forms' | 'standards'>('forms');
 const searchQuery = ref<string>('');
 const selectedCategory = ref<string>('all');
 const selectedStatus = ref<string>('all');
+const stdPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
 const historyDialog = ref<boolean>(false);
 const historyCategoryName = ref<string>('');
 const addDialog = ref<boolean>(false);

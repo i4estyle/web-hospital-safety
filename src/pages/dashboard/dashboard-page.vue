@@ -330,13 +330,21 @@
           />
         </q-card-section>
 
+        <q-card-section class="q-px-md q-pt-none q-pb-sm">
+          <table-toolbar
+            v-model="defectSearch"
+            :total-count="filteredTopDefects.length"
+            @update:model-value="defectPagination.page = 1"
+          />
+        </q-card-section>
+
         <q-table
+          v-model:pagination="defectPagination"
           flat
+          wrap-cells
           :rows="filteredTopDefects"
           :columns="defectColumns"
           row-key="id"
-          hide-pagination
-          :rows-per-page-options="[0]"
           class="hs-table"
         >
           <template #body-cell-point="props">
@@ -375,6 +383,13 @@
               </q-btn>
             </q-td>
           </template>
+          <template #bottom>
+            <table-pagination
+              v-model:page="defectPagination.page"
+              v-model:rows-per-page="defectPagination.rowsPerPage"
+              :total-rows="filteredTopDefects.length"
+            />
+          </template>
         </q-table>
       </q-card>
     </section>
@@ -391,6 +406,8 @@ import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
 import KpiCard from '@/components/base/kpi-card.vue';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 import type { DefectStatus } from '@/types/domain.types';
 
 const router = useRouter();
@@ -399,6 +416,8 @@ const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
 
 const selectedBuilding = ref<string>('all');
+const defectSearch = ref<string>('');
+const defectPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 5 });
 
 const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
 
@@ -475,7 +494,17 @@ const buildingRiskSummary = computed(() =>
   })),
 );
 
-const filteredTopDefects = computed(() => hospitalDefects.value.slice(0, 5));
+const filteredTopDefects = computed(() => {
+  const q = defectSearch.value.trim().toLowerCase();
+  if (!q) return hospitalDefects.value;
+  return hospitalDefects.value.filter(
+    (d) =>
+      d.code.toLowerCase().includes(q) ||
+      d.title.toLowerCase().includes(q) ||
+      d.categoryLabel.toLowerCase().includes(q) ||
+      d.building.toLowerCase().includes(q),
+  );
+});
 
 const defectColumns = computed<QTableColumn[]>(() => [
   { name: 'point', label: t('dashboard.colPoint'), field: 'title', align: 'left' },

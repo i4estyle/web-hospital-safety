@@ -72,12 +72,18 @@
       flat
       class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
     >
+      <table-toolbar
+        v-model="hospitalSearch"
+        :total-count="filteredHospitals.length"
+        @update:model-value="hospitalPagination.page = 1"
+      />
       <q-table
+        v-model:pagination="hospitalPagination"
         flat
-        :rows="store.hospitals"
+        :rows="filteredHospitals"
         :columns="hospitalColumns"
         row-key="id"
-        :pagination="{ rowsPerPage: 10 }"
+        :no-data-label="t('common.noData')"
         wrap-cells
       >
         <template #body-cell-code="props">
@@ -113,6 +119,13 @@
             </q-chip>
           </q-td>
         </template>
+        <template #bottom>
+          <table-pagination
+            v-model:page="hospitalPagination.page"
+            v-model:rows-per-page="hospitalPagination.rowsPerPage"
+            :total-rows="filteredHospitals.length"
+          />
+        </template>
       </q-table>
     </q-card>
 
@@ -121,12 +134,18 @@
       flat
       class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2"
     >
+      <table-toolbar
+        v-model="userSearch"
+        :total-count="filteredUsers.length"
+        @update:model-value="userPagination.page = 1"
+      />
       <q-table
+        v-model:pagination="userPagination"
         flat
-        :rows="store.users"
+        :rows="filteredUsers"
         :columns="userColumns"
         row-key="id"
-        :pagination="{ rowsPerPage: 10 }"
+        :no-data-label="t('common.noData')"
         wrap-cells
       >
         <template #body-cell-username="props">
@@ -180,16 +199,29 @@
             </q-toggle>
           </q-td>
         </template>
+        <template #bottom>
+          <table-pagination
+            v-model:page="userPagination.page"
+            v-model:rows-per-page="userPagination.rowsPerPage"
+            :total-rows="filteredUsers.length"
+          />
+        </template>
       </q-table>
     </q-card>
 
     <q-card v-else flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+      <table-toolbar
+        v-model="instrumentSearch"
+        :total-count="filteredInstruments.length"
+        @update:model-value="instrumentPagination.page = 1"
+      />
       <q-table
+        v-model:pagination="instrumentPagination"
         flat
-        :rows="store.instruments"
+        :rows="filteredInstruments"
         :columns="instrumentColumns"
         row-key="id"
-        :pagination="{ rowsPerPage: 10 }"
+        :no-data-label="t('common.noData')"
         wrap-cells
       >
         <template #body-cell-code="props">
@@ -206,6 +238,13 @@
               :label="calibrationLabel((props.row as InstrumentItem).status)"
             />
           </q-td>
+        </template>
+        <template #bottom>
+          <table-pagination
+            v-model:page="instrumentPagination.page"
+            v-model:rows-per-page="instrumentPagination.rowsPerPage"
+            :total-rows="filteredInstruments.length"
+          />
         </template>
       </q-table>
     </q-card>
@@ -389,6 +428,8 @@ import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { QForm, QTableColumn } from 'quasar';
 import StatusBadge from '@/components/base/status-badge.vue';
+import TableToolbar from '@/components/base/table-toolbar.vue';
+import TablePagination from '@/components/base/table-pagination.vue';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
 import { useValidation } from '@/composables/use-validation';
@@ -407,6 +448,52 @@ const { requiredTextRule, numericRangeRule, uniqueCodeRule } = useValidation();
 const notify = useNotify();
 
 const activeTab = ref<'hospitals' | 'users' | 'instruments'>('hospitals');
+const hospitalSearch = ref<string>('');
+const userSearch = ref<string>('');
+const instrumentSearch = ref<string>('');
+const hospitalPagination = ref<{ page: number; rowsPerPage: number }>({
+  page: 1,
+  rowsPerPage: 10,
+});
+const userPagination = ref<{ page: number; rowsPerPage: number }>({ page: 1, rowsPerPage: 10 });
+const instrumentPagination = ref<{ page: number; rowsPerPage: number }>({
+  page: 1,
+  rowsPerPage: 10,
+});
+
+const filteredHospitals = computed<HospitalItem[]>(() => {
+  const q = hospitalSearch.value.trim().toLowerCase();
+  if (!q) return store.hospitals;
+  return store.hospitals.filter(
+    (h) =>
+      h.code.toLowerCase().includes(q) ||
+      h.name.toLowerCase().includes(q) ||
+      h.buildings.some((b) => b.toLowerCase().includes(q)),
+  );
+});
+
+const filteredUsers = computed<SystemUserItem[]>(() => {
+  const q = userSearch.value.trim().toLowerCase();
+  if (!q) return store.users;
+  return store.users.filter(
+    (u) =>
+      u.fullName.toLowerCase().includes(q) ||
+      u.username.toLowerCase().includes(q) ||
+      u.department.toLowerCase().includes(q),
+  );
+});
+
+const filteredInstruments = computed<InstrumentItem[]>(() => {
+  const q = instrumentSearch.value.trim().toLowerCase();
+  if (!q) return store.instruments;
+  return store.instruments.filter(
+    (i) =>
+      i.code.toLowerCase().includes(q) ||
+      i.name.toLowerCase().includes(q) ||
+      i.model.toLowerCase().includes(q) ||
+      i.certificateNo.toLowerCase().includes(q),
+  );
+});
 const hospitalDialog = ref<boolean>(false);
 const instrumentDialog = ref<boolean>(false);
 const hospitalFormRef = ref<QForm | null>(null);
