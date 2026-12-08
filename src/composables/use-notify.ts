@@ -1,56 +1,20 @@
-import { Notify } from 'quasar';
+import { dispatchToast } from '@/utils/notify-service';
 
 export function useNotify() {
   const showSuccess = (message: string): void => {
-    Notify.create({
-      message,
-      icon: 'check_circle',
-      color: 'positive',
-      textColor: 'white',
-      position: 'top',
-      timeout: 2800,
-      progress: true,
-      classes: 'hs-notify-toast',
-    });
+    dispatchToast('success', message);
   };
 
   const showError = (message: string): void => {
-    Notify.create({
-      message,
-      icon: 'error',
-      color: 'negative',
-      textColor: 'white',
-      position: 'top',
-      timeout: 3600,
-      progress: true,
-      classes: 'hs-notify-toast',
-    });
+    dispatchToast('error', message);
   };
 
   const showWarning = (message: string): void => {
-    Notify.create({
-      message,
-      icon: 'warning',
-      color: 'warning',
-      textColor: 'white',
-      position: 'top',
-      timeout: 3200,
-      progress: true,
-      classes: 'hs-notify-toast',
-    });
+    dispatchToast('warning', message);
   };
 
   const showInfo = (message: string): void => {
-    Notify.create({
-      message,
-      icon: 'info',
-      color: 'primary',
-      textColor: 'white',
-      position: 'top',
-      timeout: 2600,
-      progress: true,
-      classes: 'hs-notify-toast',
-    });
+    dispatchToast('info', message);
   };
 
   return { showSuccess, showError, showWarning, showInfo };

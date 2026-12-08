@@ -5,10 +5,10 @@ import {
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
-import { Notify } from 'quasar';
 import routes from './routes';
 import { canRoleAccessPath, ROLE_PROFILES } from '@/constants/role-permissions';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
+import { dispatchToast } from '@/utils/notify-service';
 
 export default defineRouter(function ({ store }) {
   const createHistory = import.meta.env.QUASAR_SERVER
@@ -32,15 +32,7 @@ export default defineRouter(function ({ store }) {
       return '/login';
     }
     if (!canRoleAccessPath(authStore.roleId, to.path)) {
-      Notify.create({
-        message: 'บทบาทปัจจุบันไม่มีสิทธิ์เข้าถึงหน้านี้ ระบบนำกลับหน้าหลักของบทบาทแล้ว',
-        icon: 'lock',
-        color: 'warning',
-        textColor: 'white',
-        position: 'top',
-        timeout: 3000,
-        classes: 'hs-notify-toast',
-      });
+      dispatchToast('warning', 'บทบาทปัจจุบันไม่มีสิทธิ์เข้าถึงหน้านี้ ระบบนำกลับหน้าหลักของบทบาทแล้ว', 'lock');
       return ROLE_PROFILES[authStore.roleId].homeRoute;
     }
     return true;
