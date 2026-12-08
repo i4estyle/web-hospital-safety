@@ -4,6 +4,7 @@
     dense
     no-caps
     rounded
+    aria-label="Language switcher"
     dropdown-icon="expand_more"
     class="hs-btn-outline hs-locale-pill"
     menu-anchor="bottom end"

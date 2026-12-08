@@ -9,22 +9,25 @@
           <span class="hs-login-orb hs-login-orb-1" />
           <span class="hs-login-orb hs-login-orb-2" />
 
-          <header class="row items-center justify-between hs-fade-section">
-            <section class="row items-center q-gutter-x-md">
+          <header class="row items-center justify-between no-wrap q-gutter-x-sm hs-fade-section">
+            <section class="row items-center no-wrap q-gutter-x-md" style="min-width: 0">
               <span class="hs-login-emblem">
                 <q-icon name="verified_user" size="28px" color="primary" />
               </span>
-              <section class="column">
-                <span class="text-subtitle1 text-weight-bold text-white">
+              <section class="column" style="min-width: 0">
+                <span class="text-subtitle1 text-weight-bold text-white ellipsis">
                   {{ t('app.ministry') }}
                 </span>
-                <span class="text-caption" style="color: #b7e4c7">{{ t('app.englishSub') }}</span>
+                <span class="text-caption ellipsis" style="color: #b7e4c7">{{
+                  t('app.englishSub')
+                }}</span>
               </section>
             </section>
             <q-chip
               dense
               class="q-px-sm text-weight-bold"
               style="
+                flex-shrink: 0;
                 background: rgba(255, 255, 255, 0.14);
                 color: #e9f5ee;
                 border: 1px solid rgba(183, 228, 199, 0.35);
@@ -52,33 +55,33 @@
             </p>
 
             <section class="hs-login-glass-panel q-pa-md q-mb-lg hs-fade-section hs-stagger-2">
-              <section class="row q-col-gutter-sm">
+              <section class="row q-col-gutter-sm items-stretch">
                 <article class="col-4">
-                  <section class="hs-login-stat-tile">
+                  <section class="hs-login-stat-tile full-height">
                     <span class="text-caption block" style="color: #b7e4c7">
                       {{ t('login.statCategories') }}
                     </span>
-                    <span class="text-h5 text-weight-bold text-white hs-tabular">
+                    <span class="text-h6 text-weight-bold text-white hs-tabular no-wrap">
                       {{ t('login.statCategoriesVal') }}
                     </span>
                   </section>
                 </article>
                 <article class="col-4">
-                  <section class="hs-login-stat-tile">
+                  <section class="hs-login-stat-tile full-height">
                     <span class="text-caption block" style="color: #b7e4c7">
                       {{ t('login.statItems') }}
                     </span>
-                    <span class="text-h5 text-weight-bold text-white hs-tabular">
+                    <span class="text-h6 text-weight-bold text-white hs-tabular no-wrap">
                       {{ t('login.statItemsVal') }}
                     </span>
                   </section>
                 </article>
                 <article class="col-4">
-                  <section class="hs-login-stat-tile">
+                  <section class="hs-login-stat-tile full-height">
                     <span class="text-caption block" style="color: #b7e4c7">
                       {{ t('login.statRoles') }}
                     </span>
-                    <span class="text-h5 text-weight-bold text-white hs-tabular">
+                    <span class="text-h6 text-weight-bold text-white hs-tabular no-wrap">
                       {{ t('login.statRolesVal') }}
                     </span>
                   </section>
@@ -141,8 +144,8 @@
 
           <section
             :class="[
-              'col column justify-center items-center q-px-md q-pb-xl',
-              $q.screen.lt.md ? 'hs-login-mobile-overlap' : 'q-py-lg',
+              'col column items-center q-px-md q-pb-xl',
+              $q.screen.lt.md ? 'justify-start hs-login-mobile-overlap' : 'justify-center q-py-lg',
             ]"
           >
             <q-card
