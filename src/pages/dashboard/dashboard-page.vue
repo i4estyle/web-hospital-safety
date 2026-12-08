@@ -200,14 +200,21 @@
             icon-color="#b45309"
           >
             <template #footer>
-              <q-linear-progress
-                rounded
-                size="6px"
-                :value="fixPercent / 100"
-                color="secondary"
-                track-color="grey-3"
-                style="width: 74px"
-              />
+              <section
+                class="hs-meter-track hs-meter-track-sm"
+                role="progressbar"
+                :aria-valuenow="fixPercent"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <span
+                  :class="[
+                    'hs-meter-fill',
+                    fixPercent >= 80 ? 'hs-meter-fill-full' : 'hs-meter-fill-amber',
+                  ]"
+                  :style="{ width: `${Math.max(fixPercent, 6)}%`, display: 'block' }"
+                />
+              </section>
             </template>
           </kpi-card>
         </article>
@@ -258,9 +265,9 @@
               />
             </header>
 
-            <section class="column" style="gap: 10px">
-              <article v-for="cat in categoryStats" :key="cat.id" class="hs-cat-row">
-                <header class="row items-center justify-between q-mb-xs" style="gap: 8px">
+            <section class="column" style="gap: 11px">
+              <article v-for="(cat, idx) in categoryStats" :key="cat.id" class="hs-cat-row">
+                <header class="row items-center justify-between q-mb-sm" style="gap: 8px">
                   <span
                     class="text-body2 text-weight-bold text-primary row items-center no-wrap"
                     style="gap: 9px"
@@ -276,26 +283,38 @@
                     </span>
                     <span>{{ locale === 'en-US' ? cat.labelEn : cat.labelTh }}</span>
                   </span>
-                  <span
-                    :class="[
-                      'text-caption text-weight-bold hs-tabular hs-nowrap',
-                      cat.failCount > 0 ? 'text-negative' : 'text-positive',
-                    ]"
-                  >
-                    {{ t('dashboard.passLabel') }} {{ cat.passPct }}%
-                    <span v-if="cat.failCount > 0">
-                      ({{ t('dashboard.failLabel') }} {{ cat.failCount }})
+                  <section class="row items-center no-wrap" style="gap: 6px">
+                    <span class="hs-meter-pill-pass hs-tabular">
+                      <q-icon
+                        v-if="cat.failCount === 0"
+                        name="check_circle"
+                        size="14px"
+                        color="positive"
+                      />
+                      <span>{{ t('dashboard.passLabel') }} {{ cat.passPct }}%</span>
                     </span>
-                  </span>
+                    <span v-if="cat.failCount > 0" class="hs-meter-pill-fail hs-tabular">
+                      <span class="hs-filter-dot hs-dot-fail" aria-hidden="true" />
+                      <span>{{ t('dashboard.failLabel') }} {{ cat.failCount }}</span>
+                    </span>
+                  </section>
                 </header>
-                <q-linear-progress
-                  rounded
-                  size="9px"
-                  :value="cat.passPct / 100"
-                  :color="cat.failCount > 0 ? 'secondary' : 'positive'"
-                  :track-color="cat.failCount > 0 ? 'red-1' : 'green-1'"
-                  class="hs-gloss-progress"
-                />
+                <section
+                  :class="['hs-meter-track', cat.failCount > 0 ? 'hs-meter-track-risk' : '']"
+                  role="progressbar"
+                  :aria-valuenow="cat.passPct"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <span
+                    :class="['hs-meter-fill', cat.failCount === 0 ? 'hs-meter-fill-full' : '']"
+                    :style="{
+                      width: `${cat.passPct}%`,
+                      display: 'block',
+                      animationDelay: `${idx * 65}ms`,
+                    }"
+                  />
+                </section>
               </article>
             </section>
           </q-card>
