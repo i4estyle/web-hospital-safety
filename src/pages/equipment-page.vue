@@ -1,0 +1,489 @@
+<template>
+  <q-page class="hs-page-canvas">
+    <section class="q-mx-auto" style="max-width: 1220px">
+      <header class="row items-center justify-between q-mb-sm q-gutter-y-sm hs-fade-section">
+        <section class="column">
+          <h1 class="text-h5 text-weight-bold text-primary q-ma-none">
+            {{ t('equipment.title') }}
+          </h1>
+          <section v-if="$q.screen.gt.xs" class="row items-center q-gutter-xs q-mt-xs text-caption text-grey-7">
+            <span>{{ t('equipment.step1') }}</span>
+            <q-icon name="chevron_right" size="14px" />
+            <q-chip dense color="green-1" text-color="primary" class="text-weight-bold">
+              {{ t('equipment.step2') }}
+            </q-chip>
+            <q-icon name="chevron_right" size="14px" />
+            <span>{{ t('equipment.step3') }}</span>
+            <q-icon name="chevron_right" size="14px" />
+            <span>{{ t('equipment.step4') }}</span>
+          </section>
+        </section>
+
+        <q-btn
+          v-if="authStore.roleId === 'inspector'"
+          no-caps
+          unelevated
+          icon-right="arrow_forward"
+          :label="t('equipment.saveAndContinue')"
+          class="hs-btn-primary q-px-md"
+          to="/checklist"
+        />
+      </header>
+
+      <section class="row q-col-gutter-md q-my-md hs-fade-section hs-stagger-1">
+        <article class="col-6 col-md-3">
+          <kpi-card
+            :title="t('equipment.kpiRegistered')"
+            :value="`${baselineCount} ${t('equipment.unitMachine')}`"
+            icon="inventory_2"
+            icon-bg="#eef7f1"
+            icon-color="#1b4332"
+          />
+        </article>
+        <article class="col-6 col-md-3">
+          <kpi-card
+            :title="t('equipment.kpiActual')"
+            :value="`${activeCount} ${t('equipment.unitMachine')}`"
+            :caption="deltaText"
+            icon="fact_check"
+            icon-bg="#d8f3dc"
+            icon-color="#1b4332"
+          />
+        </article>
+        <article class="col-6 col-md-3">
+          <kpi-card
+            :title="t('equipment.kpiAdded')"
+            :value="`${addedCount} ${t('equipment.unitItem')}`"
+            icon="add_circle"
+            icon-bg="#dcfce7"
+            icon-color="#15803d"
+          />
+        </article>
+        <article class="col-6 col-md-3">
+          <kpi-card
+            :title="t('equipment.kpiRemoved')"
+            :value="`${removedCount} ${t('equipment.unitItem')}`"
+            icon="history"
+            icon-bg="#f1f5f9"
+            icon-color="#475569"
+          />
+        </article>
+      </section>
+
+      <q-card flat class="hs-card q-pa-md q-mb-md hs-fade-section hs-stagger-2">
+        <section class="row items-center justify-between q-col-gutter-sm">
+          <section class="col-12 col-md-7 row q-gutter-xs">
+            <q-chip
+              v-for="cat in categoryFilterList"
+              :key="cat"
+              clickable
+              dense
+              :color="selectedCategory === cat ? 'primary' : 'green-1'"
+              :text-color="selectedCategory === cat ? 'white' : 'primary'"
+              class="text-caption text-weight-medium q-px-sm"
+              @click="selectedCategory = cat"
+            >
+              {{ cat === 'all' ? t('equipment.allCategory') : cat }}
+            </q-chip>
+          </section>
+
+          <section class="col-12 col-md-5 row justify-md-end q-gutter-sm">
+            <q-btn
+              flat
+              no-caps
+              icon="upload_file"
+              :label="t('equipment.importCsvBtn')"
+              class="hs-btn-outline q-px-md text-caption"
+              @click="onImportCsv"
+            />
+            <q-btn
+              v-if="authStore.roleId === 'inspector'"
+              no-caps
+              unelevated
+              icon="add"
+              :label="t('equipment.addEquipmentBtn')"
+              class="hs-btn-primary q-px-md text-caption"
+              @click="openAddDialog"
+            />
+          </section>
+        </section>
+      </q-card>
+
+      <q-card v-if="$q.screen.gt.xs" flat class="hs-card hs-fade-section hs-stagger-3">
+        <q-table
+          flat
+          :rows="filteredEquipment"
+          :columns="columns"
+          row-key="id"
+          :rows-per-page-options="[10, 20]"
+          class="hs-table"
+        >
+          <template #body-cell-code="props">
+            <q-td :props="props" class="text-weight-bold text-primary hs-tabular">
+              {{ props.row.code }}
+            </q-td>
+          </template>
+          <template #body-cell-name="props">
+            <q-td :props="props">
+              <span class="text-weight-medium">{{ props.row.name }}</span>
+              <q-badge
+                v-if="props.row.addedOnSite"
+                color="green-1"
+                text-color="positive"
+                class="q-ml-xs text-weight-bold"
+              >
+                {{ t('equipment.newTag') }}
+              </q-badge>
+            </q-td>
+          </template>
+          <template #body-cell-status="props">
+            <q-td :props="props">
+              <status-badge
+                :tone="statusTone(props.row.status)"
+                :label="statusLabel(props.row)"
+                :tooltip="props.row.removeNote"
+              />
+            </q-td>
+          </template>
+          <template #body-cell-action="props">
+            <q-td :props="props">
+              <q-btn
+                v-if="props.row.status !== 'removed' && authStore.roleId === 'inspector'"
+                flat
+                round
+                dense
+                icon="remove_circle_outline"
+                color="negative"
+                @click="openRemoveDialog(props.row)"
+              >
+                <q-tooltip class="bg-negative text-white text-caption">
+                  {{ t('equipment.removeModalTitle') }}
+                </q-tooltip>
+              </q-btn>
+              <q-btn
+                v-if="props.row.status === 'removed' && authStore.roleId === 'inspector'"
+                flat
+                round
+                dense
+                icon="restore"
+                color="primary"
+                @click="onRestore(props.row)"
+              >
+                <q-tooltip class="bg-primary text-white text-caption">
+                  {{ t('equipment.restoreBtn') }}
+                </q-tooltip>
+              </q-btn>
+            </q-td>
+          </template>
+        </q-table>
+      </q-card>
+
+      <section v-else class="q-gutter-y-sm hs-fade-section hs-stagger-3">
+        <q-card
+          v-for="item in filteredEquipment"
+          :key="item.id"
+          flat
+          class="hs-card q-pa-md"
+        >
+          <header class="row items-center justify-between q-mb-xs">
+            <span class="text-caption text-weight-bold text-primary hs-tabular">
+              {{ item.code }} · {{ item.assetNo }}
+            </span>
+            <status-badge :tone="statusTone(item.status)" :label="statusLabel(item)" />
+          </header>
+          <p class="text-body1 text-weight-bold text-primary q-my-xs">{{ item.name }}</p>
+          <p class="text-caption text-grey-7 q-mb-sm">
+            {{ item.location }} · {{ item.lastCalibrated }}
+          </p>
+          <footer v-if="authStore.roleId === 'inspector'" class="row justify-end">
+            <q-btn
+              v-if="item.status !== 'removed'"
+              flat
+              dense
+              no-caps
+              icon="remove_circle_outline"
+              color="negative"
+              :label="t('equipment.removeModalTitle')"
+              class="rounded-borders"
+              @click="openRemoveDialog(item)"
+            />
+            <q-btn
+              v-else
+              flat
+              dense
+              no-caps
+              icon="restore"
+              color="primary"
+              :label="t('equipment.restoreBtn')"
+              @click="onRestore(item)"
+            />
+          </footer>
+        </q-card>
+      </section>
+    </section>
+
+    <q-dialog v-model="addDialog" persistent>
+      <q-card class="hs-card q-pa-sm" style="width: min(500px, 94vw)">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-h6 text-weight-bold text-primary">
+            {{ t('equipment.addModalTitle') }}
+          </span>
+          <q-btn v-close-popup flat round dense icon="close" />
+        </q-card-section>
+        <q-separator />
+        <q-form ref="addFormRef" @submit.prevent="onAddConfirm">
+          <q-card-section class="q-gutter-y-md">
+            <q-input
+              v-model="draftCode"
+              outlined
+              rounded
+              dense
+              :label="t('equipment.colCode')"
+              :rules="[uniqueCodeRule(existingCodes)]"
+            />
+            <q-input
+              v-model="draftAssetNo"
+              outlined
+              rounded
+              dense
+              :label="t('equipment.colAssetNo')"
+              :rules="[requiredTextRule(4, 32)]"
+            />
+            <q-select
+              v-model="draftCategory"
+              :options="EQUIPMENT_CATEGORIES"
+              outlined
+              rounded
+              dense
+              :label="t('criteria.colCategory')"
+            />
+            <q-input
+              v-model="draftName"
+              outlined
+              rounded
+              dense
+              :label="t('equipment.colName')"
+              :rules="[requiredTextRule(3, 120)]"
+            />
+            <q-input
+              v-model="draftLocation"
+              outlined
+              rounded
+              dense
+              :label="t('equipment.colLocation')"
+              :rules="[requiredTextRule(3, 120)]"
+            />
+          </q-card-section>
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
+            <q-btn type="submit" no-caps unelevated class="hs-btn-primary q-px-md" :label="t('common.save')" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="removeDialog" persistent>
+      <q-card class="hs-card q-pa-sm" style="width: min(480px, 94vw)">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-h6 text-weight-bold text-negative">
+            {{ t('equipment.removeModalTitle') }}
+          </span>
+          <q-btn v-close-popup flat round dense icon="close" />
+        </q-card-section>
+        <q-separator />
+        <q-form ref="removeFormRef" @submit.prevent="onRemoveConfirm">
+          <q-card-section class="q-gutter-y-md">
+            <q-banner rounded class="bg-green-1 text-primary text-caption">
+              {{ t('equipment.removeHint') }}
+            </q-banner>
+            <p v-if="targetRemove" class="text-body2 text-weight-bold text-primary q-ma-none">
+              {{ targetRemove.code }} — {{ targetRemove.name }}
+            </p>
+            <q-select
+              v-model="removeReason"
+              :options="REMOVE_REASONS"
+              outlined
+              rounded
+              dense
+              :label="t('equipment.removeReasonLabel')"
+              :rules="[requiredTextRule(2, 60)]"
+            />
+            <q-input
+              v-model="removeNote"
+              type="textarea"
+              rows="2"
+              outlined
+              rounded
+              dense
+              :label="t('equipment.removeNoteLabel')"
+              :rules="[optionalTextRule(200)]"
+            />
+          </q-card-section>
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
+            <q-btn type="submit" no-caps unelevated color="negative" class="rounded-borders q-px-md" :label="t('common.confirm')" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { QForm, QTableColumn } from 'quasar';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
+import { useValidation } from 'src/composables/use-validation';
+import { useNotify } from 'src/composables/use-notify';
+import KpiCard from 'src/components/base/kpi-card.vue';
+import StatusBadge from 'src/components/base/status-badge.vue';
+import type { EquipmentItem, EquipmentStatus } from 'src/types/domain.types';
+
+const EQUIPMENT_CATEGORIES = [
+  'เครื่องให้สารละลาย (Infusion Pump)',
+  'เครื่องกระตุกหัวใจ',
+  'เครื่องช่วยหายใจ',
+  'ถังดับเพลิง',
+  'จุดจ่ายออกซิเจน',
+];
+
+const REMOVE_REASONS = ['ย้ายแผนก', 'จำหน่ายออก', 'ส่งซ่อมภายนอก', 'ไม่พบอุปกรณ์หน้างาน'];
+
+const { t } = useI18n();
+const authStore = useAuthRoleStore();
+const demoStore = useSafetyDemoStore();
+const { requiredTextRule, optionalTextRule, uniqueCodeRule } = useValidation();
+const { showSuccess } = useNotify();
+
+const selectedCategory = ref<string>('all');
+const addDialog = ref<boolean>(false);
+const removeDialog = ref<boolean>(false);
+const addFormRef = ref<QForm | null>(null);
+const removeFormRef = ref<QForm | null>(null);
+const targetRemove = ref<EquipmentItem | null>(null);
+
+const draftCode = ref<string>('');
+const draftAssetNo = ref<string>('6515-001-0106');
+const draftCategory = ref<string>(EQUIPMENT_CATEGORIES[0]!);
+const draftName = ref<string>('Infusion Pump Mindray BeneFusion VP5');
+const draftLocation = ref<string>('อาคารผู้ป่วยใน 9 ชั้น - ICU เตียง 6');
+const removeReason = ref<string>(REMOVE_REASONS[0]!);
+const removeNote = ref<string>('');
+
+const hospitalEquipment = computed(() =>
+  demoStore.equipment.filter((e) => e.hospitalId === authStore.hospitalId),
+);
+
+const categoryFilterList = computed<string[]>(() => ['all', ...EQUIPMENT_CATEGORIES]);
+
+const filteredEquipment = computed(() =>
+  hospitalEquipment.value.filter(
+    (e) => selectedCategory.value === 'all' || e.category === selectedCategory.value,
+  ),
+);
+
+const existingCodes = computed<string[]>(() => demoStore.equipment.map((e) => e.code));
+
+const baselineCount = computed<number>(
+  () => hospitalEquipment.value.filter((e) => !e.addedOnSite).length,
+);
+
+const activeCount = computed<number>(
+  () => hospitalEquipment.value.filter((e) => e.status !== 'removed').length,
+);
+
+const addedCount = computed<number>(
+  () => hospitalEquipment.value.filter((e) => e.addedOnSite).length,
+);
+
+const removedCount = computed<number>(
+  () => hospitalEquipment.value.filter((e) => e.status === 'removed').length,
+);
+
+const deltaText = computed<string>(() => {
+  const diff = activeCount.value - baselineCount.value;
+  return diff >= 0 ? `(+${diff})` : `(${diff})`;
+});
+
+const columns = computed<QTableColumn[]>(() => [
+  { name: 'code', label: t('equipment.colCode'), field: 'code', align: 'left' },
+  { name: 'assetNo', label: t('equipment.colAssetNo'), field: 'assetNo', align: 'left' },
+  { name: 'name', label: t('equipment.colName'), field: 'name', align: 'left' },
+  { name: 'location', label: t('equipment.colLocation'), field: 'location', align: 'left' },
+  { name: 'lastCalibrated', label: t('equipment.colCalibration'), field: 'lastCalibrated', align: 'left' },
+  { name: 'status', label: t('equipment.colStatus'), field: 'status', align: 'center' },
+  { name: 'action', label: t('equipment.colAction'), field: 'id', align: 'center' },
+]);
+
+const statusTone = (status: EquipmentStatus): 'pass' | 'fail' | 'warn' | 'pending' => {
+  if (status === 'normal') return 'pass';
+  if (status === 'broken') return 'fail';
+  if (status === 'calibrating') return 'warn';
+  return 'pending';
+};
+
+const statusLabel = (item: EquipmentItem): string => {
+  if (item.status === 'normal') return 'ใช้งานปกติ';
+  if (item.status === 'broken') return 'ชำรุด';
+  if (item.status === 'calibrating') return 'รอสอบเทียบ';
+  return item.removeReason ? `นำออก (${item.removeReason})` : 'นำออกแล้ว';
+};
+
+const openAddDialog = (): void => {
+  draftCode.value = `INF-0${demoStore.equipment.length + 1}`;
+  addDialog.value = true;
+};
+
+const onAddConfirm = async (): Promise<void> => {
+  const valid = await addFormRef.value?.validate();
+  if (!valid) return;
+  const created = demoStore.addEquipmentItem(
+    {
+      code: draftCode.value,
+      assetNo: draftAssetNo.value,
+      name: draftName.value,
+      category: draftCategory.value,
+      hospitalId: authStore.hospitalId,
+      location: draftLocation.value,
+      lastCalibrated: 'รอสอบเทียบ',
+      status: 'normal',
+    },
+    authStore.currentProfile.userName,
+  );
+  addDialog.value = false;
+  showSuccess(t('equipment.addedSuccess', { code: created.code }));
+};
+
+const openRemoveDialog = (item: EquipmentItem): void => {
+  targetRemove.value = item;
+  removeReason.value = REMOVE_REASONS[0]!;
+  removeNote.value = '';
+  removeDialog.value = true;
+};
+
+const onRemoveConfirm = async (): Promise<void> => {
+  const valid = await removeFormRef.value?.validate();
+  if (!valid || !targetRemove.value) return;
+  const code = targetRemove.value.code;
+  demoStore.removeEquipmentSoft(
+    targetRemove.value.id,
+    removeReason.value,
+    removeNote.value,
+    authStore.currentProfile.userName,
+  );
+  removeDialog.value = false;
+  showSuccess(t('equipment.removedSuccess', { code }));
+};
+
+const onRestore = (item: EquipmentItem): void => {
+  demoStore.restoreEquipment(item.id, authStore.currentProfile.userName);
+  showSuccess(t('equipment.restoredSuccess', { code: item.code }));
+};
+
+const onImportCsv = (): void => {
+  demoStore.importSampleCsvEquipment(authStore.hospitalId, authStore.currentProfile.userName);
+  showSuccess(t('equipment.importSuccess'));
+};
+</script>
