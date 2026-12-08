@@ -99,8 +99,8 @@
       </q-card>
 
       <q-card flat class="hs-card q-px-lg q-py-md q-mb-md hs-fade-section hs-stagger-2">
-        <section class="row items-center justify-between q-col-gutter-md">
-          <article class="col-12 col-md-4">
+        <section class="row items-center justify-between" style="gap: 12px">
+          <article class="col-12 col-md-auto" style="min-width: 210px">
             <q-select
               v-model="selectedBuilding"
               :options="buildingOptions"
@@ -117,11 +117,11 @@
               </template>
             </q-select>
           </article>
-          <article class="col-12 col-md-8 row items-center justify-md-end q-gutter-sm">
+          <article class="col-12 col-md row items-center justify-md-end" style="gap: 8px">
             <q-chip
               outline
               color="primary"
-              class="q-px-md text-caption text-weight-bold hs-nowrap q-ma-none"
+              class="q-px-sm text-caption text-weight-bold hs-nowrap q-ma-none"
               style="height: 36px"
             >
               {{ t('dashboard.fiscalYear') }}
@@ -129,7 +129,7 @@
             <q-chip
               outline
               color="secondary"
-              class="q-px-md text-caption text-weight-bold hs-nowrap q-ma-none"
+              class="q-px-sm text-caption text-weight-bold hs-nowrap q-ma-none"
               style="height: 36px"
             >
               {{ t('dashboard.latestRound') }}
@@ -137,14 +137,14 @@
             <q-chip
               color="green-1"
               text-color="primary"
-              class="text-caption text-weight-bold q-px-md q-ma-none"
-              style="min-height: 36px"
+              class="text-caption text-weight-bold q-px-sm q-ma-none"
+              style="min-height: 36px; max-width: 100%"
             >
               {{
                 locale === 'en-US'
                   ? currentHospital.buildingType === 'A'
-                    ? 'Effluent: Type A (BOD ≤ 20, TSS ≤ 30 mg/L)'
-                    : 'Effluent: Type B (BOD ≤ 30, TSS ≤ 40 mg/L)'
+                    ? 'Effluent: Type A (BOD ≤ 20, TSS ≤ 30)'
+                    : 'Effluent: Type B (BOD ≤ 30, TSS ≤ 40)'
                   : currentHospital.wastewaterNote
               }}
               <q-tooltip class="bg-primary text-white text-caption">

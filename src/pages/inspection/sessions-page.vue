@@ -25,7 +25,7 @@
 
       <q-card flat class="hs-card q-px-lg q-py-md q-mb-lg hs-fade-section hs-stagger-1">
         <section class="row items-center justify-between q-col-gutter-md">
-          <article class="col-12 col-sm-6 col-md-5">
+          <article class="col-12 col-sm-6 col-md-4">
             <q-input
               v-model="searchQuery"
               outlined
@@ -53,15 +53,15 @@
               bg-color="white"
             />
           </article>
-          <article class="col-12 col-md-4 row items-center justify-md-end">
+          <article class="col-12 col-md-5 row items-center justify-md-end">
             <q-chip
               color="green-1"
               text-color="primary"
               icon="verified"
               class="text-caption text-weight-bold q-px-md q-ma-none"
-              style="height: 40px"
+              style="height: 40px; max-width: 100%"
             >
-              {{ t('sessions.activeFormBadge') }}
+              <span class="ellipsis">{{ t('sessions.activeFormBadge') }}</span>
             </q-chip>
           </article>
         </section>
