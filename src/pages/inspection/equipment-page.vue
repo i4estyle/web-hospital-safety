@@ -73,41 +73,38 @@
         </article>
       </section>
 
-      <q-card flat class="hs-card q-pa-md q-mb-md hs-fade-section hs-stagger-2">
-        <section class="row items-center justify-between q-col-gutter-sm">
-          <section class="col-12 col-md-7 row q-gutter-xs">
-            <q-chip
-              v-for="cat in categoryFilterList"
-              :key="cat"
-              clickable
-              dense
-              :color="selectedCategory === cat ? 'primary' : 'green-1'"
-              :text-color="selectedCategory === cat ? 'white' : 'primary'"
-              class="text-caption text-weight-medium q-px-sm"
-              @click="selectedCategory = cat"
-            >
-              {{ cat === 'all' ? t('equipment.allCategory') : cat }}
-            </q-chip>
-          </section>
+      <q-card flat class="hs-card hs-action-bar q-mb-md hs-fade-section hs-stagger-2">
+        <section class="hs-filter-group">
+          <button
+            v-for="cat in categoryFilterList"
+            :key="cat"
+            type="button"
+            :class="['hs-filter-pill', selectedCategory === cat ? 'hs-filter-pill-active' : '']"
+            @click="selectedCategory = cat"
+          >
+            {{ cat === 'all' ? t('equipment.allCategory') : cat }}
+          </button>
+        </section>
 
-          <section class="col-12 col-md-5 row justify-md-end q-gutter-sm">
-            <q-btn
-              flat
-              no-caps
-              icon="upload_file"
-              :label="t('equipment.importCsvBtn')"
-              class="hs-btn-outline q-px-md text-caption"
-              @click="onImportCsv"
-            />
-            <q-btn
-              v-if="authStore.roleId === 'inspector'"
-              no-caps
-              unelevated
-              :label="t('equipment.addEquipmentBtn')"
-              class="hs-btn-primary q-px-md text-caption"
-              @click="openAddDialog"
-            />
-          </section>
+        <section class="hs-align-end-md">
+          <q-btn
+            flat
+            no-caps
+            icon="upload_file"
+            :label="t('equipment.importCsvBtn')"
+            class="hs-btn-outline q-px-md text-caption hs-nowrap"
+            style="min-height: 38px"
+            @click="onImportCsv"
+          />
+          <q-btn
+            v-if="authStore.roleId === 'inspector'"
+            no-caps
+            unelevated
+            :label="t('equipment.addEquipmentBtn')"
+            class="hs-btn-primary q-px-md text-caption hs-nowrap"
+            style="min-height: 38px"
+            @click="openAddDialog"
+          />
         </section>
       </q-card>
 

@@ -28,8 +28,8 @@
       </header>
 
       <q-card flat class="hs-hero-banner q-pa-lg q-mb-md hs-fade-section hs-stagger-1">
-        <section class="row items-center justify-between q-col-gutter-md">
-          <article class="col-12 col-md-8">
+        <section class="hs-hero-row">
+          <article class="hs-hero-copy">
             <section class="row items-center q-gutter-sm q-mb-sm">
               <span
                 class="row items-center q-gutter-x-xs q-px-md q-py-xs text-caption text-weight-bold"
@@ -70,7 +70,7 @@
               }}
             </p>
           </article>
-          <section class="col-12 col-md-4 row items-center justify-md-end q-gutter-sm">
+          <section class="hs-hero-actions">
             <q-btn
               v-if="authStore.roleId === 'inspector'"
               no-caps

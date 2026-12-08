@@ -53,7 +53,7 @@
               bg-color="white"
             />
           </article>
-          <article class="col-12 col-md-5 row items-center justify-md-end">
+          <article class="col-12 col-md-5 hs-align-end-md">
             <q-chip
               color="green-1"
               text-color="primary"

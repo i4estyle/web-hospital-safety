@@ -18,7 +18,7 @@
         </template>
       </q-input>
     </section>
-    <section class="col-12 col-sm-6 col-md-7 row items-center justify-sm-end q-gutter-sm">
+    <section class="col-12 col-sm-6 col-md-7 hs-align-end-sm">
       <slot />
       <q-chip
         dense

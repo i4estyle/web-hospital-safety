@@ -219,10 +219,10 @@
               </section>
             </article>
 
-            <aside v-if="item.photoUrl" class="col-12 col-md-4 row justify-md-end">
+            <aside v-if="item.photoUrl" class="col-12 col-md-4 hs-align-end-md">
               <q-img
                 :src="item.photoUrl"
-                ratio="16/9"
+                :ratio="16 / 9"
                 class="rounded-borders"
                 style="max-width: 220px; border: 1px solid #d4e8dc"
               />
