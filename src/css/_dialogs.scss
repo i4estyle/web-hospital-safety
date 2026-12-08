@@ -1,38 +1,73 @@
 @use './tokens' as *;
 
 .q-dialog__backdrop {
-  background: rgba(15, 42, 30, 0.44) !important;
+  background: rgba(14, 38, 27, 0.44) !important;
 }
 
 .q-dialog .q-card {
   border-radius: $hs-radius-lg !important;
-  border: 1px solid $hs-mint-border;
+  border: 1px solid rgba(45, 106, 79, 0.16);
   background: #ffffff !important;
   box-shadow: $hs-shadow-dialog !important;
+  min-width: min(500px, 92vw);
+  max-width: 620px;
+  width: 100%;
   overflow: hidden;
-  animation: hsPopIn 240ms $hs-ease-out both;
+  animation: hsDialogIn 260ms $hs-ease-out both;
 
   > .q-card__section:first-child {
-    background: linear-gradient(135deg, #edf7f1 0%, #f7fbf9 100%);
-    border-bottom: 1px solid $hs-mint-border;
-    padding: 18px 22px;
+    background: linear-gradient(135deg, #eef7f2 0%, #f8fcfa 100%);
+    border-bottom: 1px solid rgba(45, 106, 79, 0.14);
+    padding: 20px 26px;
+    flex-wrap: nowrap !important;
+    gap: 12px;
   }
 
-  > .q-card__section:not(:first-child) {
-    padding: 20px 22px;
+  > .q-card__section:not(:first-child),
+  > form > .q-card__section {
+    padding: 22px 26px;
   }
 
-  > .q-card__actions {
+  > .q-card__actions,
+  > form > .q-card__actions {
     background: #fafdfb;
-    border-top: 1px solid #e4f0e8;
-    padding: 14px 22px;
-    gap: 8px;
+    border-top: 1px solid rgba(27, 67, 50, 0.08);
+    padding: 16px 26px;
+    gap: 10px;
+
+    .q-btn {
+      border-radius: 11px !important;
+      padding: 6px 18px !important;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .q-btn--flat {
+      border: 1px solid rgba(27, 67, 50, 0.16);
+      background: #ffffff;
+      color: $hs-ink-body !important;
+
+      &:hover {
+        background: $hs-mint-soft;
+        border-color: rgba(45, 106, 79, 0.32);
+      }
+    }
   }
+
+  .q-separator {
+    display: none;
+  }
+}
+
+.q-dialog--right .q-card {
+  border-radius: $hs-radius-lg 0 0 $hs-radius-lg !important;
+  min-width: min(400px, 94vw);
+  max-width: 420px;
 }
 
 .hs-dialog-title {
   color: $hs-primary;
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: 1.35;
 }

@@ -52,9 +52,6 @@
             <template #prepend>
               <q-icon name="local_hospital" color="primary" size="18px" />
             </template>
-            <q-tooltip class="bg-primary text-white text-caption">
-              {{ t('roles.hospitalScope') }}
-            </q-tooltip>
           </q-select>
 
           <role-switcher :compact="$q.screen.lt.md" />
@@ -66,6 +63,7 @@
             dense
             icon="notifications_none"
             color="primary"
+            :aria-label="t('audit.notificationsTitle')"
             @click="notiOpen = true"
           >
             <q-badge
@@ -87,6 +85,7 @@
             dense
             icon="restart_alt"
             color="grey-7"
+            :aria-label="t('app.resetDemo')"
             @click="onResetDemo"
           >
             <q-tooltip class="bg-primary text-white text-caption">
@@ -100,7 +99,7 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
-      :width="256"
+      :width="272"
       :breakpoint="768"
       class="hs-sidebar column justify-between"
     >
@@ -183,9 +182,9 @@
     </q-drawer>
 
     <q-page-container>
-      <router-view #default="{ Component }">
+      <router-view #default="{ Component, route }">
         <transition name="hs-route">
-          <component :is="Component" />
+          <component :is="Component" :key="route.fullPath" />
         </transition>
       </router-view>
     </q-page-container>

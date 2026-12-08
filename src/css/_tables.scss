@@ -2,26 +2,34 @@
 
 .hs-table-toolbar {
   .hs-table-search .q-field__control {
-    min-height: 40px;
+    min-height: 42px;
     border-radius: 12px !important;
   }
 }
 
 .q-table__container {
-  border-radius: 16px;
-  border: 1px solid #d9ebe0;
+  border-radius: 18px;
+  border: 1px solid $hs-mint-border;
   background: #ffffff;
   overflow: hidden;
+  max-width: 100%;
+}
+
+.q-table__middle {
+  overflow-x: auto;
+  max-width: 100%;
 }
 
 .q-table thead tr th {
-  background: linear-gradient(180deg, #e5f4ec 0%, #d8eee2 100%);
+  background: linear-gradient(180deg, #eaf6ef 0%, #dfefe6 100%);
   color: $hs-ink;
   font-weight: 700;
-  font-size: 14.5px;
-  padding: 13px 16px;
+  font-size: 14px;
+  padding: 14px 18px;
   letter-spacing: 0.01em;
-  border-bottom: 1.5px solid #c0ded0;
+  border-bottom: 1px solid rgba(45, 106, 79, 0.16);
+  white-space: nowrap !important;
+  vertical-align: middle;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -30,30 +38,43 @@
 .q-table tbody td {
   font-size: 14.5px;
   color: $hs-ink-body;
-  padding: 12px 16px;
-  line-height: 1.45;
-  border-bottom-color: #edf5f0;
+  padding: 14px 18px;
+  line-height: 1.5;
+  border-bottom-color: rgba(27, 67, 50, 0.06);
+  vertical-align: middle;
+
+  .q-btn {
+    white-space: nowrap !important;
+  }
+
+  .q-btn__content {
+    flex-wrap: nowrap !important;
+  }
 }
 
 .q-table tbody tr {
-  transition: background-color 120ms ease;
+  transition: background-color 160ms ease;
 
   &:hover {
-    background: #f1faf4;
+    background: linear-gradient(
+      90deg,
+      rgba(232, 246, 238, 0.55) 0%,
+      rgba(242, 250, 245, 0.85) 100%
+    );
   }
 }
 
 .q-table__bottom {
   font-size: 13.5px;
   color: $hs-ink-muted;
-  border-top: 1px solid #e2efe7;
+  border-top: 1px solid rgba(27, 67, 50, 0.08);
   background: #fafdfb;
-  padding: 10px 16px;
-  min-height: 52px;
+  padding: 12px 18px;
+  min-height: 54px;
 }
 
 .hs-table-footer {
-  gap: 8px;
+  gap: 10px;
 }
 
 .hs-page-size-select {
@@ -85,7 +106,7 @@
 }
 
 .q-table .q-icon {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .q-chip {

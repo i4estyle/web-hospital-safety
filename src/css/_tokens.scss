@@ -1,37 +1,45 @@
-$hs-bg-start: #eff7f2;
-$hs-bg-mid: #f7fbf9;
-$hs-bg-end: #e5f3eb;
+$hs-bg-start: #f1f8f4;
+$hs-bg-mid: #f8fcfa;
+$hs-bg-end: #e9f5ee;
 
 $hs-primary: #1b4332;
 $hs-primary-mid: #2d6a4f;
 $hs-primary-light: #40916c;
 $hs-accent-mint: #52b788;
 $hs-mint-pill: #d6efe0;
-$hs-mint-soft: #eaf6ee;
-$hs-mint-border: #cde4d6;
+$hs-mint-soft: #edf7f1;
+$hs-mint-border: rgba(27, 67, 50, 0.1);
+$hs-mint-border-strong: rgba(45, 106, 79, 0.22);
 
 $hs-card-bg: #ffffff;
 $hs-ink: #123123;
 $hs-ink-body: #182720;
-$hs-ink-muted: #4b6156;
+$hs-ink-muted: #52685d;
 
 $hs-red: #dc2626;
-$hs-red-soft: #fef2f2;
-$hs-red-border: #fca5a5;
+$hs-red-soft: #fef5f5;
+$hs-red-border: rgba(220, 38, 38, 0.22);
 $hs-amber: #b45309;
 $hs-amber-soft: #fef3c7;
 
 $hs-radius-sm: 10px;
 $hs-radius-md: 14px;
-$hs-radius: 18px;
-$hs-radius-lg: 22px;
+$hs-radius: 20px;
+$hs-radius-lg: 24px;
 
-$hs-shadow: 0 4px 18px rgba(27, 67, 50, 0.06);
-$hs-shadow-hover: 0 12px 28px rgba(27, 67, 50, 0.11);
-$hs-shadow-dialog: 0 24px 56px rgba(16, 46, 33, 0.22);
+$hs-shadow:
+  0 1px 2px rgba(18, 49, 35, 0.04),
+  0 8px 24px rgba(18, 49, 35, 0.05);
+$hs-shadow-gloss:
+  inset 0 1px 0 rgba(255, 255, 255, 0.95),
+  0 12px 32px rgba(27, 67, 50, 0.09),
+  0 0 0 1px rgba(64, 145, 108, 0.26);
+$hs-shadow-dialog:
+  0 28px 64px rgba(14, 40, 28, 0.22),
+  0 4px 16px rgba(14, 40, 28, 0.08);
 
-$hs-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-$hs-ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+$hs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$hs-ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
 
 :root {
   --hs-bg-start: #{$hs-bg-start};
@@ -55,7 +63,7 @@ $hs-ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
   --hs-amber: #{$hs-amber};
   --hs-amber-soft: #{$hs-amber-soft};
   --hs-shadow: #{$hs-shadow};
-  --hs-shadow-hover: #{$hs-shadow-hover};
+  --hs-shadow-hover: #{$hs-shadow-gloss};
   --hs-shadow-dialog: #{$hs-shadow-dialog};
   --hs-radius: #{$hs-radius};
 }

@@ -3,60 +3,97 @@
 .hs-page-canvas,
 .hs-page-wrap {
   min-height: calc(100vh - 68px);
-  background: linear-gradient(135deg, $hs-bg-start 0%, $hs-bg-mid 55%, $hs-bg-end 100%);
-  padding: 24px 28px 40px;
+  background: linear-gradient(145deg, $hs-bg-start 0%, $hs-bg-mid 52%, $hs-bg-end 100%);
+  padding: 28px 36px 52px;
 }
 
 @media (max-width: 767px) {
   .hs-page-canvas,
   .hs-page-wrap {
-    padding: 16px 14px calc(88px + env(safe-area-inset-bottom, 0px));
+    padding: 18px 16px calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 .hs-card,
 .hs-surface-card {
-  background: $hs-card-bg;
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid $hs-mint-border;
   border-radius: $hs-radius;
   box-shadow: $hs-shadow;
+  position: relative;
   transition:
-    transform 200ms $hs-ease-out,
-    box-shadow 200ms ease,
-    border-color 180ms ease;
+    box-shadow 260ms $hs-ease-out,
+    border-color 240ms ease,
+    background-color 240ms ease;
 }
 
-.hs-card-hover:hover {
-  transform: translate3d(0, -3px, 0);
-  box-shadow: $hs-shadow-hover;
-  border-color: $hs-accent-mint;
+.hs-card-hover {
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(214, 239, 224, 0.16) 45%,
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 260ms $hs-ease-out;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: #ffffff;
+    border-color: rgba(64, 145, 108, 0.36);
+    box-shadow: $hs-shadow-gloss;
+
+    &::after {
+      opacity: 1;
+    }
+  }
 }
 
 .hs-card-red {
-  background: $hs-red-soft;
+  background: linear-gradient(180deg, #fffafa 0%, $hs-red-soft 100%);
   border: 1px solid $hs-red-border;
   border-left: 4px solid $hs-red;
   border-radius: $hs-radius;
-  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.08);
+  box-shadow: 0 6px 22px rgba(220, 38, 38, 0.07);
+  transition:
+    box-shadow 240ms $hs-ease-out,
+    border-color 220ms ease;
+
+  &.hs-card-hover:hover {
+    border-color: rgba(220, 38, 38, 0.42);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 12px 30px rgba(220, 38, 38, 0.12);
+  }
 }
 
 .hs-hero-banner {
-  background: linear-gradient(135deg, #143627 0%, #21543d 55%, #2f7255 100%);
+  background: linear-gradient(135deg, #123324 0%, #1e4f3a 52%, #2c6d51 100%);
   color: #ffffff;
-  border-radius: 20px;
+  border-radius: 22px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(20, 54, 39, 0.18);
+  border: 1px solid rgba(183, 228, 199, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 36px rgba(18, 51, 36, 0.16);
 
   &::after {
     content: '';
     position: absolute;
     right: -60px;
     top: -60px;
-    width: 240px;
-    height: 240px;
+    width: 260px;
+    height: 260px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.07);
+    background: radial-gradient(circle, rgba(183, 228, 199, 0.16) 0%, transparent 70%);
     pointer-events: none;
   }
 }
@@ -66,38 +103,47 @@
   color: #ffffff !important;
   border-radius: 12px !important;
   font-weight: 600;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 12px rgba(27, 67, 50, 0.18);
   transition:
-    transform 160ms $hs-ease-out,
-    box-shadow 160ms ease;
+    box-shadow 220ms $hs-ease-out,
+    filter 200ms ease;
 
   &:hover {
-    transform: translate3d(0, -1px, 0);
-    box-shadow: 0 8px 20px rgba(27, 67, 50, 0.25);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 8px 22px rgba(27, 67, 50, 0.26);
   }
 }
 
 .hs-btn-outline {
-  background: #ffffff !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   color: $hs-primary !important;
-  border: 1px solid $hs-mint-border !important;
+  border: 1px solid $hs-mint-border-strong !important;
   border-radius: 12px !important;
   font-weight: 600;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    transform 160ms $hs-ease-out;
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease;
 
   &:hover {
-    background: $hs-mint-soft !important;
-    border-color: $hs-accent-mint !important;
-    transform: translate3d(0, -1px, 0);
+    background: linear-gradient(180deg, #ffffff 0%, $hs-mint-soft 100%) !important;
+    border-color: rgba(64, 145, 108, 0.48) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 6px 16px rgba(27, 67, 50, 0.08);
   }
 }
 
 .hs-topbar {
-  background: #ffffff !important;
+  background: rgba(255, 255, 255, 0.96) !important;
   border-bottom: 1px solid $hs-mint-border;
-  box-shadow: 0 2px 12px rgba(27, 67, 50, 0.04);
+  box-shadow: 0 2px 14px rgba(18, 49, 35, 0.04);
   color: $hs-ink !important;
 }
 
@@ -108,30 +154,38 @@
 
 .hs-nav-item {
   border-radius: 12px;
-  margin: 3px 10px;
+  margin: 3px 12px;
+  padding: 8px 12px;
   color: #2b4137;
   font-weight: 600;
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms $hs-ease-out;
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+
+  .q-item__label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   .q-icon {
-    font-size: 21px;
+    font-size: 20px;
     color: $hs-primary-mid;
   }
 
   &:hover {
-    background: $hs-mint-soft;
+    background: linear-gradient(135deg, #f3faf6 0%, #e7f4ec 100%);
     color: $hs-primary;
-    transform: translate3d(2px, 0, 0);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 }
 
 .hs-nav-item-active {
-  background: $hs-mint-pill !important;
+  background: linear-gradient(135deg, #d8f0e2 0%, #c8e9d6 100%) !important;
   color: $hs-primary !important;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 
   .q-icon {
     color: $hs-primary !important;
@@ -147,9 +201,9 @@
 
 .q-menu {
   background: #ffffff !important;
-  border: 1px solid $hs-mint-border;
-  border-radius: 14px !important;
-  box-shadow: 0 14px 36px rgba(18, 49, 35, 0.14) !important;
+  border: 1px solid $hs-mint-border-strong;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 40px rgba(18, 49, 35, 0.14) !important;
 }
 
 .hs-locale-pill {
@@ -189,4 +243,8 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.4px;
+}
+
+.hs-nowrap {
+  white-space: nowrap !important;
 }
