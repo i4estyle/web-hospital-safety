@@ -114,7 +114,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
     mobileLabelKey: 'nav.mobileDefects',
     icon: 'report_problem',
     to: '/defects',
-    roles: ['inspector', 'hospital'],
+    roles: ['inspector', 'hospital', 'executive'],
     badgeType: 'red',
   },
   {
@@ -122,14 +122,14 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
     labelKey: 'nav.criteria',
     icon: 'gavel',
     to: '/criteria',
-    roles: ['inspector'],
+    roles: ['inspector', 'approver', 'admin'],
   },
   {
     id: 'archive',
     labelKey: 'nav.archive',
     icon: 'folder_open',
     to: '/archive',
-    roles: ['executive', 'inspector'],
+    roles: ['executive', 'inspector', 'hospital', 'approver'],
   },
   {
     id: 'admin',

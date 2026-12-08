@@ -35,7 +35,7 @@ import type {
   SystemUserItem,
 } from '@/types/domain.types';
 
-const DEMO_STORAGE_KEY = 'hs_demo_data_v1';
+const DEMO_STORAGE_KEY = 'hs_demo_data_v2';
 
 interface DemoSnapshot {
   hospitals: HospitalItem[];
