@@ -52,6 +52,11 @@
     border-radius: 6px !important;
   }
 
+  .q-table__middle {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   .q-table thead tr th {
     position: static !important;
     font-size: 12px !important;

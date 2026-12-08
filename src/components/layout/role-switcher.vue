@@ -4,7 +4,8 @@
     dense
     no-caps
     rounded
-    class="hs-btn-outline q-px-sm"
+    dropdown-icon="expand_more"
+    class="hs-btn-outline hs-topbar-pill"
     :icon="authStore.currentProfile.icon"
     :label="compact ? t('roles.switchRole') : activeRoleLabel"
     menu-anchor="bottom end"

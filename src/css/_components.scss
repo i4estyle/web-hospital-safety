@@ -206,28 +206,181 @@
   box-shadow: 0 16px 40px rgba(18, 49, 35, 0.14) !important;
 }
 
-.hs-locale-pill {
+.hs-topbar-actions {
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.hs-topbar-select {
+  width: 220px;
+
+  .q-field__control {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 999px !important;
+    padding: 0 10px 0 14px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+
+    &::before {
+      border: 1px solid $hs-mint-border-strong !important;
+    }
+
+    &:hover {
+      background: linear-gradient(180deg, #ffffff 0%, $hs-mint-soft 100%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 6px 16px rgba(27, 67, 50, 0.08);
+
+      &::before {
+        border-color: rgba(64, 145, 108, 0.48) !important;
+      }
+    }
+  }
+
+  .q-field__marginal {
+    height: 38px !important;
+  }
+
+  .q-field__prepend {
+    padding-right: 7px !important;
+  }
+
+  .q-field__append {
+    padding-left: 4px !important;
+
+    .q-icon {
+      font-size: 18px !important;
+      color: $hs-primary-mid;
+    }
+  }
+
+  .q-field__native {
+    min-height: 38px !important;
+    padding: 0 !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: $hs-primary !important;
+    line-height: 1.2;
+    align-items: center;
+  }
+}
+
+.hs-topbar-pill {
+  height: 38px !important;
+  min-height: 38px !important;
   border-radius: 999px !important;
-  padding: 3px 6px 3px 10px !important;
-  min-height: 36px;
+  padding: 0 11px 0 14px !important;
+  font-size: 13.5px !important;
 
   .q-btn__content {
-    gap: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    line-height: 1;
+  }
+
+  .on-left {
+    margin-right: 0 !important;
+    font-size: 18px !important;
+    color: $hs-primary;
   }
 
   .q-btn-dropdown__arrow {
-    margin-left: 1px !important;
+    margin-left: 2px !important;
+    font-size: 18px !important;
+    height: 18px;
+    line-height: 1;
+    color: $hs-primary-mid;
+  }
+}
+
+.hs-topbar-icon-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid $hs-mint-border-strong !important;
+  color: $hs-primary !important;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease;
+
+  &:hover {
+    background: linear-gradient(180deg, #ffffff 0%, $hs-mint-soft 100%) !important;
+    border-color: rgba(64, 145, 108, 0.48) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 6px 16px rgba(27, 67, 50, 0.08);
+  }
+
+  .q-badge--floating {
+    top: -3px;
+    right: -3px;
+  }
+}
+
+.hs-locale-pill {
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 999px !important;
+  padding: 0 10px 0 12px !important;
+
+  .q-btn__content {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: nowrap !important;
+    gap: 4px;
+    line-height: 1 !important;
+  }
+
+  .q-btn-dropdown__arrow {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 18px;
+    line-height: 1 !important;
+    margin: 0 !important;
     font-size: 18px !important;
     color: $hs-primary-mid;
   }
 }
 
+.hs-locale-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 18px;
+  line-height: 1;
+}
+
+.hs-locale-globe {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  line-height: 1 !important;
+}
+
 .hs-locale-code {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
   font-size: 13px;
   font-weight: 700;
   color: $hs-primary;
   letter-spacing: 0.4px;
   line-height: 1;
+}
+
+.hs-evidence-img {
+  box-shadow: 0 4px 14px rgba(18, 49, 35, 0.08);
 }
 
 .hs-locale-badge {

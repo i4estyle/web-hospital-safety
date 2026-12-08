@@ -349,7 +349,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { INSPECTION_CATEGORIES } from '@/constants/mock-seed';
+import { INSPECTION_CATEGORIES, getCategoryEvidencePhotos } from '@/constants/mock-seed';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
 import { useValidation } from '@/composables/use-validation';
@@ -449,9 +449,10 @@ const toggleNa = (item: ChecklistItem): void => {
 };
 
 const attachMockPhoto = (item: ChecklistItem): void => {
+  const pair = getCategoryEvidencePhotos(item.categoryId);
   demoStore.updateChecklistDetails(item.id, {
     photoName: `${item.code.toLowerCase()}_evidence.jpg`,
-    photoUrl: item.status === 'fail' ? '/images/stair-before.svg' : '/images/stair-after.svg',
+    photoUrl: item.status === 'fail' ? pair.before : pair.after,
   });
   showSuccess(`${item.code}: ${t('checklist.attachPhotoBtn')}`);
 };

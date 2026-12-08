@@ -35,7 +35,7 @@
           </section>
         </section>
 
-        <section class="row items-center q-gutter-x-xs no-wrap" style="flex-shrink: 0">
+        <section class="hs-topbar-actions row items-center no-wrap">
           <q-select
             v-if="$q.screen.gt.md && !authStore.isHospitalScoped"
             :model-value="authStore.hospitalId"
@@ -45,8 +45,9 @@
             dense
             outlined
             rounded
+            dropdown-icon="expand_more"
             bg-color="white"
-            style="width: 210px"
+            class="hs-topbar-select"
             @update:model-value="onHospitalChange"
           >
             <template #prepend>
@@ -63,6 +64,7 @@
             dense
             icon="notifications_none"
             color="primary"
+            class="hs-topbar-icon-btn"
             :aria-label="t('audit.notificationsTitle')"
             @click="notiOpen = true"
           >
@@ -84,7 +86,8 @@
             round
             dense
             icon="restart_alt"
-            color="grey-7"
+            color="primary"
+            class="hs-topbar-icon-btn"
             :aria-label="t('app.resetDemo')"
             @click="onResetDemo"
           >

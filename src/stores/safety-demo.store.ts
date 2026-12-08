@@ -13,6 +13,7 @@ import {
   INITIAL_STANDARDS,
   INITIAL_USERS,
   INSPECTION_CATEGORIES,
+  getCategoryEvidencePhotos,
 } from '@/constants/mock-seed';
 import { evaluateChecklistMeasurement } from '@/utils/criteria-evaluator';
 import { sanitizeText } from '@/utils/validators';
@@ -35,7 +36,7 @@ import type {
   SystemUserItem,
 } from '@/types/domain.types';
 
-const DEMO_STORAGE_KEY = 'hs_demo_data_v2';
+const DEMO_STORAGE_KEY = 'hs_demo_data_v3';
 
 interface DemoSnapshot {
   hospitals: HospitalItem[];
@@ -369,7 +370,7 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
           assignee: 'วิศวกรประจำโรงพยาบาล',
           dueDate: '15 ธ.ค. 2569',
           fixDetail: '',
-          beforePhoto: item.photoUrl ?? '/images/stair-before.svg',
+          beforePhoto: item.photoUrl ?? getCategoryEvidencePhotos(item.categoryId).before,
           afterPhoto: '',
         });
         pushNotification(
@@ -397,7 +398,7 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
     const nextStatus = evaluateChecklistMeasurement(item, rawValue);
     item.status = nextStatus;
     if (nextStatus === 'fail' && !item.photoUrl) {
-      item.photoUrl = '/images/stair-before.svg';
+      item.photoUrl = getCategoryEvidencePhotos(item.categoryId).before;
     }
     syncDefectForChecklistItem(item);
     const hosp = getHospitalById(item.hospitalId);
@@ -606,7 +607,7 @@ export const useSafetyDemoStore = defineStore('safety-demo', () => {
     target.dueDate = sanitizeText(patch.dueDate);
     target.fixDetail = sanitizeText(patch.fixDetail);
     if (patch.hasAfterPhoto) {
-      target.afterPhoto = '/images/stair-after.svg';
+      target.afterPhoto = getCategoryEvidencePhotos(target.categoryId).after;
     }
     const hosp = getHospitalById(target.hospitalId);
     pushAudit(

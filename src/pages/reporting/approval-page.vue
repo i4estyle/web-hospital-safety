@@ -140,7 +140,7 @@
             <section class="row q-col-gutter-md q-mb-md">
               <article class="col-12 col-sm-6">
                 <q-card flat bordered class="rounded-borders q-pa-sm">
-                  <q-img src="/images/stair-before.svg" :ratio="16 / 9" class="rounded-borders" />
+                  <q-img src="/images/stair-before.jpg" :ratio="16 / 9" class="rounded-borders" />
                   <footer class="row items-center justify-between q-mt-xs">
                     <span class="text-caption text-grey-7">ENV-L02: บันไดชั้น 4 (72 Lux)</span>
                     <status-badge tone="pass" label="PDPA ผ่าน" />

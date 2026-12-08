@@ -140,10 +140,10 @@
                     {{ t('defects.beforeLabel') }} ({{ activeDefect.measuredText }})
                   </span>
                   <q-img
-                    :src="activeDefect.beforePhoto || '/images/stair-before.svg'"
+                    :src="beforePhotoSrc"
                     :ratio="16 / 9"
-                    class="rounded-borders"
-                    style="border: 1px solid rgba(220, 38, 38, 0.25)"
+                    class="rounded-borders hs-evidence-img"
+                    style="border: 1px solid rgba(220, 38, 38, 0.28)"
                   />
                 </article>
                 <article class="col-6">
@@ -152,10 +152,10 @@
                   </span>
                   <q-img
                     v-if="hasAfterPhoto"
-                    src="/images/stair-after.svg"
+                    :src="afterPhotoSrc"
                     :ratio="16 / 9"
-                    class="rounded-borders"
-                    style="border: 1px solid rgba(22, 163, 74, 0.28)"
+                    class="rounded-borders hs-evidence-img"
+                    style="border: 1px solid rgba(22, 163, 74, 0.3)"
                   />
                   <q-btn
                     v-else-if="authStore.roleId !== 'executive'"
@@ -166,7 +166,7 @@
                     class="hs-btn-outline full-width q-py-md text-caption"
                     @click="hasAfterPhoto = true"
                   />
-                  <q-banner v-else dense rounded class="bg-grey-2 text-grey-7 text-caption">
+                  <q-banner v-else dense rounded class="bg-green-1 text-primary text-caption">
                     รอแนบภาพหลังแก้ไข
                   </q-banner>
                 </article>
@@ -196,6 +196,7 @@ import { useI18n } from 'vue-i18n';
 import type { QForm } from 'quasar';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
+import { getCategoryEvidencePhotos } from '@/constants/mock-seed';
 import { useValidation } from '@/composables/use-validation';
 import { useExport } from '@/composables/use-export';
 import { useNotify } from '@/composables/use-notify';
@@ -254,6 +255,21 @@ const activeDefect = computed<DefectItem | null>(
     filteredDefects.value[0] ??
     null,
 );
+
+const beforePhotoSrc = computed<string>(() => {
+  if (!activeDefect.value) return '/images/stair-before.jpg';
+  return (
+    activeDefect.value.beforePhoto ||
+    getCategoryEvidencePhotos(activeDefect.value.categoryId).before
+  );
+});
+
+const afterPhotoSrc = computed<string>(() => {
+  if (!activeDefect.value) return '/images/stair-after.jpg';
+  return (
+    activeDefect.value.afterPhoto || getCategoryEvidencePhotos(activeDefect.value.categoryId).after
+  );
+});
 
 const syncFormFromDefect = (d: DefectItem | null): void => {
   if (!d) return;

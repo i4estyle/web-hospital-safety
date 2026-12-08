@@ -16,8 +16,36 @@
 }
 
 .q-table__middle {
-  overflow-x: auto;
+  overflow: auto;
   max-width: 100%;
+  max-height: 520px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #74c69d #edf7f1;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #edf7f1;
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #88d1ac 0%, #52b788 100%);
+    border-radius: 999px;
+    border: 1.5px solid #edf7f1;
+
+    &:hover {
+      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
+    }
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: #edf7f1;
+  }
 }
 
 .q-table thead tr th {
@@ -32,7 +60,7 @@
   vertical-align: middle;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
 }
 
 .q-table tbody td {
@@ -66,43 +94,131 @@
 
 .q-table__bottom {
   font-size: 13.5px;
-  color: $hs-ink-muted;
-  border-top: 1px solid rgba(27, 67, 50, 0.08);
-  background: #fafdfb;
+  color: $hs-primary;
+  border-top: 1px solid rgba(45, 106, 79, 0.14);
+  background: linear-gradient(180deg, #f8fdfb 0%, #eff8f3 100%);
   padding: 12px 18px;
-  min-height: 54px;
+  min-height: 58px;
 }
 
 .hs-table-footer {
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hs-table-footer-meta {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hs-page-range-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: #e7f5ed;
+  border: 1px solid rgba(45, 106, 79, 0.18);
+  color: $hs-primary;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hs-page-size-wrap {
+  gap: 8px;
+}
+
+.hs-page-size-label {
+  color: $hs-ink-muted;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .hs-page-size-select {
   width: 78px;
 
   .q-field__control {
-    min-height: 32px !important;
-    height: 32px !important;
-    border-radius: 9px !important;
-    padding: 0 8px !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    padding: 0 6px 0 10px !important;
+    background: #ffffff !important;
+
+    &::before {
+      border: 1px solid rgba(45, 106, 79, 0.24) !important;
+    }
+
+    &:hover::before {
+      border-color: $hs-accent-mint !important;
+    }
   }
 
   .q-field__native {
     font-size: 13px !important;
-    font-weight: 600;
-    min-height: 30px !important;
+    font-weight: 700;
+    color: $hs-primary !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    align-items: center;
   }
 
   .q-field__append {
-    height: 30px !important;
+    height: 32px !important;
+
+    .q-icon {
+      font-size: 17px !important;
+      color: $hs-primary-mid;
+    }
   }
 }
 
-.hs-pagination .q-btn {
-  min-width: 30px;
-  min-height: 30px;
-  font-weight: 600;
-  font-size: 13px;
+.hs-pagination {
+  .q-pagination__content {
+    gap: 5px;
+    align-items: center;
+  }
+
+  .q-btn {
+    min-width: 34px !important;
+    min-height: 34px !important;
+    padding: 0 8px !important;
+    border-radius: 10px !important;
+    font-weight: 700;
+    font-size: 13px;
+    background: #edf7f2 !important;
+    color: $hs-primary !important;
+    border: 1px solid rgba(45, 106, 79, 0.16) !important;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+
+    &:hover:not(.disabled) {
+      background: #d8efe2 !important;
+      border-color: rgba(45, 106, 79, 0.36) !important;
+      box-shadow: 0 3px 10px rgba(27, 67, 50, 0.1);
+    }
+
+    &[aria-current='true'],
+    &[aria-current='page'],
+    &.q-btn--unelevated {
+      background: linear-gradient(135deg, $hs-primary 0%, $hs-primary-mid 100%) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 4px 12px rgba(27, 67, 50, 0.22);
+    }
+
+    &.disabled {
+      background: #f4faf7 !important;
+      color: #95b8a6 !important;
+      border-color: rgba(45, 106, 79, 0.1) !important;
+      opacity: 0.78 !important;
+    }
+  }
 }
 
 .q-table .q-icon {

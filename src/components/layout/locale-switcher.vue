@@ -11,8 +11,8 @@
     menu-self="top end"
   >
     <template #label>
-      <span class="row items-center no-wrap q-gutter-x-xs">
-        <q-icon name="language" size="18px" color="primary" />
+      <span class="hs-locale-inner">
+        <q-icon name="language" size="18px" color="primary" class="hs-locale-globe" />
         <span class="hs-locale-code">{{ currentCode }}</span>
       </span>
     </template>

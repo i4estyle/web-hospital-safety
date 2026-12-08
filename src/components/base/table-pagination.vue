@@ -1,20 +1,24 @@
 <template>
-  <footer class="hs-table-footer row items-center justify-between q-col-gutter-sm full-width">
-    <section class="row items-center q-gutter-x-sm">
-      <span class="text-caption text-grey-7 hs-tabular">
+  <footer class="hs-table-footer row items-center justify-between full-width">
+    <section class="hs-table-footer-meta row items-center no-wrap">
+      <span class="hs-page-range-pill hs-tabular">
         {{ t('common.showingRange', { start: startIndex, end: endIndex, total: totalRows }) }}
       </span>
-      <q-select
-        :model-value="rowsPerPage"
-        :options="PAGE_SIZE_OPTIONS"
-        dense
-        outlined
-        options-dense
-        bg-color="white"
-        class="hs-page-size-select"
-        :aria-label="t('common.rowsPerPage')"
-        @update:model-value="onRowsPerPageChange"
-      />
+      <section class="hs-page-size-wrap row items-center no-wrap">
+        <span class="hs-page-size-label">{{ t('common.rowsPerPage') }}</span>
+        <q-select
+          :model-value="rowsPerPage"
+          :options="PAGE_SIZE_OPTIONS"
+          dense
+          outlined
+          options-dense
+          dropdown-icon="expand_more"
+          bg-color="white"
+          class="hs-page-size-select"
+          :aria-label="t('common.rowsPerPage')"
+          @update:model-value="onRowsPerPageChange"
+        />
+      </section>
     </section>
     <q-pagination
       v-if="pagesNumber > 1"
@@ -24,10 +28,10 @@
       boundary-links
       direction-links
       ellipses
-      unelevated
-      rounded
+      flat
+      active-design="unelevated"
       dense
-      color="grey-7"
+      color="primary"
       active-color="primary"
       active-text-color="white"
       class="hs-pagination"
