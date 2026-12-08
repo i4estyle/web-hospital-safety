@@ -13,6 +13,8 @@ export default {
     loadingSub: 'Loading role permissions, 6-category legal criteria, and calibration records...',
     resetDemo: 'Reset Demo Data',
     resetDemoDone: 'Demo data restored to default state',
+    enterFullscreen: 'Enter Fullscreen',
+    exitFullscreen: 'Exit Fullscreen',
     demoMode: 'Interactive Demo',
   },
   nav: {

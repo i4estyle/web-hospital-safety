@@ -4,7 +4,7 @@
     dense
     no-caps
     rounded
-    aria-label="Language switcher"
+    :aria-label="t('common.language')"
     dropdown-icon="expand_more"
     class="hs-btn-outline hs-locale-pill"
     menu-anchor="bottom end"
@@ -56,7 +56,7 @@ const OPTIONS: LocaleOption[] = [
   { value: 'en-US', short: 'EN', label: 'English' },
 ];
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 
 const currentCode = computed<string>(() => (locale.value === 'en-US' ? 'EN' : 'TH'));
 

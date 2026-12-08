@@ -9,21 +9,18 @@
           dense
           icon="menu"
           color="primary"
-          class="hs-topbar-menu-btn q-mr-xs"
+          class="hs-topbar-menu-btn"
           :aria-label="t('nav.expandSidebar')"
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
-        <section
-          class="row items-center no-wrap col"
-          style="min-width: 0; overflow: hidden; gap: 8px"
-        >
+        <section class="hs-topbar-identity row items-center no-wrap col">
           <span v-if="isDrawerMobile" class="hs-brand-logo-wrap hs-brand-logo-sm">
             <img src="/favicon.svg" :alt="t('app.brandShort')" class="hs-brand-svg-sm" />
           </span>
           <section class="column col" style="min-width: 0; overflow: hidden">
             <span class="hs-topbar-hospital-name text-weight-bold text-primary ellipsis">
-              {{ $q.screen.xs ? shortHospitalName : currentHospital.name }}
+              {{ $q.screen.width < 920 ? shortHospitalName : currentHospital.name }}
             </span>
             <span v-if="$q.screen.gt.xs" class="text-caption text-grey-7 ellipsis">
               {{
@@ -84,46 +81,86 @@
             </q-list>
           </q-btn-dropdown>
 
-          <role-switcher :compact="$q.screen.lt.md" :avatar-only="$q.screen.xs" />
+          <role-switcher :compact="$q.screen.lt.md" :avatar-only="$q.screen.width < 920" />
           <locale-switcher />
 
-          <q-btn
-            flat
-            round
-            dense
-            icon="notifications_none"
-            color="primary"
-            class="hs-topbar-icon-btn"
-            :aria-label="t('audit.notificationsTitle')"
-            @click="notiOpen = true"
-          >
-            <q-badge
-              v-if="unreadCount > 0"
-              floating
-              rounded
-              color="negative"
-              :label="unreadCount"
-            />
-            <q-tooltip class="bg-primary text-white text-caption">
-              {{ t('audit.notificationsTitle') }}
-            </q-tooltip>
-          </q-btn>
+          <span v-if="$q.screen.gt.xs" class="hs-topbar-divider" aria-hidden="true" />
 
-          <q-btn
-            v-if="$q.screen.gt.xs"
-            flat
-            round
-            dense
-            icon="restart_alt"
-            color="primary"
-            class="hs-topbar-icon-btn"
-            :aria-label="t('app.resetDemo')"
-            @click="onResetDemo"
-          >
-            <q-tooltip class="bg-primary text-white text-caption">
-              {{ t('app.resetDemo') }}
-            </q-tooltip>
-          </q-btn>
+          <section class="hs-topbar-util-group row items-center no-wrap">
+            <q-btn
+              flat
+              round
+              dense
+              icon="notifications_none"
+              color="primary"
+              class="hs-topbar-icon-btn"
+              :aria-label="t('audit.notificationsTitle')"
+              @click="notiOpen = true"
+            >
+              <q-badge
+                v-if="unreadCount > 0"
+                floating
+                rounded
+                color="negative"
+                :label="unreadCount"
+              />
+              <q-tooltip
+                anchor="bottom middle"
+                self="top middle"
+                :offset="[0, 10]"
+                :delay="180"
+                class="hs-nav-tooltip"
+              >
+                {{ t('audit.notificationsTitle') }}
+              </q-tooltip>
+            </q-btn>
+
+            <q-btn
+              v-if="$q.screen.gt.xs"
+              flat
+              round
+              dense
+              icon="restart_alt"
+              color="primary"
+              class="hs-topbar-icon-btn"
+              :aria-label="t('app.resetDemo')"
+              @click="onResetDemo"
+            >
+              <q-tooltip
+                anchor="bottom middle"
+                self="top middle"
+                :offset="[0, 10]"
+                :delay="180"
+                class="hs-nav-tooltip"
+              >
+                {{ t('app.resetDemo') }}
+              </q-tooltip>
+            </q-btn>
+
+            <q-btn
+              v-if="isFullscreenSupported && $q.screen.gt.xs"
+              flat
+              round
+              dense
+              :icon="isFullscreen ? 'fullscreen_exit' : 'fullscreen'"
+              color="primary"
+              :class="['hs-topbar-icon-btn hs-fullscreen-btn', isFullscreen ? 'hs-topbar-icon-btn-active' : '']"
+              :aria-label="isFullscreen ? t('app.exitFullscreen') : t('app.enterFullscreen')"
+              :aria-pressed="isFullscreen"
+              @click="onToggleFullscreen"
+            >
+              <q-tooltip
+                ref="fullscreenTooltipRef"
+                anchor="bottom end"
+                self="top end"
+                :offset="[0, 10]"
+                :delay="180"
+                class="hs-nav-tooltip"
+              >
+                {{ isFullscreen ? t('app.exitFullscreen') : t('app.enterFullscreen') }}
+              </q-tooltip>
+            </q-btn>
+          </section>
         </section>
       </q-toolbar>
     </q-header>
@@ -136,7 +173,11 @@
       :width="272"
       :mini-width="80"
       :breakpoint="767"
-      :class="['hs-sidebar column justify-between', isMini ? 'hs-sidebar-mini' : '']"
+      :class="[
+        'hs-sidebar column justify-between',
+        isMini ? 'hs-sidebar-mini' : '',
+        isSidebarTransitioning ? 'hs-sidebar-animating' : '',
+      ]"
     >
       <button
         v-if="!isDrawerMobile"
@@ -152,10 +193,16 @@
           :class="['hs-toggle-chevron', isMini ? 'hs-toggle-chevron-flip' : '']"
         />
         <q-tooltip
+          ref="toggleTooltipRef"
+          :disable="isSidebarTransitioning"
+          :delay="240"
           anchor="center right"
           self="center left"
           :offset="[12, 0]"
-          class="hs-nav-tooltip"
+          transition-show="jump-right"
+          transition-hide="fade"
+          :transition-duration="150"
+          class="hs-nav-tooltip hs-nav-tooltip-arrow"
         >
           {{ isMini ? t('nav.expandSidebar') : t('nav.collapseSidebar') }}
         </q-tooltip>
@@ -174,6 +221,22 @@
               {{ t('app.brandSub') }}
             </span>
           </section>
+          <q-tooltip
+            :disable="!isMini || isSidebarTransitioning"
+            :delay="100"
+            anchor="center right"
+            self="center left"
+            :offset="[12, 0]"
+            transition-show="jump-right"
+            transition-hide="fade"
+            :transition-duration="150"
+            class="hs-nav-tooltip hs-nav-tooltip-arrow"
+          >
+            <span class="column">
+              <span class="text-weight-bold">{{ t('app.brandShort') }}</span>
+              <span class="text-caption" style="opacity: 0.84">{{ t('app.brandSub') }}</span>
+            </span>
+          </q-tooltip>
         </header>
 
         <div class="hs-sidebar-divider" />
@@ -209,7 +272,10 @@
               :key="item.id"
               clickable
               :to="item.to"
-              class="hs-nav-item"
+              :class="[
+                'hs-nav-item',
+                getBadgeCount(item) > 0 ? 'hs-nav-item-has-badge' : '',
+              ]"
               active-class="hs-nav-item-active"
             >
               <span class="hs-nav-row">
@@ -245,11 +311,15 @@
               </span>
 
               <q-tooltip
-                v-if="isMini"
+                :disable="!isMini || isSidebarTransitioning"
+                :delay="90"
                 anchor="center right"
                 self="center left"
-                :offset="[14, 0]"
-                class="hs-nav-tooltip"
+                :offset="[16, 0]"
+                transition-show="jump-right"
+                transition-hide="fade"
+                :transition-duration="150"
+                class="hs-nav-tooltip hs-nav-tooltip-arrow"
               >
                 <span class="row items-center no-wrap q-gutter-x-xs">
                   <span>{{ t(item.labelKey) }}</span>
@@ -293,11 +363,15 @@
               </span>
             </section>
             <q-tooltip
-              v-if="isMini"
+              :disable="!isMini || isSidebarTransitioning"
+              :delay="90"
               anchor="center right"
               self="center left"
-              :offset="[14, 0]"
-              class="hs-nav-tooltip"
+              :offset="[16, 0]"
+              transition-show="jump-right"
+              transition-hide="fade"
+              :transition-duration="150"
+              class="hs-nav-tooltip hs-nav-tooltip-arrow"
             >
               <span class="column">
                 <span class="text-weight-bold">{{ authStore.currentProfile.userName }}</span>
@@ -320,14 +394,18 @@
               <span class="hs-logout-icon-wrap">
                 <q-icon name="logout" size="18px" />
               </span>
-              <span class="hs-logout-label">{{ t('nav.backToLogin') }}</span>
+              <span class="hs-logout-label ellipsis">{{ t('nav.backToLogin') }}</span>
             </span>
             <q-tooltip
-              v-if="isMini"
+              :disable="!isMini || isSidebarTransitioning"
+              :delay="90"
               anchor="center right"
               self="center left"
-              :offset="[14, 0]"
-              class="hs-nav-tooltip"
+              :offset="[16, 0]"
+              transition-show="jump-right"
+              transition-hide="fade"
+              :transition-duration="150"
+              class="hs-nav-tooltip hs-nav-tooltip-arrow"
             >
               {{ t('nav.backToLogin') }}
             </q-tooltip>
@@ -377,20 +455,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuasar } from 'quasar';
+import type { QTooltip } from 'quasar';
 import { NAV_MENU_ITEMS } from '@/constants/role-permissions';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 import { useSafetyDemoStore } from '@/stores/safety-demo.store';
 import { useNotify } from '@/composables/use-notify';
+import { useFullscreen } from '@/composables/use-fullscreen';
 import RoleSwitcher from '@/components/layout/role-switcher.vue';
 import LocaleSwitcher from '@/components/layout/locale-switcher.vue';
 import NotificationDrawer from '@/components/layout/notification-drawer.vue';
 import type { NavMenuItem } from '@/types/domain.types';
 
 const SIDEBAR_MINI_KEY = 'hs_sidebar_mini';
+const SIDEBAR_TRANSITION_MS = 300;
 
 const $q = useQuasar();
 const router = useRouter();
@@ -398,10 +479,15 @@ const { t } = useI18n();
 const authStore = useAuthRoleStore();
 const demoStore = useSafetyDemoStore();
 const { showSuccess } = useNotify();
+const { isFullscreen, isSupported: isFullscreenSupported, toggleFullscreen } = useFullscreen();
 
 const leftDrawerOpen = ref<boolean>(false);
 const notiOpen = ref<boolean>(false);
 const sidebarMini = ref<boolean>(localStorage.getItem(SIDEBAR_MINI_KEY) === '1');
+const isSidebarTransitioning = ref<boolean>(false);
+const toggleTooltipRef = ref<InstanceType<typeof QTooltip> | null>(null);
+const fullscreenTooltipRef = ref<InstanceType<typeof QTooltip> | null>(null);
+let sidebarTransitionTimer: number | null = null;
 
 const isDrawerMobile = computed<boolean>(() => $q.screen.width < 768);
 const isMini = computed<boolean>(() => sidebarMini.value && !isDrawerMobile.value);
@@ -414,9 +500,30 @@ const hospitalSelectOptions = computed(() =>
 );
 
 const toggleSidebarMini = (): void => {
+  toggleTooltipRef.value?.hide();
+  isSidebarTransitioning.value = true;
+  if (sidebarTransitionTimer !== null) {
+    window.clearTimeout(sidebarTransitionTimer);
+  }
   sidebarMini.value = !sidebarMini.value;
   localStorage.setItem(SIDEBAR_MINI_KEY, sidebarMini.value ? '1' : '0');
+  sidebarTransitionTimer = window.setTimeout(() => {
+    isSidebarTransitioning.value = false;
+    sidebarTransitionTimer = null;
+  }, SIDEBAR_TRANSITION_MS);
 };
+
+const onToggleFullscreen = async (): Promise<void> => {
+  fullscreenTooltipRef.value?.hide();
+  await toggleFullscreen();
+};
+
+onBeforeUnmount(() => {
+  if (sidebarTransitionTimer !== null) {
+    window.clearTimeout(sidebarTransitionTimer);
+    sidebarTransitionTimer = null;
+  }
+});
 
 const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
 

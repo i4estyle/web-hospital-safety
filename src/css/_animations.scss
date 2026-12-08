@@ -170,7 +170,17 @@
   .hs-meter-fill::after,
   .hs-focus-spotlight,
   .hs-focus-spotlight::before,
-  .hs-focus-panel-pulse {
+  .hs-focus-panel-pulse,
+  .hs-topbar,
+  .q-page-container,
+  .q-drawer--left:not(.q-drawer--on-top),
+  .hs-toggle-chevron,
+  .hs-brand-text,
+  .hs-nav-label,
+  .hs-profile-meta,
+  .hs-logout-label,
+  .hs-nav-count,
+  .hs-nav-mini-badge {
     animation: none !important;
     transition: none !important;
   }

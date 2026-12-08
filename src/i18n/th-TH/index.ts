@@ -13,6 +13,8 @@ export default {
     loadingSub: 'ตรวจสอบสิทธิ์บทบาท เกณฑ์กฎหมาย 6 หมวด และสถานะเครื่องมือวัด...',
     resetDemo: 'รีเซ็ตข้อมูลเดโม',
     resetDemoDone: 'รีเซ็ตข้อมูลเดโมเรียบร้อย',
+    enterFullscreen: 'ขยายเต็มหน้าจอ',
+    exitFullscreen: 'ออกจากโหมดเต็มจอ',
     demoMode: 'โหมดทดลองใช้งาน',
   },
   nav: {
