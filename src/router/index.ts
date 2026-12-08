@@ -11,16 +11,16 @@ import { canRoleAccessPath, ROLE_PROFILES } from '@/constants/role-permissions';
 import { useAuthRoleStore } from '@/stores/auth-role.store';
 
 export default defineRouter(function ({ store }) {
-  const createHistory = process.env.SERVER
+  const createHistory = import.meta.env.QUASAR_SERVER
     ? createMemoryHistory
-    : process.env.VUE_ROUTER_MODE === 'history'
+    : import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history'
       ? createWebHistory
       : createWebHashHistory;
 
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
-    history: createHistory(process.env.VUE_ROUTER_BASE),
+    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   });
 
   Router.beforeEach((to) => {
