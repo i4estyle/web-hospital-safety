@@ -166,7 +166,7 @@
                   </p>
                 </header>
 
-                <q-form ref="formRef" class="q-gutter-y-md" @submit.prevent="onSubmit">
+                <q-form ref="formRef" class="column" style="gap: 14px" @submit.prevent="onSubmit">
                   <section>
                     <label class="hs-login-field-label" for="hs-username">
                       {{ t('login.usernameLabel') }}
@@ -175,6 +175,7 @@
                       id="hs-username"
                       v-model="username"
                       outlined
+                      hide-bottom-space
                       placeholder="name@moph.go.th"
                       :rules="[ssoUserRule()]"
                       lazy-rules
@@ -193,6 +194,7 @@
                       id="hs-password"
                       v-model="password"
                       outlined
+                      hide-bottom-space
                       :type="showPassword ? 'text' : 'password'"
                       placeholder="••••••••"
                       :rules="[requiredTextRule(6, 64)]"
@@ -212,7 +214,7 @@
                     </q-input>
                   </section>
 
-                  <section class="row items-center justify-between">
+                  <section class="row items-center justify-between q-mt-xs">
                     <q-checkbox
                       v-model="rememberMe"
                       dense
