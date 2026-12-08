@@ -1,0 +1,363 @@
+<template>
+  <q-page class="hs-page-wrap">
+    <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
+      <header class="col-12 col-md-auto">
+        <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('archive.title') }}</h1>
+        <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
+          {{ t('dashboard.fiscalYear') }} · {{ t('report.lockedBadge') }}
+        </p>
+      </header>
+      <nav class="col-12 col-md-auto row items-center q-gutter-sm">
+        <q-btn
+          color="primary"
+          unelevated
+          no-caps
+          rounded
+          icon="folder_zip"
+          :label="t('archive.bulkExportBtn')"
+          :disable="filteredReports.length === 0"
+          @click="handleBulkExport"
+        >
+          <q-tooltip class="bg-primary text-white">
+            {{ t('archive.bulkExportBtn') }}
+          </q-tooltip>
+        </q-btn>
+      </nav>
+    </section>
+
+    <section class="row q-col-gutter-md q-mb-md hs-fade-up hs-stagger-1">
+      <article class="col-12 col-sm-6 col-md-3">
+        <kpi-card
+          :label="t('dashboard.kpiApproved')"
+          :value="approvedSessions.length"
+          :unit="t('dashboard.reportsUnit')"
+          icon="verified"
+          accent="primary"
+        />
+      </article>
+      <article class="col-12 col-sm-6 col-md-3">
+        <kpi-card
+          :label="t('archive.latestOnly')"
+          :value="latestApprovedCount"
+          :unit="t('dashboard.reportsUnit')"
+          icon="lock"
+          accent="green"
+        />
+      </article>
+      <article class="col-12 col-sm-6 col-md-3">
+        <kpi-card
+          :label="t('dashboard.kpiPassRate')"
+          :value="`${passRatePercent}%`"
+          icon="check_circle"
+          accent="green"
+        />
+      </article>
+      <article class="col-12 col-sm-6 col-md-3">
+        <kpi-card
+          :label="t('dashboard.kpiRedAlerts')"
+          :value="openRedCount"
+          :unit="t('dashboard.itemsUnit')"
+          icon="warning"
+          accent="red"
+        />
+      </article>
+    </section>
+
+    <q-card flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+      <section class="row q-col-gutter-sm items-center q-mb-md">
+        <q-input
+          v-model="searchQuery"
+          outlined
+          dense
+          clearable
+          bg-color="white"
+          class="col-12 col-md-4"
+          :placeholder="t('sessions.searchPlaceholder')"
+          :rules="[optionalTextRule(100)]"
+          hide-bottom-space
+        >
+          <template #prepend>
+            <q-icon name="search" color="primary" />
+          </template>
+        </q-input>
+        <q-select
+          v-model="hospitalFilter"
+          outlined
+          dense
+          emit-value
+          map-options
+          bg-color="white"
+          class="col-12 col-sm-6 col-md-4"
+          :disable="isHospitalScoped"
+          :options="hospitalOptions"
+          :label="t('archive.colHospital')"
+        />
+        <q-toggle
+          v-model="latestOnly"
+          color="primary"
+          class="col-12 col-sm-6 col-md-4"
+          :label="t('archive.latestOnly')"
+        />
+      </section>
+
+      <q-table
+        flat
+        :rows="filteredReports"
+        :columns="columns"
+        row-key="id"
+        :pagination="{ rowsPerPage: 10 }"
+        :no-data-label="t('common.noData')"
+        wrap-cells
+      >
+        <template #body-cell-reportNo="props">
+          <q-td :props="props">
+            <span class="text-weight-bold text-primary">{{ (props.row as InspectionSession).reportNo }}</span>
+            <p class="text-caption text-grey-6 q-ma-none">{{ (props.row as InspectionSession).id }}</p>
+          </q-td>
+        </template>
+        <template #body-cell-hospital="props">
+          <q-td :props="props">
+            <span class="text-weight-medium text-dark">
+              {{ store.getHospitalById((props.row as InspectionSession).hospitalId).name }}
+            </span>
+            <p class="text-caption text-grey-7 q-ma-none">
+              {{ (props.row as InspectionSession).areaSummary }}
+            </p>
+          </q-td>
+        </template>
+        <template #body-cell-approver="props">
+          <q-td :props="props">
+            <status-badge
+              tone="locked"
+              :label="(props.row as InspectionSession).approvedBy ?? 'e-Sign'"
+              :tooltip="t('report.lockedBadge')"
+            />
+          </q-td>
+        </template>
+        <template #body-cell-version="props">
+          <q-td :props="props">
+            <q-chip dense color="green-1" text-color="primary" class="text-weight-bold">
+              Rev.{{ (props.row as InspectionSession).revision }} · {{ (props.row as InspectionSession).formVersion }}
+            </q-chip>
+          </q-td>
+        </template>
+        <template #body-cell-summary="props">
+          <q-td :props="props">
+            <span class="text-positive text-weight-bold">
+              {{ t('dashboard.passLabel') }} {{ getSessionCounts((props.row as InspectionSession).id).pass }}
+            </span>
+            <span class="q-mx-xs text-grey-5">/</span>
+            <span class="text-negative text-weight-bold">
+              {{ t('dashboard.failLabel') }} {{ getSessionCounts((props.row as InspectionSession).id).fail }}
+            </span>
+          </q-td>
+        </template>
+        <template #body-cell-action="props">
+          <q-td :props="props" class="q-gutter-xs">
+            <q-btn
+              flat
+              dense
+              no-caps
+              color="primary"
+              icon="description"
+              :label="t('common.view')"
+              @click="openReport((props.row as InspectionSession).id)"
+            />
+            <q-btn
+              flat
+              dense
+              round
+              color="positive"
+              icon="table_view"
+              @click="exportSingleCsv(props.row as InspectionSession)"
+            >
+              <q-tooltip class="bg-primary text-white">{{ t('report.exportExcel') }}</q-tooltip>
+            </q-btn>
+            <q-btn
+              flat
+              dense
+              round
+              color="grey-8"
+              icon="picture_as_pdf"
+              @click="exportSinglePdf(props.row as InspectionSession)"
+            >
+              <q-tooltip class="bg-primary text-white">{{ t('report.exportPdf') }}</q-tooltip>
+            </q-btn>
+          </q-td>
+        </template>
+      </q-table>
+    </q-card>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import type { QTableColumn } from 'quasar';
+import KpiCard from 'src/components/base/kpi-card.vue';
+import StatusBadge from 'src/components/base/status-badge.vue';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
+import { useValidation } from 'src/composables/use-validation';
+import { useExport } from 'src/composables/use-export';
+import { useNotify } from 'src/composables/use-notify';
+import type { InspectionSession } from 'src/types/domain.types';
+
+const { t } = useI18n();
+const router = useRouter();
+const auth = useAuthRoleStore();
+const store = useSafetyDemoStore();
+const { optionalTextRule } = useValidation();
+const { downloadCsv, printReportPdf } = useExport();
+const notify = useNotify();
+
+const isHospitalScoped = computed<boolean>(
+  () => auth.currentRole === 'hospital' || auth.currentRole === 'executive',
+);
+
+const searchQuery = ref<string>('');
+const hospitalFilter = ref<string>(isHospitalScoped.value ? auth.selectedHospitalId : 'all');
+const latestOnly = ref<boolean>(true);
+
+watch(
+  () => [auth.currentRole, auth.selectedHospitalId],
+  () => {
+    hospitalFilter.value = isHospitalScoped.value ? auth.selectedHospitalId : 'all';
+  },
+);
+
+const hospitalOptions = computed(() => [
+  { label: t('dashboard.allHospitals'), value: 'all' },
+  ...store.hospitals.map((h) => ({ label: h.name, value: h.id })),
+]);
+
+const approvedSessions = computed<InspectionSession[]>(() =>
+  store.sessions.filter((s) => {
+    if (s.status !== 'approved') return false;
+    if (isHospitalScoped.value && s.hospitalId !== auth.selectedHospitalId) return false;
+    return true;
+  }),
+);
+
+const latestApprovedCount = computed<number>(() => {
+  const map = new Map<string, InspectionSession>();
+  for (const s of approvedSessions.value) {
+    const existing = map.get(s.reportNo);
+    if (!existing || s.revision > existing.revision) {
+      map.set(s.reportNo, s);
+    }
+  }
+  return map.size;
+});
+
+const filteredReports = computed<InspectionSession[]>(() => {
+  const q = (searchQuery.value ?? '').trim().toLowerCase();
+  let list = approvedSessions.value.filter((s) => {
+    const hospName = store.getHospitalById(s.hospitalId).name.toLowerCase();
+    const matchHosp = hospitalFilter.value === 'all' || s.hospitalId === hospitalFilter.value;
+    const matchQ =
+      !q ||
+      s.reportNo.toLowerCase().includes(q) ||
+      s.id.toLowerCase().includes(q) ||
+      hospName.includes(q);
+    return matchHosp && matchQ;
+  });
+
+  if (latestOnly.value) {
+    const latestMap = new Map<string, InspectionSession>();
+    for (const item of list) {
+      const prev = latestMap.get(item.reportNo);
+      if (!prev || item.revision > prev.revision) {
+        latestMap.set(item.reportNo, item);
+      }
+    }
+    list = Array.from(latestMap.values());
+  }
+  return list;
+});
+
+const passRatePercent = computed<number>(() => {
+  const checked = store.checklist.filter((c) => c.status === 'pass' || c.status === 'fail');
+  if (checked.length === 0) return 100;
+  const passed = checked.filter((c) => c.status === 'pass').length;
+  return Math.round((passed / checked.length) * 100);
+});
+
+const openRedCount = computed<number>(
+  () => store.defects.filter((d) => d.status !== 'closed').length,
+);
+
+const columns = computed<QTableColumn<InspectionSession>[]>(() => [
+  { name: 'reportNo', label: t('archive.colReportNo'), field: 'reportNo', align: 'left', sortable: true },
+  { name: 'hospital', label: t('archive.colHospital'), field: 'hospitalId', align: 'left' },
+  { name: 'approvedAt', label: t('archive.colApprovedAt'), field: (r) => r.approvedAt ?? r.inspectedDate, align: 'left' },
+  { name: 'approver', label: t('archive.colApprover'), field: (r) => r.approvedBy ?? '-', align: 'left' },
+  { name: 'version', label: t('archive.colVersion'), field: 'revision', align: 'center' },
+  { name: 'summary', label: t('archive.colSummary'), field: 'status', align: 'center' },
+  { name: 'action', label: t('archive.colAction'), field: 'id', align: 'right' },
+]);
+
+const getSessionCounts = (sessionId: string): { pass: number; fail: number } => {
+  const items = store.checklist.filter((c) => c.sessionId === sessionId);
+  if (items.length === 0) {
+    return { pass: 38, fail: 2 };
+  }
+  return {
+    pass: items.filter((c) => c.status === 'pass').length,
+    fail: items.filter((c) => c.status === 'fail').length,
+  };
+};
+
+const openReport = async (sessionId: string): Promise<void> => {
+  store.activeSessionId = sessionId;
+  await router.push('/report');
+};
+
+const exportSingleCsv = (session: InspectionSession): void => {
+  const hosp = store.getHospitalById(session.hospitalId);
+  const counts = getSessionCounts(session.id);
+  downloadCsv(
+    `${session.reportNo}-Rev${session.revision}.csv`,
+    ['Report No', 'Hospital', 'Date', 'Approver (e-Sign)', 'Revision', 'Pass', 'Red Alert'],
+    [
+      [
+        session.reportNo,
+        hosp.name,
+        session.approvedAt ?? session.inspectedDate,
+        session.approvedBy ?? '-',
+        `Rev.${session.revision}`,
+        String(counts.pass),
+        String(counts.fail),
+      ],
+    ],
+  );
+  notify.success(t('report.exportedCsvToast'));
+};
+
+const exportSinglePdf = (session: InspectionSession): void => {
+  store.activeSessionId = session.id;
+  printReportPdf();
+  notify.info(t('report.exportedPdfToast'));
+};
+
+const handleBulkExport = (): void => {
+  const rows = filteredReports.value.map((s) => {
+    const counts = getSessionCounts(s.id);
+    return [
+      s.reportNo,
+      store.getHospitalById(s.hospitalId).name,
+      s.approvedAt ?? s.inspectedDate,
+      s.approvedBy ?? '-',
+      `Rev.${s.revision} (${s.formVersion})`,
+      `${counts.pass} pass / ${counts.fail} fail`,
+    ];
+  });
+  downloadCsv(
+    'HS4-HA-SAR-Pack-2569.csv',
+    ['Report No', 'Hospital', 'Approved Date', 'Approver', 'Version', 'Summary'],
+    rows,
+  );
+  notify.success(t('archive.bulkExportToast', { count: rows.length }));
+};
+</script>

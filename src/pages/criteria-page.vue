@@ -1,0 +1,449 @@
+<template>
+  <q-page class="hs-page-wrap">
+    <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
+      <header class="col-12 col-md-auto">
+        <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('criteria.title') }}</h1>
+        <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
+          {{ t('sessions.activeFormBadge') }} · HS4 / HA
+        </p>
+      </header>
+      <nav class="col-12 col-md-auto row items-center q-gutter-sm">
+        <q-btn-toggle
+          v-model="activeTab"
+          unelevated
+          no-caps
+          rounded
+          toggle-color="primary"
+          color="white"
+          text-color="primary"
+          class="hs-surface-card"
+          :options="tabOptions"
+        />
+        <q-btn
+          v-if="canEditCriteria"
+          color="primary"
+          unelevated
+          no-caps
+          rounded
+          icon="add_circle"
+          :label="t('criteria.addCriteriaBtn')"
+          @click="openAddDialog"
+        >
+          <q-tooltip class="bg-primary text-white">
+            {{ t('criteria.addedCriteriaToast') }}
+          </q-tooltip>
+        </q-btn>
+      </nav>
+    </section>
+
+    <section v-if="activeTab === 'forms'" class="row q-col-gutter-md hs-fade-up hs-stagger-1">
+      <article
+        v-for="cat in INSPECTION_CATEGORIES"
+        :key="cat.id"
+        class="col-12 col-sm-6 col-md-4"
+      >
+        <q-card flat class="hs-surface-card hs-card-hover full-height column justify-between q-pa-md">
+          <section>
+            <header class="row items-center justify-between q-mb-sm">
+              <q-avatar size="40px" color="green-1" text-color="primary">
+                <q-icon :name="cat.icon" size="22px" />
+              </q-avatar>
+              <status-badge tone="pass" :label="t('criteria.activeVersion')" />
+            </header>
+            <h2 class="text-subtitle1 text-weight-bold text-dark q-ma-none q-mb-xs">
+              {{ locale === 'en-US' ? cat.labelEn : cat.labelTh }}
+            </h2>
+            <p class="text-caption text-grey-7 q-ma-none q-mb-sm">
+              {{ cat.lawSummary }}
+            </p>
+          </section>
+          <footer class="row items-center justify-between q-pt-sm" style="border-top: 1px solid var(--hs-border-subtle)">
+            <q-chip dense color="green-1" text-color="primary" icon="checklist" class="text-weight-bold">
+              {{ t('criteria.itemsCount', { count: cat.itemCount }) }}
+            </q-chip>
+            <span class="row q-gutter-xs">
+              <q-btn
+                flat
+                dense
+                no-caps
+                color="grey-7"
+                icon="history"
+                :label="t('criteria.versionHistoryBtn')"
+                @click="openVersionHistory(cat)"
+              />
+              <q-btn
+                flat
+                dense
+                no-caps
+                color="primary"
+                icon="gavel"
+                :label="t('common.view')"
+                @click="jumpToCategoryStandards(cat.id)"
+              />
+            </span>
+          </footer>
+        </q-card>
+      </article>
+    </section>
+
+    <q-card v-else flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-1">
+      <section class="row q-col-gutter-sm items-center q-mb-md">
+        <q-input
+          v-model="searchQuery"
+          outlined
+          dense
+          clearable
+          bg-color="white"
+          class="col-12 col-md-5"
+          :placeholder="t('common.search')"
+          :rules="[optionalTextRule(100)]"
+          hide-bottom-space
+        >
+          <template #prepend>
+            <q-icon name="search" color="primary" />
+          </template>
+        </q-input>
+        <q-select
+          v-model="selectedCategory"
+          outlined
+          dense
+          emit-value
+          map-options
+          bg-color="white"
+          class="col-12 col-sm-6 col-md-4"
+          :options="categoryFilterOptions"
+          :label="t('criteria.colCategory')"
+        />
+        <q-select
+          v-model="selectedStatus"
+          outlined
+          dense
+          emit-value
+          map-options
+          bg-color="white"
+          class="col-12 col-sm-6 col-md-3"
+          :options="statusFilterOptions"
+          :label="t('criteria.colStatus')"
+        />
+      </section>
+
+      <q-table
+        flat
+        :rows="filteredStandards"
+        :columns="columns"
+        row-key="id"
+        :pagination="{ rowsPerPage: 12 }"
+        :no-data-label="t('common.noData')"
+        wrap-cells
+      >
+        <template #body-cell-code="props">
+          <q-td :props="props">
+            <span class="text-weight-bold text-primary">{{ (props.row as LegalStandardItem).code }}</span>
+            <q-badge color="green-1" text-color="primary" class="q-ml-xs">
+              {{ (props.row as LegalStandardItem).version }}
+            </q-badge>
+          </q-td>
+        </template>
+        <template #body-cell-category="props">
+          <q-td :props="props">
+            {{ getCategoryLabel((props.row as LegalStandardItem).categoryId) }}
+          </q-td>
+        </template>
+        <template #body-cell-threshold="props">
+          <q-td :props="props">
+            <span class="text-weight-bold text-dark">
+              {{ (props.row as LegalStandardItem).threshold }}
+            </span>
+            <span class="text-caption text-grey-7 q-ml-xs">
+              {{ (props.row as LegalStandardItem).unit }}
+            </span>
+          </q-td>
+        </template>
+        <template #body-cell-status="props">
+          <q-td :props="props">
+            <status-badge
+              :tone="(props.row as LegalStandardItem).status === 'verified' ? 'pass' : 'warn'"
+              :label="
+                (props.row as LegalStandardItem).status === 'verified'
+                  ? t('criteria.verified')
+                  : t('criteria.pendingConfirm')
+              "
+            />
+          </q-td>
+        </template>
+      </q-table>
+    </q-card>
+
+    <q-dialog v-model="historyDialog">
+      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-subtitle1 text-weight-bold text-primary">
+            {{ t('criteria.versionHistoryBtn') }} · {{ historyCategoryName }}
+          </span>
+          <q-btn flat round dense icon="close" @click="historyDialog = false" />
+        </q-card-section>
+        <q-separator />
+        <q-card-section class="q-gutter-sm">
+          <q-banner rounded class="bg-green-1 text-primary">
+            <template #avatar>
+              <q-icon name="verified" color="primary" />
+            </template>
+            <strong>v1.2 (ใช้งานปัจจุบัน · 01 ธ.ค. 2569)</strong> — ปรับปรุงเกณฑ์น้ำทิ้งอาคาร ก/ข และอ้างอิงกฎกระทรวงไฟฟ้า 2558
+          </q-banner>
+          <q-banner rounded class="bg-grey-2 text-grey-8">
+            <template #avatar>
+              <q-icon name="history" color="grey-7" />
+            </template>
+            <strong>v1.1 (01 ต.ค. 2568)</strong> — เพิ่มเกณฑ์เครื่องให้สารละลาย (Infusion Pump) ±5% ตาม SMM 03-1
+          </q-banner>
+          <q-banner rounded class="bg-grey-2 text-grey-8">
+            <template #avatar>
+              <q-icon name="archive" color="grey-7" />
+            </template>
+            <strong>v1.0 (01 ม.ค. 2568)</strong> — โครงสร้างมาตรฐานเริ่มต้น 6 หมวด (เก็บประวัติผลตรวจย้อนหลังครบ)
+          </q-banner>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn flat no-caps color="primary" :label="t('common.close')" @click="historyDialog = false" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="addDialog">
+      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 560px; width: 100%">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-subtitle1 text-weight-bold text-primary">
+            {{ t('criteria.addCriteriaBtn') }}
+          </span>
+          <q-btn flat round dense icon="close" @click="addDialog = false" />
+        </q-card-section>
+        <q-separator />
+        <q-form ref="criteriaFormRef" @submit.prevent="submitCriteria">
+          <q-card-section class="q-gutter-sm">
+            <q-input
+              v-model="newForm.code"
+              outlined
+              dense
+              bg-color="white"
+              :label="t('criteria.colCode')"
+              placeholder="STD-21"
+              :rules="[uniqueCodeRule(existingStandardCodes)]"
+            />
+            <q-select
+              v-model="newForm.categoryId"
+              outlined
+              dense
+              emit-value
+              map-options
+              bg-color="white"
+              :label="t('criteria.colCategory')"
+              :options="categorySelectOptions"
+            />
+            <q-input
+              v-model="newForm.topic"
+              outlined
+              dense
+              bg-color="white"
+              :label="t('criteria.colTopic')"
+              :rules="[requiredTextRule(3, 180)]"
+            />
+            <section class="row q-col-gutter-sm">
+              <q-input
+                v-model="newForm.threshold"
+                outlined
+                dense
+                bg-color="white"
+                class="col-12 col-sm-7"
+                :label="t('criteria.colThreshold')"
+                placeholder="≥ 100 / ≤ 5"
+                :rules="[requiredTextRule(1, 60)]"
+              />
+              <q-input
+                v-model="newForm.unit"
+                outlined
+                dense
+                bg-color="white"
+                class="col-12 col-sm-5"
+                :label="t('criteria.colUnit')"
+                placeholder="Lux / Ohm"
+                :rules="[requiredTextRule(1, 30)]"
+              />
+            </section>
+            <q-input
+              v-model="newForm.lawRef"
+              outlined
+              dense
+              bg-color="white"
+              :label="t('criteria.colLaw')"
+              :rules="[requiredTextRule(4, 200)]"
+            />
+            <q-select
+              v-model="newForm.status"
+              outlined
+              dense
+              emit-value
+              map-options
+              bg-color="white"
+              :label="t('criteria.colStatus')"
+              :options="newStatusOptions"
+            />
+          </q-card-section>
+          <q-card-actions align="right" class="q-px-md q-pb-md">
+            <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" @click="addDialog = false" />
+            <q-btn unelevated no-caps rounded color="primary" type="submit" :label="t('common.save')" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { QForm, QTableColumn } from 'quasar';
+import StatusBadge from 'src/components/base/status-badge.vue';
+import { INSPECTION_CATEGORIES, type CategoryMeta } from 'src/constants/mock-seed';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
+import { useValidation } from 'src/composables/use-validation';
+import { useNotify } from 'src/composables/use-notify';
+import type { InspectionCategoryId, LegalStandardItem } from 'src/types/domain.types';
+
+const { t, locale } = useI18n();
+const auth = useAuthRoleStore();
+const store = useSafetyDemoStore();
+const { requiredTextRule, optionalTextRule, uniqueCodeRule } = useValidation();
+const notify = useNotify();
+
+const activeTab = ref<'forms' | 'standards'>('forms');
+const searchQuery = ref<string>('');
+const selectedCategory = ref<string>('all');
+const selectedStatus = ref<string>('all');
+const historyDialog = ref<boolean>(false);
+const historyCategoryName = ref<string>('');
+const addDialog = ref<boolean>(false);
+const criteriaFormRef = ref<QForm | null>(null);
+
+const newForm = reactive<{
+  code: string;
+  categoryId: InspectionCategoryId;
+  topic: string;
+  threshold: string;
+  unit: string;
+  lawRef: string;
+  status: 'verified' | 'pending';
+}>({
+  code: '',
+  categoryId: 'building',
+  topic: '',
+  threshold: '',
+  unit: '',
+  lawRef: '',
+  status: 'verified',
+});
+
+const canEditCriteria = computed<boolean>(
+  () => auth.currentRole === 'inspector' || auth.currentRole === 'admin',
+);
+
+const tabOptions = computed(() => [
+  { label: t('criteria.tabForms'), value: 'forms' },
+  { label: t('criteria.tabStandards'), value: 'standards' },
+]);
+
+const categorySelectOptions = computed(() =>
+  INSPECTION_CATEGORIES.map((c) => ({
+    label: locale.value === 'en-US' ? c.shortEn : c.shortTh,
+    value: c.id,
+  })),
+);
+
+const categoryFilterOptions = computed(() => [
+  { label: t('equipment.allCategory'), value: 'all' },
+  ...categorySelectOptions.value,
+]);
+
+const statusFilterOptions = computed(() => [
+  { label: t('defects.all'), value: 'all' },
+  { label: t('criteria.verified'), value: 'verified' },
+  { label: t('criteria.pendingConfirm'), value: 'pending' },
+]);
+
+const newStatusOptions = computed(() => [
+  { label: t('criteria.verified'), value: 'verified' },
+  { label: t('criteria.pendingConfirm'), value: 'pending' },
+]);
+
+const existingStandardCodes = computed<string[]>(() => store.standards.map((s) => s.code));
+
+const filteredStandards = computed<LegalStandardItem[]>(() => {
+  const q = (searchQuery.value ?? '').trim().toLowerCase();
+  return store.standards.filter((item) => {
+    const matchCat = selectedCategory.value === 'all' || item.categoryId === selectedCategory.value;
+    const matchStatus = selectedStatus.value === 'all' || item.status === selectedStatus.value;
+    const matchQ =
+      !q ||
+      item.code.toLowerCase().includes(q) ||
+      item.topic.toLowerCase().includes(q) ||
+      item.lawRef.toLowerCase().includes(q);
+    return matchCat && matchStatus && matchQ;
+  });
+});
+
+const columns = computed<QTableColumn<LegalStandardItem>[]>(() => [
+  { name: 'code', label: t('criteria.colCode'), field: 'code', align: 'left', sortable: true },
+  { name: 'category', label: t('criteria.colCategory'), field: 'categoryId', align: 'left' },
+  { name: 'topic', label: t('criteria.colTopic'), field: 'topic', align: 'left' },
+  { name: 'threshold', label: t('criteria.colThreshold'), field: 'threshold', align: 'left' },
+  { name: 'lawRef', label: t('criteria.colLaw'), field: 'lawRef', align: 'left' },
+  { name: 'status', label: t('criteria.colStatus'), field: 'status', align: 'center' },
+]);
+
+const getCategoryLabel = (id: InspectionCategoryId): string => {
+  const found = INSPECTION_CATEGORIES.find((c) => c.id === id);
+  if (!found) return id;
+  return locale.value === 'en-US' ? found.shortEn : found.shortTh;
+};
+
+const openVersionHistory = (cat: CategoryMeta): void => {
+  historyCategoryName.value = locale.value === 'en-US' ? cat.shortEn : cat.shortTh;
+  historyDialog.value = true;
+};
+
+const jumpToCategoryStandards = (catId: InspectionCategoryId): void => {
+  selectedCategory.value = catId;
+  activeTab.value = 'standards';
+};
+
+const openAddDialog = (): void => {
+  newForm.code = `STD-${store.standards.length + 10}`;
+  newForm.categoryId = 'building';
+  newForm.topic = '';
+  newForm.threshold = '';
+  newForm.unit = '';
+  newForm.lawRef = '';
+  newForm.status = 'verified';
+  addDialog.value = true;
+};
+
+const submitCriteria = async (): Promise<void> => {
+  const valid = await criteriaFormRef.value?.validate();
+  if (!valid) return;
+  store.addLegalStandard(
+    {
+      code: newForm.code,
+      categoryId: newForm.categoryId,
+      topic: newForm.topic,
+      threshold: newForm.threshold,
+      unit: newForm.unit,
+      lawRef: newForm.lawRef,
+      status: newForm.status,
+    },
+    auth.profile.userName,
+  );
+  addDialog.value = false;
+  activeTab.value = 'standards';
+  notify.success(t('criteria.addedCriteriaToast'));
+};
+</script>

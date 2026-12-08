@@ -1,0 +1,511 @@
+<template>
+  <q-page class="hs-page-wrap">
+    <section class="row items-center justify-between q-col-gutter-md q-mb-md hs-fade-up">
+      <header class="col-12 col-md-auto">
+        <h1 class="text-h6 text-weight-bold text-dark q-ma-none">{{ t('admin.title') }}</h1>
+        <p class="text-caption text-grey-7 q-ma-none q-mt-xs">
+          {{ t('app.ministry') }} · MOPH SSO & RBAC
+        </p>
+      </header>
+      <nav class="col-12 col-md-auto row items-center q-gutter-sm">
+        <q-btn
+          outline
+          no-caps
+          rounded
+          color="primary"
+          icon="policy"
+          :label="t('admin.goAuditBtn')"
+          to="/audit"
+        />
+        <q-btn
+          outline
+          no-caps
+          rounded
+          color="negative"
+          icon="restart_alt"
+          :label="t('app.resetDemo')"
+          @click="handleResetDemo"
+        >
+          <q-tooltip class="bg-primary text-white">{{ t('app.resetDemo') }}</q-tooltip>
+        </q-btn>
+      </nav>
+    </section>
+
+    <section class="row items-center justify-between q-col-gutter-sm q-mb-md hs-fade-up hs-stagger-1">
+      <q-btn-toggle
+        v-model="activeTab"
+        unelevated
+        no-caps
+        rounded
+        toggle-color="primary"
+        color="white"
+        text-color="primary"
+        class="hs-surface-card"
+        :options="tabOptions"
+      />
+      <q-btn
+        v-if="activeTab === 'hospitals'"
+        color="primary"
+        unelevated
+        no-caps
+        rounded
+        icon="add_business"
+        :label="t('admin.addHospitalBtn')"
+        @click="openHospitalDialog"
+      />
+      <q-btn
+        v-else-if="activeTab === 'instruments'"
+        color="primary"
+        unelevated
+        no-caps
+        rounded
+        icon="biotech"
+        :label="t('admin.addInstrumentBtn')"
+        @click="openInstrumentDialog"
+      />
+    </section>
+
+    <q-card v-if="activeTab === 'hospitals'" flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+      <q-table
+        flat
+        :rows="store.hospitals"
+        :columns="hospitalColumns"
+        row-key="id"
+        :pagination="{ rowsPerPage: 10 }"
+        wrap-cells
+      >
+        <template #body-cell-code="props">
+          <q-td :props="props">
+            <span class="text-weight-bold text-primary">{{ (props.row as HospitalItem).code }}</span>
+          </q-td>
+        </template>
+        <template #body-cell-buildingType="props">
+          <q-td :props="props">
+            <status-badge
+              :tone="(props.row as HospitalItem).buildingType === 'A' ? 'info' : 'warn'"
+              :label="
+                (props.row as HospitalItem).buildingType === 'A'
+                  ? t('admin.hospitalTypeA')
+                  : t('admin.hospitalTypeB')
+              "
+            />
+          </q-td>
+        </template>
+        <template #body-cell-buildings="props">
+          <q-td :props="props" class="q-gutter-xs">
+            <q-chip
+              v-for="b in (props.row as HospitalItem).buildings"
+              :key="b"
+              dense
+              size="sm"
+              color="green-1"
+              text-color="primary"
+            >
+              {{ b }}
+            </q-chip>
+          </q-td>
+        </template>
+      </q-table>
+    </q-card>
+
+    <q-card v-else-if="activeTab === 'users'" flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+      <q-table
+        flat
+        :rows="store.users"
+        :columns="userColumns"
+        row-key="id"
+        :pagination="{ rowsPerPage: 10 }"
+        wrap-cells
+      >
+        <template #body-cell-username="props">
+          <q-td :props="props">
+            <span class="text-weight-bold text-dark">{{ (props.row as SystemUserItem).fullName }}</span>
+            <p class="text-caption text-grey-7 q-ma-none">{{ (props.row as SystemUserItem).username }}</p>
+          </q-td>
+        </template>
+        <template #body-cell-roles="props">
+          <q-td :props="props" class="q-gutter-xs">
+            <q-chip
+              v-for="r in (props.row as SystemUserItem).roles"
+              :key="r"
+              dense
+              size="sm"
+              color="green-1"
+              text-color="primary"
+              class="text-weight-bold"
+            >
+              {{ t(`roles.${r}`) }}
+            </q-chip>
+          </q-td>
+        </template>
+        <template #body-cell-hospitals="props">
+          <q-td :props="props">
+            {{ formatHospitalScope((props.row as SystemUserItem).hospitalIds) }}
+          </q-td>
+        </template>
+        <template #body-cell-sso="props">
+          <q-td :props="props">
+            <status-badge
+              :tone="(props.row as SystemUserItem).ssoLinked ? 'pass' : 'pending'"
+              :label="(props.row as SystemUserItem).ssoLinked ? 'MOPH SSO' : 'Local'"
+            />
+          </q-td>
+        </template>
+        <template #body-cell-active="props">
+          <q-td :props="props">
+            <q-toggle
+              :model-value="(props.row as SystemUserItem).active"
+              color="primary"
+              @update:model-value="toggleUser((props.row as SystemUserItem).id)"
+            >
+              <q-tooltip class="bg-primary text-white">
+                {{ (props.row as SystemUserItem).active ? 'Active' : 'Suspended' }}
+              </q-tooltip>
+            </q-toggle>
+          </q-td>
+        </template>
+      </q-table>
+    </q-card>
+
+    <q-card v-else flat class="hs-surface-card q-pa-md hs-fade-up hs-stagger-2">
+      <q-table
+        flat
+        :rows="store.instruments"
+        :columns="instrumentColumns"
+        row-key="id"
+        :pagination="{ rowsPerPage: 10 }"
+        wrap-cells
+      >
+        <template #body-cell-code="props">
+          <q-td :props="props">
+            <span class="text-weight-bold text-primary">{{ (props.row as InstrumentItem).code }}</span>
+          </q-td>
+        </template>
+        <template #body-cell-status="props">
+          <q-td :props="props">
+            <status-badge
+              :tone="calibrationTone((props.row as InstrumentItem).status)"
+              :label="calibrationLabel((props.row as InstrumentItem).status)"
+            />
+          </q-td>
+        </template>
+      </q-table>
+    </q-card>
+
+    <q-dialog v-model="hospitalDialog">
+      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-subtitle1 text-weight-bold text-primary">{{ t('admin.addHospitalBtn') }}</span>
+          <q-btn flat round dense icon="close" @click="hospitalDialog = false" />
+        </q-card-section>
+        <q-separator />
+        <q-form ref="hospitalFormRef" @submit.prevent="submitHospital">
+          <q-card-section class="q-gutter-sm">
+            <q-input
+              v-model="hospitalForm.code"
+              outlined
+              dense
+              bg-color="white"
+              label="รหัสโรงพยาบาล"
+              placeholder="HOSP-RY01"
+              :rules="[uniqueCodeRule(existingHospitalCodes)]"
+            />
+            <q-input
+              v-model="hospitalForm.name"
+              outlined
+              dense
+              bg-color="white"
+              :label="t('archive.colHospital')"
+              :rules="[requiredTextRule(3, 140)]"
+            />
+            <q-input
+              v-model="hospitalForm.beds"
+              outlined
+              dense
+              bg-color="white"
+              type="number"
+              :label="t('common.beds')"
+              :rules="[numericRangeRule(10, 2000)]"
+            />
+            <q-banner dense rounded class="bg-green-1 text-primary text-caption">
+              {{ Number(hospitalForm.beds) >= 30 ? t('admin.hospitalTypeA') : t('admin.hospitalTypeB') }}
+            </q-banner>
+            <q-input
+              v-model="hospitalForm.buildingsText"
+              outlined
+              dense
+              bg-color="white"
+              label="รายชื่ออาคาร (คั่นด้วยเครื่องหมายจุลภาค ,)"
+              placeholder="อาคารผู้ป่วยนอก (OPD), อาคารผ่าตัด (OR)"
+              :rules="[requiredTextRule(3, 240)]"
+            />
+          </q-card-section>
+          <q-card-actions align="right" class="q-px-md q-pb-md">
+            <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" @click="hospitalDialog = false" />
+            <q-btn unelevated no-caps rounded color="primary" type="submit" :label="t('common.save')" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="instrumentDialog">
+      <q-card class="hs-surface-card" style="min-width: 340px; max-width: 520px; width: 100%">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-subtitle1 text-weight-bold text-primary">{{ t('admin.addInstrumentBtn') }}</span>
+          <q-btn flat round dense icon="close" @click="instrumentDialog = false" />
+        </q-card-section>
+        <q-separator />
+        <q-form ref="instrumentFormRef" @submit.prevent="submitInstrument">
+          <q-card-section class="q-gutter-sm">
+            <q-input
+              v-model="instrumentForm.code"
+              outlined
+              dense
+              bg-color="white"
+              label="รหัสเครื่องมือวัด"
+              placeholder="SLM-03"
+              :rules="[uniqueCodeRule(existingInstrumentCodes)]"
+            />
+            <q-input
+              v-model="instrumentForm.name"
+              outlined
+              dense
+              bg-color="white"
+              label="ชื่อเครื่องมือตรวจวัด"
+              :rules="[requiredTextRule(3, 140)]"
+            />
+            <q-input
+              v-model="instrumentForm.model"
+              outlined
+              dense
+              bg-color="white"
+              label="ยี่ห้อ / รุ่น"
+              :rules="[requiredTextRule(2, 100)]"
+            />
+            <q-input
+              v-model="instrumentForm.certificateNo"
+              outlined
+              dense
+              bg-color="white"
+              label="เลขที่ใบรับรองสอบเทียบ"
+              placeholder="CAL-2569-9901"
+              :rules="[requiredTextRule(3, 60)]"
+            />
+            <section class="row q-col-gutter-sm">
+              <q-input
+                v-model="instrumentForm.calibratedAt"
+                outlined
+                dense
+                bg-color="white"
+                class="col-12 col-sm-6"
+                label="วันที่สอบเทียบ"
+                :rules="[requiredTextRule(4, 30)]"
+              />
+              <q-input
+                v-model="instrumentForm.expiresAt"
+                outlined
+                dense
+                bg-color="white"
+                class="col-12 col-sm-6"
+                label="วันหมดอายุสอบเทียบ"
+                :rules="[requiredTextRule(4, 30)]"
+              />
+            </section>
+            <q-select
+              v-model="instrumentForm.status"
+              outlined
+              dense
+              emit-value
+              map-options
+              bg-color="white"
+              label="สถานะสอบเทียบ"
+              :options="calibrationStatusOptions"
+            />
+          </q-card-section>
+          <q-card-actions align="right" class="q-px-md q-pb-md">
+            <q-btn flat no-caps color="grey-7" :label="t('common.cancel')" @click="instrumentDialog = false" />
+            <q-btn unelevated no-caps rounded color="primary" type="submit" :label="t('common.save')" />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { QForm, QTableColumn } from 'quasar';
+import StatusBadge from 'src/components/base/status-badge.vue';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
+import { useValidation } from 'src/composables/use-validation';
+import { useNotify } from 'src/composables/use-notify';
+import type {
+  CalibrationStatus,
+  HospitalItem,
+  InstrumentItem,
+  SystemUserItem,
+} from 'src/types/domain.types';
+
+const { t } = useI18n();
+const auth = useAuthRoleStore();
+const store = useSafetyDemoStore();
+const { requiredTextRule, numericRangeRule, uniqueCodeRule } = useValidation();
+const notify = useNotify();
+
+const activeTab = ref<'hospitals' | 'users' | 'instruments'>('hospitals');
+const hospitalDialog = ref<boolean>(false);
+const instrumentDialog = ref<boolean>(false);
+const hospitalFormRef = ref<QForm | null>(null);
+const instrumentFormRef = ref<QForm | null>(null);
+
+const hospitalForm = reactive({
+  code: '',
+  name: '',
+  beds: '120',
+  buildingsText: 'อาคารผู้ป่วยนอก (OPD), อาคารผู้ป่วยใน (IPD)',
+});
+
+const instrumentForm = reactive<{
+  code: string;
+  name: string;
+  model: string;
+  certificateNo: string;
+  calibratedAt: string;
+  expiresAt: string;
+  status: CalibrationStatus;
+}>({
+  code: '',
+  name: '',
+  model: '',
+  certificateNo: 'CAL-2569-8841',
+  calibratedAt: '01 พ.ย. 2569',
+  expiresAt: '01 พ.ย. 2570',
+  status: 'valid',
+});
+
+const tabOptions = computed(() => [
+  { label: t('admin.tabHospitals'), value: 'hospitals' },
+  { label: t('admin.tabUsers'), value: 'users' },
+  { label: t('admin.tabInstruments'), value: 'instruments' },
+]);
+
+const calibrationStatusOptions = computed(() => [
+  { label: t('admin.calValid'), value: 'valid' },
+  { label: t('admin.calExpiring'), value: 'expiring' },
+  { label: t('admin.calExpired'), value: 'expired' },
+]);
+
+const existingHospitalCodes = computed<string[]>(() => store.hospitals.map((h) => h.code));
+const existingInstrumentCodes = computed<string[]>(() => store.instruments.map((i) => i.code));
+
+const hospitalColumns: QTableColumn<HospitalItem>[] = [
+  { name: 'code', label: 'รหัส รพ.', field: 'code', align: 'left', sortable: true },
+  { name: 'name', label: 'ชื่อโรงพยาบาลรัฐ', field: 'name', align: 'left' },
+  { name: 'buildingType', label: 'ประเภทอาคาร (น้ำทิ้ง)', field: 'buildingType', align: 'center' },
+  { name: 'beds', label: 'จำนวนเตียง', field: 'beds', align: 'right', sortable: true },
+  { name: 'buildings', label: 'อาคารในระบบ', field: 'buildings', align: 'left' },
+  { name: 'wastewaterNote', label: 'เกณฑ์น้ำทิ้งอัตโนมัติ', field: 'wastewaterNote', align: 'left' },
+];
+
+const userColumns: QTableColumn<SystemUserItem>[] = [
+  { name: 'username', label: 'ชื่อผู้ใช้งาน', field: 'fullName', align: 'left' },
+  { name: 'department', label: 'หน่วยงาน', field: 'department', align: 'left' },
+  { name: 'roles', label: 'บทบาท (RBAC)', field: 'roles', align: 'left' },
+  { name: 'hospitals', label: 'ขอบเขตโรงพยาบาล', field: 'hospitalIds', align: 'left' },
+  { name: 'sso', label: 'ยืนยันตัวตน', field: 'ssoLinked', align: 'center' },
+  { name: 'active', label: 'เปิดใช้งาน', field: 'active', align: 'center' },
+];
+
+const instrumentColumns: QTableColumn<InstrumentItem>[] = [
+  { name: 'code', label: 'รหัส', field: 'code', align: 'left', sortable: true },
+  { name: 'name', label: 'ชื่อเครื่องมือวัด', field: 'name', align: 'left' },
+  { name: 'model', label: 'ยี่ห้อ / รุ่น', field: 'model', align: 'left' },
+  { name: 'certificateNo', label: 'ใบรับรองสอบเทียบ', field: 'certificateNo', align: 'left' },
+  { name: 'calibratedAt', label: 'สอบเทียบล่าสุด', field: 'calibratedAt', align: 'left' },
+  { name: 'expiresAt', label: 'หมดอายุ', field: 'expiresAt', align: 'left' },
+  { name: 'status', label: 'สถานะสอบเทียบ', field: 'status', align: 'center' },
+];
+
+const formatHospitalScope = (ids: string[]): string => {
+  if (ids.includes('all')) return t('dashboard.allHospitals');
+  return ids.map((id) => store.getHospitalById(id).name).join(', ');
+};
+
+const calibrationTone = (status: CalibrationStatus): 'pass' | 'warn' | 'fail' => {
+  if (status === 'valid') return 'pass';
+  if (status === 'expiring') return 'warn';
+  return 'fail';
+};
+
+const calibrationLabel = (status: CalibrationStatus): string => {
+  if (status === 'valid') return t('admin.calValid');
+  if (status === 'expiring') return t('admin.calExpiring');
+  return t('admin.calExpired');
+};
+
+const openHospitalDialog = (): void => {
+  hospitalForm.code = `HOSP-0${store.hospitals.length + 1}`;
+  hospitalForm.name = '';
+  hospitalForm.beds = '120';
+  hospitalForm.buildingsText = 'อาคารผู้ป่วยนอก (OPD), อาคารผู้ป่วยใน (IPD)';
+  hospitalDialog.value = true;
+};
+
+const submitHospital = async (): Promise<void> => {
+  const valid = await hospitalFormRef.value?.validate();
+  if (!valid) return;
+  store.addHospital(
+    {
+      code: hospitalForm.code,
+      name: hospitalForm.name,
+      beds: Number(hospitalForm.beds),
+      buildingsText: hospitalForm.buildingsText,
+    },
+    auth.profile.userName,
+  );
+  hospitalDialog.value = false;
+  notify.success(t('admin.savedToast'));
+};
+
+const toggleUser = (userId: string): void => {
+  store.toggleUserActive(userId, auth.profile.userName);
+  notify.success(t('admin.savedToast'));
+};
+
+const openInstrumentDialog = (): void => {
+  instrumentForm.code = `CAL-0${store.instruments.length + 1}`;
+  instrumentForm.name = '';
+  instrumentForm.model = '';
+  instrumentForm.certificateNo = `CAL-2569-0${store.instruments.length + 11}`;
+  instrumentForm.calibratedAt = '01 พ.ย. 2569';
+  instrumentForm.expiresAt = '01 พ.ย. 2570';
+  instrumentForm.status = 'valid';
+  instrumentDialog.value = true;
+};
+
+const submitInstrument = async (): Promise<void> => {
+  const valid = await instrumentFormRef.value?.validate();
+  if (!valid) return;
+  store.addInstrument(
+    {
+      code: instrumentForm.code,
+      name: instrumentForm.name,
+      model: instrumentForm.model,
+      certificateNo: instrumentForm.certificateNo,
+      calibratedAt: instrumentForm.calibratedAt,
+      expiresAt: instrumentForm.expiresAt,
+      status: instrumentForm.status,
+    },
+    auth.profile.userName,
+  );
+  instrumentDialog.value = false;
+  notify.success(t('admin.savedToast'));
+};
+
+const handleResetDemo = (): void => {
+  store.resetDemo();
+  notify.info(t('app.resetDemoDone'));
+};
+</script>
