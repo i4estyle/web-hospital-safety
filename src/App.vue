@@ -11,6 +11,6 @@ import AppLoader from '@/components/base/app-loader.vue';
 const authStore = useAuthRoleStore();
 
 onMounted(() => {
-  void authStore.runTransitionLoader(480);
+  void authStore.runTransitionLoader(1100);
 });
 </script>

@@ -19,6 +19,20 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
   const username = ref<string>('kittipong.j@moph.go.th');
   const isPageLoading = ref<boolean>(false);
   const loadingProgress = ref<number>(0);
+  let activeLoaderRunId = 0;
+  let activeRafId: number | null = null;
+  let activeTimerId: number | null = null;
+
+  const clearLoaderHandles = (): void => {
+    if (activeRafId !== null) {
+      window.cancelAnimationFrame(activeRafId);
+      activeRafId = null;
+    }
+    if (activeTimerId !== null) {
+      window.clearTimeout(activeTimerId);
+      activeTimerId = null;
+    }
+  };
 
   const hydrate = (): void => {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
@@ -62,27 +76,57 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     () => roleId.value === 'hospital' || roleId.value === 'executive',
   );
 
-  const runTransitionLoader = async (durationMs = 460): Promise<void> => {
+  const computeSmoothProgress = (t: number): number => {
+    const clamped = Math.max(0, Math.min(1, t));
+    const sineEase = 0.5 - 0.5 * Math.cos(Math.PI * clamped);
+    const subtleMomentum = clamped + 0.06 * Math.sin(Math.PI * 2 * clamped) * (1 - clamped);
+    return Math.max(0, Math.min(1, sineEase * 0.72 + subtleMomentum * 0.28));
+  };
+
+  const runTransitionLoader = async (durationMs = 1050): Promise<void> => {
+    clearLoaderHandles();
+    const runId = ++activeLoaderRunId;
+    loadingProgress.value = 0;
     isPageLoading.value = true;
-    loadingProgress.value = 0.04;
+
+    const enterLeadMs = 110;
+    const holdAtFullMs = 220;
+
     await new Promise<void>((resolve) => {
-      const start = performance.now();
-      const step = (now: number): void => {
-        const elapsed = now - start;
-        const ratio = Math.min(1, elapsed / durationMs);
-        const eased = 1 - Math.pow(1 - ratio, 3);
-        loadingProgress.value = Math.max(0.04, eased);
-        if (ratio < 1) {
-          window.requestAnimationFrame(step);
-        } else {
-          window.setTimeout(() => {
-            isPageLoading.value = false;
-            loadingProgress.value = 0;
-            resolve();
-          }, 90);
+      activeTimerId = window.setTimeout(() => {
+        activeTimerId = null;
+        if (runId !== activeLoaderRunId) {
+          resolve();
+          return;
         }
-      };
-      window.requestAnimationFrame(step);
+        let virtualElapsed = 0;
+        let lastTime = performance.now();
+        const step = (now: number): void => {
+          if (runId !== activeLoaderRunId) {
+            resolve();
+            return;
+          }
+          const delta = Math.max(0, Math.min(now - lastTime, 32));
+          lastTime = now;
+          virtualElapsed += delta;
+          const ratio = Math.min(1, virtualElapsed / durationMs);
+          loadingProgress.value = ratio >= 1 ? 1 : computeSmoothProgress(ratio);
+
+          if (ratio < 1) {
+            activeRafId = window.requestAnimationFrame(step);
+          } else {
+            activeRafId = null;
+            activeTimerId = window.setTimeout(() => {
+              activeTimerId = null;
+              if (runId === activeLoaderRunId) {
+                isPageLoading.value = false;
+              }
+              resolve();
+            }, holdAtFullMs);
+          }
+        };
+        activeRafId = window.requestAnimationFrame(step);
+      }, enterLeadMs);
     });
   };
 
@@ -96,7 +140,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     username.value = ssoUsername;
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(380);
+    await runTransitionLoader(920);
   };
 
   const switchRole = async (nextRole: RoleId): Promise<string> => {
@@ -106,7 +150,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     }
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(260);
+    await runTransitionLoader(760);
     return ROLE_PROFILES[nextRole].homeRoute;
   };
 
