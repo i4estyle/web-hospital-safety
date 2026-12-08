@@ -98,62 +98,56 @@
         </section>
       </q-card>
 
-      <q-card flat class="hs-card q-px-lg q-py-md q-mb-md hs-fade-section hs-stagger-2">
-        <section class="row items-center justify-between" style="gap: 12px">
-          <article class="col-12 col-md-auto" style="min-width: 210px">
-            <q-select
-              v-model="selectedBuilding"
-              :options="buildingOptions"
-              emit-value
-              map-options
-              outlined
-              dense
-              hide-bottom-space
-              bg-color="white"
-              :aria-label="t('dashboard.allBuildings')"
-            >
-              <template #prepend>
-                <q-icon name="filter_alt" color="primary" size="18px" />
-              </template>
-            </q-select>
-          </article>
-          <article class="col-12 col-md row items-center justify-md-end" style="gap: 8px">
-            <q-chip
-              outline
-              color="primary"
-              class="q-px-sm text-caption text-weight-bold hs-nowrap q-ma-none"
-              style="height: 36px"
-            >
-              {{ t('dashboard.fiscalYear') }}
-            </q-chip>
-            <q-chip
-              outline
-              color="secondary"
-              class="q-px-sm text-caption text-weight-bold hs-nowrap q-ma-none"
-              style="height: 36px"
-            >
-              {{ t('dashboard.latestRound') }}
-            </q-chip>
-            <q-chip
-              color="green-1"
-              text-color="primary"
-              class="text-caption text-weight-bold q-px-sm q-ma-none"
-              style="min-height: 36px; max-width: 100%"
-            >
-              {{
-                locale === 'en-US'
-                  ? currentHospital.buildingType === 'A'
-                    ? 'Effluent: Type A (BOD ≤ 20, TSS ≤ 30)'
-                    : 'Effluent: Type B (BOD ≤ 30, TSS ≤ 40)'
-                  : currentHospital.wastewaterNote
-              }}
-              <q-tooltip class="bg-primary text-white text-caption">
-                ประกาศ ทส. พ.ศ. 2548
-              </q-tooltip>
-            </q-chip>
-          </article>
+      <section class="hs-context-bar q-mb-md hs-fade-section hs-stagger-2">
+        <section class="hs-context-left">
+          <q-select
+            v-model="selectedBuilding"
+            :options="buildingOptions"
+            emit-value
+            map-options
+            outlined
+            dense
+            rounded
+            hide-bottom-space
+            dropdown-icon="expand_more"
+            bg-color="white"
+            class="hs-context-select"
+            :aria-label="t('dashboard.allBuildings')"
+          >
+            <template #prepend>
+              <q-icon name="apartment" color="primary" size="18px" />
+            </template>
+          </q-select>
+
+          <span class="hs-context-divider" />
+
+          <span class="hs-meta-pill">
+            <q-icon name="calendar_today" size="15px" />
+            <span>{{ t('dashboard.fiscalYear') }}</span>
+          </span>
+
+          <span class="hs-meta-pill hs-meta-pill-live">
+            <span class="hs-live-dot" />
+            <span>{{ t('dashboard.latestRound') }}</span>
+          </span>
         </section>
-      </q-card>
+
+        <section class="hs-context-callout">
+          <span class="hs-context-callout-icon">
+            <q-icon name="water_drop" size="15px" />
+          </span>
+          <span class="hs-tabular">
+            {{
+              locale === 'en-US'
+                ? currentHospital.buildingType === 'A'
+                  ? 'Effluent: Type A (BOD ≤ 20, TSS ≤ 30)'
+                  : 'Effluent: Type B (BOD ≤ 30, TSS ≤ 40)'
+                : currentHospital.wastewaterNote
+            }}
+          </span>
+          <q-tooltip class="bg-primary text-white text-caption"> ประกาศ ทส. พ.ศ. 2548 </q-tooltip>
+        </section>
+      </section>
 
       <section class="row q-col-gutter-md q-mb-md hs-fade-section hs-stagger-2">
         <article class="col-6 col-md-3">
