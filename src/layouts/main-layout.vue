@@ -36,24 +36,45 @@
         </section>
 
         <section class="hs-topbar-actions row items-center no-wrap">
-          <q-select
+          <q-btn-dropdown
             v-if="$q.screen.gt.md && !authStore.isHospitalScoped"
-            :model-value="authStore.hospitalId"
-            :options="hospitalOptions"
-            emit-value
-            map-options
+            flat
             dense
-            outlined
+            no-caps
             rounded
+            icon="local_hospital"
             dropdown-icon="expand_more"
-            bg-color="white"
-            class="hs-topbar-select"
-            @update:model-value="onHospitalChange"
+            :label="currentHospitalLabel"
+            class="hs-btn-outline hs-topbar-pill hs-nowrap"
+            menu-anchor="bottom end"
+            menu-self="top end"
           >
-            <template #prepend>
-              <q-icon name="local_hospital" color="primary" size="18px" />
-            </template>
-          </q-select>
+            <q-list style="min-width: 280px" class="q-py-xs">
+              <q-item
+                v-for="h in demoStore.hospitals"
+                :key="h.id"
+                clickable
+                v-close-popup
+                :active="authStore.hospitalId === h.id"
+                active-class="hs-nav-item-active"
+                @click="onHospitalChange(h.id)"
+              >
+                <q-item-section avatar style="min-width: 34px">
+                  <q-icon name="local_hospital" color="primary" size="18px" />
+                </q-item-section>
+                <q-item-section>
+                  <q-item-label class="text-weight-bold">{{ h.name }}</q-item-label>
+                  <q-item-label caption>
+                    {{ h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข' }} · {{ h.beds }}
+                    {{ t('common.beds') }}
+                  </q-item-label>
+                </q-item-section>
+                <q-item-section v-if="authStore.hospitalId === h.id" side>
+                  <q-icon name="check_circle" color="primary" size="18px" />
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-btn-dropdown>
 
           <role-switcher :compact="$q.screen.lt.md" />
           <locale-switcher />
@@ -238,11 +259,9 @@ const notiOpen = ref<boolean>(false);
 
 const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
 
-const hospitalOptions = computed(() =>
-  demoStore.hospitals.map((h) => ({
-    label: `${h.name} (${h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'})`,
-    value: h.id,
-  })),
+const currentHospitalLabel = computed<string>(
+  () =>
+    `${currentHospital.value.name} (${currentHospital.value.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'})`,
 );
 
 const visibleMenuItems = computed<NavMenuItem[]>(() =>
