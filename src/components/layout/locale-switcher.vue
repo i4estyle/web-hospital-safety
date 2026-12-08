@@ -4,20 +4,18 @@
     dense
     no-caps
     rounded
+    dropdown-icon="expand_more"
     class="hs-btn-outline hs-locale-pill"
     menu-anchor="bottom end"
     menu-self="top end"
   >
     <template #label>
       <span class="row items-center no-wrap q-gutter-x-xs">
-        <q-icon name="language" size="19px" color="primary" />
-        <span class="hs-locale-badge">{{ currentCode }}</span>
+        <q-icon name="language" size="18px" color="primary" />
+        <span class="hs-locale-code">{{ currentCode }}</span>
       </span>
     </template>
-    <q-tooltip class="bg-primary text-white text-caption">
-      {{ t('common.language') }}
-    </q-tooltip>
-    <q-list dense style="min-width: 170px" class="q-py-xs">
+    <q-list dense style="min-width: 164px" class="q-py-xs">
       <q-item
         v-for="opt in OPTIONS"
         :key="opt.value"
@@ -27,7 +25,7 @@
         active-class="hs-nav-item-active"
         @click="selectLocale(opt.value)"
       >
-        <q-item-section avatar style="min-width: 36px">
+        <q-item-section avatar style="min-width: 34px">
           <span class="hs-locale-badge">{{ opt.short }}</span>
         </q-item-section>
         <q-item-section class="text-weight-medium">{{ opt.label }}</q-item-section>
@@ -55,7 +53,7 @@ const OPTIONS: LocaleOption[] = [
   { value: 'en-US', short: 'EN', label: 'English' },
 ];
 
-const { locale, t } = useI18n();
+const { locale } = useI18n();
 
 const currentCode = computed<string>(() => (locale.value === 'en-US' ? 'EN' : 'TH'));
 

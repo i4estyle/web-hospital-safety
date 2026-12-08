@@ -163,8 +163,26 @@
 
 .hs-locale-pill {
   border-radius: 999px !important;
-  padding: 2px 10px !important;
-  gap: 4px;
+  padding: 3px 6px 3px 10px !important;
+  min-height: 36px;
+
+  .q-btn__content {
+    gap: 2px;
+  }
+
+  .q-btn-dropdown__arrow {
+    margin-left: 1px !important;
+    font-size: 18px !important;
+    color: $hs-primary-mid;
+  }
+}
+
+.hs-locale-code {
+  font-size: 13px;
+  font-weight: 700;
+  color: $hs-primary;
+  letter-spacing: 0.4px;
+  line-height: 1;
 }
 
 .hs-locale-badge {

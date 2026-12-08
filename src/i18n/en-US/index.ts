@@ -48,7 +48,7 @@ export default {
   login: {
     badge: 'Public Hospital Safety Engineering Standard',
     ssoTitle: 'MOPH SSO Sign In',
-    ssoSubtitle: 'Select hospital and role to explore all interactive workflows',
+    ssoSubtitle: 'Sign in with your MOPH account to access the safety workspace',
     usernameLabel: 'Username / Civil Servant ID',
     passwordLabel: 'Password',
     hospitalLabel: 'Hospital Affiliation',

@@ -6,213 +6,249 @@
           v-if="$q.screen.gt.sm"
           class="col-md-6 hs-login-hero column justify-between q-pa-xl text-white"
         >
-          <header class="row items-center justify-between">
+          <span class="hs-login-orb hs-login-orb-1" />
+          <span class="hs-login-orb hs-login-orb-2" />
+
+          <header class="row items-center justify-between hs-fade-section">
             <section class="row items-center q-gutter-x-md">
-              <q-avatar size="48px" class="hs-login-brand-icon">
-                <q-icon name="verified_user" size="26px" color="primary" />
-              </q-avatar>
+              <span class="hs-login-emblem">
+                <q-icon name="verified_user" size="28px" color="primary" />
+              </span>
               <section class="column">
-                <span class="text-subtitle1 text-weight-bold">{{ t('app.ministry') }}</span>
-                <span class="text-caption" style="color: #d8f3dc">{{ t('app.englishSub') }}</span>
+                <span class="text-subtitle1 text-weight-bold text-white">
+                  {{ t('app.ministry') }}
+                </span>
+                <span class="text-caption" style="color: #b7e4c7">{{ t('app.englishSub') }}</span>
               </section>
             </section>
-            <q-chip dense outline color="white" text-color="white" class="q-px-sm">
+            <q-chip
+              dense
+              class="q-px-sm text-weight-bold"
+              style="
+                background: rgba(255, 255, 255, 0.14);
+                color: #e9f5ee;
+                border: 1px solid rgba(183, 228, 199, 0.35);
+              "
+            >
               {{ t('app.version') }}
             </q-chip>
           </header>
 
-          <section class="hs-fade-section">
-            <q-chip dense class="hs-login-pill q-mb-md q-px-md" icon="shield">
-              {{ t('login.badge') }}
-            </q-chip>
-            <h1 class="text-h3 text-weight-bold q-my-none q-mb-md" style="line-height: 1.25">
+          <section class="q-my-auto q-py-lg hs-fade-section hs-stagger-1" style="max-width: 540px">
+            <span class="hs-login-badge q-mb-md">
+              <span class="hs-login-pulse-dot" />
+              <span>{{ t('login.badge') }}</span>
+            </span>
+
+            <h1
+              class="text-h3 text-weight-bold q-mt-sm q-mb-md text-white"
+              style="line-height: 1.24; letter-spacing: -0.015em"
+            >
               {{ t('app.title') }}
             </h1>
-            <p class="text-body1 q-mb-lg" style="color: #e9f5ee; max-width: 520px">
+
+            <p class="text-body1 q-mb-lg" style="color: #d8f3dc; line-height: 1.65">
               {{ t('app.subtitle') }}
             </p>
 
-            <q-card flat class="hs-hero-glass q-pa-md q-mb-md" style="border-radius: 16px">
-              <section class="row q-col-gutter-md">
+            <section class="hs-login-glass-panel q-pa-md q-mb-lg hs-fade-section hs-stagger-2">
+              <section class="row q-col-gutter-sm">
                 <article class="col-4">
-                  <span class="text-caption" style="color: #d8f3dc">{{
-                    t('login.statCategories')
-                  }}</span>
-                  <p class="text-h5 text-weight-bold q-ma-none text-white">
-                    {{ t('login.statCategoriesVal') }}
-                  </p>
+                  <section class="hs-login-stat-tile">
+                    <span class="text-caption block" style="color: #b7e4c7">
+                      {{ t('login.statCategories') }}
+                    </span>
+                    <span class="text-h5 text-weight-bold text-white hs-tabular">
+                      {{ t('login.statCategoriesVal') }}
+                    </span>
+                  </section>
                 </article>
                 <article class="col-4">
-                  <span class="text-caption" style="color: #d8f3dc">{{
-                    t('login.statItems')
-                  }}</span>
-                  <p class="text-h5 text-weight-bold q-ma-none text-white">
-                    {{ t('login.statItemsVal') }}
-                  </p>
+                  <section class="hs-login-stat-tile">
+                    <span class="text-caption block" style="color: #b7e4c7">
+                      {{ t('login.statItems') }}
+                    </span>
+                    <span class="text-h5 text-weight-bold text-white hs-tabular">
+                      {{ t('login.statItemsVal') }}
+                    </span>
+                  </section>
                 </article>
                 <article class="col-4">
-                  <span class="text-caption" style="color: #d8f3dc">{{
-                    t('login.statRoles')
-                  }}</span>
-                  <p class="text-h5 text-weight-bold q-ma-none text-white">
-                    {{ t('login.statRolesVal') }}
-                  </p>
+                  <section class="hs-login-stat-tile">
+                    <span class="text-caption block" style="color: #b7e4c7">
+                      {{ t('login.statRoles') }}
+                    </span>
+                    <span class="text-h5 text-weight-bold text-white hs-tabular">
+                      {{ t('login.statRolesVal') }}
+                    </span>
+                  </section>
                 </article>
               </section>
-            </q-card>
+            </section>
 
-            <section class="row q-gutter-sm">
-              <q-chip dense class="hs-login-pill q-px-md" icon="fact_check">
-                {{ t('login.pill1') }}
-              </q-chip>
-              <q-chip dense class="hs-login-pill q-px-md" icon="tune">
-                {{ t('login.pill2') }}
-              </q-chip>
-              <q-chip dense class="hs-login-pill q-px-md" icon="notifications_active">
-                {{ t('login.pill3') }}
-              </q-chip>
+            <section class="row q-gutter-sm hs-fade-section hs-stagger-3">
+              <span class="hs-login-feature-chip">
+                <q-icon name="fact_check" size="18px" style="color: #95d5b2" />
+                <span>{{ t('login.pill1') }}</span>
+              </span>
+              <span class="hs-login-feature-chip">
+                <q-icon name="tune" size="18px" style="color: #95d5b2" />
+                <span>{{ t('login.pill2') }}</span>
+              </span>
+              <span class="hs-login-feature-chip">
+                <q-icon name="notifications_active" size="18px" style="color: #95d5b2" />
+                <span>{{ t('login.pill3') }}</span>
+              </span>
             </section>
           </section>
 
-          <footer class="text-caption" style="color: #cde8d6">
-            {{ t('app.pdpaFooter') }}
+          <footer class="row items-center q-gutter-x-sm text-caption" style="color: #b7e4c7">
+            <q-icon name="verified" size="16px" style="color: #95d5b2" />
+            <span>{{ t('app.pdpaFooter') }}</span>
           </footer>
         </aside>
 
-        <main class="col-12 col-md-6 column justify-center items-center q-pa-md q-pa-md-xl">
-          <section
-            v-if="$q.screen.lt.md"
-            class="hs-hero-banner full-width q-pa-lg q-mb-md hs-fade-section"
-          >
-            <header class="row items-center justify-between q-mb-sm">
+        <main class="col-12 col-md-6 hs-login-stage column justify-between">
+          <section v-if="$q.screen.lt.md" class="hs-login-mobile-hero full-width hs-fade-section">
+            <header class="row items-center justify-between q-mb-md">
               <section class="row items-center q-gutter-x-sm">
-                <q-avatar size="40px" class="hs-login-brand-icon">
+                <span
+                  class="hs-login-emblem"
+                  style="width: 42px; height: 42px; border-radius: 13px"
+                >
                   <q-icon name="verified_user" size="22px" color="primary" />
-                </q-avatar>
+                </span>
                 <section class="column">
-                  <span class="text-caption" style="color: #d8f3dc">{{ t('app.brandSub') }}</span>
-                  <span class="text-subtitle1 text-weight-bold text-white">{{
-                    t('app.brandShort')
-                  }}</span>
+                  <span class="text-caption" style="color: #b7e4c7">{{ t('app.brandSub') }}</span>
+                  <span class="text-subtitle1 text-weight-bold text-white">
+                    {{ t('app.brandShort') }}
+                  </span>
                 </section>
               </section>
               <locale-switcher />
             </header>
-            <section class="row q-col-gutter-sm text-center q-mt-sm">
-              <article class="col-4 hs-hero-glass rounded-borders q-pa-xs">
-                <p class="text-subtitle1 text-weight-bold q-ma-none text-white">6</p>
-                <span class="text-caption" style="color: #d8f3dc">{{
-                  t('login.statCategories')
-                }}</span>
-              </article>
-              <article class="col-4 hs-hero-glass rounded-borders q-pa-xs">
-                <p class="text-subtitle1 text-weight-bold q-ma-none text-white">40</p>
-                <span class="text-caption" style="color: #d8f3dc">{{ t('login.statItems') }}</span>
-              </article>
-              <article class="col-4 hs-hero-glass rounded-borders q-pa-xs">
-                <p class="text-subtitle1 text-weight-bold q-ma-none text-white">5</p>
-                <span class="text-caption" style="color: #d8f3dc">{{ t('login.statRoles') }}</span>
-              </article>
-            </section>
+            <p class="text-body2 q-ma-none" style="color: #d8f3dc">
+              {{ t('login.badge') }}
+            </p>
           </section>
 
-          <section
+          <header
             v-if="$q.screen.gt.sm"
-            class="row justify-end full-width q-mb-md"
-            style="max-width: 440px"
+            class="row items-center justify-end full-width q-pa-lg q-pb-none"
           >
             <locale-switcher />
+          </header>
+
+          <section
+            :class="[
+              'col column justify-center items-center q-px-md q-pb-xl',
+              $q.screen.lt.md ? 'hs-login-mobile-overlap' : 'q-py-lg',
+            ]"
+          >
+            <q-card
+              flat
+              class="hs-login-card full-width hs-fade-section hs-stagger-1"
+              style="max-width: 440px"
+            >
+              <q-card-section class="q-pa-lg q-pa-sm-xl">
+                <header class="column items-start q-mb-lg">
+                  <span class="hs-login-card-emblem q-mb-md">
+                    <q-icon name="health_and_safety" size="28px" color="primary" />
+                  </span>
+                  <h2 class="text-h5 text-weight-bold text-primary q-ma-none">
+                    {{ t('login.ssoTitle') }}
+                  </h2>
+                  <p class="text-body2 text-grey-7 q-mt-xs q-mb-none">
+                    {{ t('login.ssoSubtitle') }}
+                  </p>
+                </header>
+
+                <q-form ref="formRef" class="q-gutter-y-md" @submit.prevent="onSubmit">
+                  <section>
+                    <label class="hs-login-field-label" for="hs-username">
+                      {{ t('login.usernameLabel') }}
+                    </label>
+                    <q-input
+                      id="hs-username"
+                      v-model="username"
+                      outlined
+                      placeholder="name@moph.go.th"
+                      :rules="[ssoUserRule()]"
+                      lazy-rules
+                    >
+                      <template #prepend>
+                        <q-icon name="badge" color="primary" />
+                      </template>
+                    </q-input>
+                  </section>
+
+                  <section>
+                    <label class="hs-login-field-label" for="hs-password">
+                      {{ t('login.passwordLabel') }}
+                    </label>
+                    <q-input
+                      id="hs-password"
+                      v-model="password"
+                      outlined
+                      :type="showPassword ? 'text' : 'password'"
+                      placeholder="••••••••"
+                      :rules="[requiredTextRule(6, 64)]"
+                      lazy-rules
+                    >
+                      <template #prepend>
+                        <q-icon name="lock" color="primary" />
+                      </template>
+                      <template #append>
+                        <q-icon
+                          :name="showPassword ? 'visibility_off' : 'visibility'"
+                          class="cursor-pointer"
+                          color="primary"
+                          @click="showPassword = !showPassword"
+                        />
+                      </template>
+                    </q-input>
+                  </section>
+
+                  <section class="row items-center justify-between">
+                    <q-checkbox
+                      v-model="rememberMe"
+                      dense
+                      :label="t('login.rememberMe')"
+                      color="primary"
+                    />
+                    <q-btn
+                      flat
+                      dense
+                      no-caps
+                      color="secondary"
+                      class="text-weight-bold"
+                      :label="t('login.forgotPassword')"
+                      @click="showInfo(t('login.forgotToast'))"
+                    />
+                  </section>
+
+                  <q-btn
+                    type="submit"
+                    no-caps
+                    unelevated
+                    icon="login"
+                    icon-right="arrow_forward"
+                    :label="t('login.submitBtn')"
+                    class="hs-btn-primary hs-login-submit full-width q-mt-sm"
+                  />
+
+                  <footer class="hs-login-security-note q-mt-md">
+                    <q-icon name="verified_user" color="primary" size="20px" />
+                    <span>{{ t('login.auditBanner') }}</span>
+                  </footer>
+                </q-form>
+              </q-card-section>
+            </q-card>
           </section>
 
-          <q-card
-            flat
-            class="hs-card hs-login-card full-width hs-fade-section hs-stagger-1"
-            style="max-width: 440px"
-          >
-            <q-card-section class="q-pa-xl">
-              <header class="row items-center q-gutter-x-md q-mb-lg">
-                <q-avatar size="48px" color="green-1" text-color="primary">
-                  <q-icon name="shield" size="26px" color="primary" />
-                </q-avatar>
-                <section class="column">
-                  <span class="text-h6 text-weight-bold text-primary">
-                    {{ t('login.ssoTitle') }}
-                  </span>
-                  <span class="text-caption text-grey-7">{{ t('login.ssoSubtitle') }}</span>
-                </section>
-              </header>
-
-              <q-form ref="formRef" class="q-gutter-y-md" @submit.prevent="onSubmit">
-                <q-input
-                  v-model="username"
-                  outlined
-                  :label="t('login.usernameLabel')"
-                  :rules="[ssoUserRule()]"
-                  lazy-rules
-                >
-                  <template #prepend>
-                    <q-icon name="badge" color="primary" />
-                  </template>
-                </q-input>
-
-                <q-input
-                  v-model="password"
-                  outlined
-                  :type="showPassword ? 'text' : 'password'"
-                  :label="t('login.passwordLabel')"
-                  :rules="[requiredTextRule(6, 64)]"
-                  lazy-rules
-                >
-                  <template #prepend>
-                    <q-icon name="lock" color="primary" />
-                  </template>
-                  <template #append>
-                    <q-icon
-                      :name="showPassword ? 'visibility_off' : 'visibility'"
-                      class="cursor-pointer"
-                      color="primary"
-                      @click="showPassword = !showPassword"
-                    />
-                  </template>
-                </q-input>
-
-                <section class="row items-center justify-between q-pt-xs">
-                  <q-checkbox
-                    v-model="rememberMe"
-                    dense
-                    :label="t('login.rememberMe')"
-                    color="primary"
-                  />
-                  <q-btn
-                    flat
-                    dense
-                    no-caps
-                    color="secondary"
-                    size="sm"
-                    :label="t('login.forgotPassword')"
-                    @click="showInfo(t('login.forgotToast'))"
-                  />
-                </section>
-
-                <q-banner dense rounded class="bg-green-1 text-primary text-caption">
-                  <template #avatar>
-                    <q-icon name="verified_user" color="primary" size="20px" />
-                  </template>
-                  {{ t('login.auditBanner') }}
-                </q-banner>
-
-                <q-btn
-                  type="submit"
-                  no-caps
-                  unelevated
-                  icon="login"
-                  icon-right="arrow_forward"
-                  :label="t('login.submitBtn')"
-                  class="hs-btn-primary full-width q-py-sm text-subtitle1"
-                />
-              </q-form>
-            </q-card-section>
-          </q-card>
+          <footer v-if="$q.screen.gt.sm" class="text-center text-caption text-grey-6 q-pb-md">
+            SafetyCheck รพ. · HS4 &amp; HA
+          </footer>
         </main>
       </q-page>
     </q-page-container>
