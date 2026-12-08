@@ -1,0 +1,310 @@
+<template>
+  <q-page class="hs-page-canvas">
+    <section class="q-mx-auto" style="max-width: 1180px">
+      <header class="row items-center justify-between q-mb-md q-gutter-y-sm hs-fade-section">
+        <h1 class="text-h5 text-weight-bold text-primary q-ma-none">{{ t('sessions.title') }}</h1>
+        <section class="row q-gutter-sm">
+          <q-btn
+            flat
+            no-caps
+            icon="privacy_tip"
+            :label="t('sessions.pdpaGuideBtn')"
+            class="hs-btn-outline q-px-md"
+            @click="pdpaInfoDialog = true"
+          />
+          <q-btn
+            no-caps
+            unelevated
+            icon="add_circle"
+            :label="t('sessions.newSessionBtn')"
+            class="hs-btn-primary q-px-md"
+            @click="newSessionDialog = true"
+          />
+        </section>
+      </header>
+
+      <q-card flat class="hs-card q-pa-md q-mb-md hs-fade-section hs-stagger-1">
+        <section class="row items-center q-col-gutter-sm">
+          <article class="col-12 col-sm-5">
+            <q-input
+              v-model="searchQuery"
+              outlined
+              rounded
+              dense
+              clearable
+              :placeholder="t('sessions.searchPlaceholder')"
+              :rules="[optionalTextRule(80)]"
+            >
+              <template #prepend>
+                <q-icon name="search" color="primary" />
+              </template>
+            </q-input>
+          </article>
+          <article class="col-12 col-sm-3">
+            <q-select
+              v-model="statusFilter"
+              :options="statusFilterOptions"
+              emit-value
+              map-options
+              outlined
+              rounded
+              dense
+            />
+          </article>
+          <article class="col-12 col-sm-4 text-right">
+            <q-chip color="green-1" text-color="primary" class="text-caption text-weight-medium">
+              {{ t('sessions.activeFormBadge') }}
+            </q-chip>
+          </article>
+        </section>
+      </q-card>
+
+      <section class="q-gutter-y-md hs-fade-section hs-stagger-2">
+        <q-card
+          v-for="session in filteredSessions"
+          :key="session.id"
+          flat
+          class="hs-card hs-card-hover q-pa-lg"
+        >
+          <section class="row items-center justify-between q-col-gutter-md">
+            <article class="col-12 col-md-7">
+              <section class="row items-center q-gutter-xs q-mb-xs">
+                <status-badge tone="info" :label="session.id" />
+                <status-badge
+                  :tone="sessionTone(session.status)"
+                  :label="sessionLabel(session)"
+                />
+                <status-badge
+                  v-if="redCountForSession(session.id) > 0"
+                  tone="fail"
+                  :label="`พบจุดสีแดง ${redCountForSession(session.id)} ข้อ`"
+                />
+              </section>
+              <h2 class="text-h6 text-weight-bold text-primary q-my-xs">
+                {{ demoStore.getHospitalById(session.hospitalId).name }}
+                ({{
+                  demoStore.getHospitalById(session.hospitalId).buildingType === 'A'
+                    ? t('admin.hospitalTypeA')
+                    : t('admin.hospitalTypeB')
+                }})
+              </h2>
+              <p class="text-body2 text-grey-7 q-ma-none">
+                {{ session.areaSummary }} · {{ session.inspectorName }} · {{ session.inspectedDate }}
+              </p>
+            </article>
+
+            <section class="col-12 col-md-5 row justify-md-end q-gutter-sm">
+              <q-btn
+                v-if="!session.locked"
+                flat
+                no-caps
+                class="hs-btn-outline q-px-md"
+                :label="t('sessions.equipmentTabBtn')"
+                @click="openSessionPath(session.id, '/equipment')"
+              />
+              <q-btn
+                flat
+                no-caps
+                class="hs-btn-outline q-px-md"
+                :label="
+                  session.locked ? t('sessions.approvedReportBtn') : t('sessions.viewReportBtn')
+                "
+                @click="openSessionPath(session.id, '/report')"
+              />
+              <q-btn
+                v-if="!session.locked"
+                no-caps
+                unelevated
+                icon-right="arrow_forward"
+                :label="t('sessions.startChecklistBtn')"
+                class="hs-btn-primary q-px-md"
+                @click="openSessionPath(session.id, '/checklist')"
+              />
+            </section>
+          </section>
+        </q-card>
+      </section>
+    </section>
+
+    <q-dialog v-model="newSessionDialog" persistent>
+      <q-card class="hs-card q-pa-sm" style="width: min(540px, 94vw)">
+        <q-card-section class="row items-center justify-between">
+          <span class="text-h6 text-weight-bold text-primary">
+            {{ t('sessions.newModalTitle') }}
+          </span>
+          <q-btn v-close-popup flat round dense icon="close" />
+        </q-card-section>
+        <q-separator />
+        <q-form ref="newFormRef" @submit.prevent="onCreateSession">
+          <q-card-section class="q-gutter-y-md">
+            <q-select
+              v-model="draftHospitalId"
+              :options="hospitalOptions"
+              emit-value
+              map-options
+              outlined
+              rounded
+              dense
+              :label="t('sessions.selectHospital')"
+            />
+            <q-input
+              v-model="draftArea"
+              outlined
+              rounded
+              dense
+              :label="t('sessions.selectBuilding')"
+              :rules="[requiredTextRule(3, 120)]"
+            />
+            <q-select
+              v-model="draftInstrumentId"
+              :options="instrumentOptions"
+              emit-value
+              map-options
+              outlined
+              rounded
+              dense
+              :label="t('sessions.selectInstrument')"
+            />
+            <q-banner rounded class="bg-green-1 text-primary q-pa-md">
+              <p class="text-subtitle2 text-weight-bold q-mt-none q-mb-xs">
+                {{ t('sessions.pdpaModalTitle') }}
+              </p>
+              <p class="text-caption q-mb-sm">{{ t('sessions.pdpaNoticeBody') }}</p>
+              <q-checkbox
+                v-model="pdpaAccepted"
+                dense
+                color="primary"
+                :label="t('sessions.pdpaCheck')"
+              />
+            </q-banner>
+          </q-card-section>
+          <q-card-actions align="right" class="q-pa-md">
+            <q-btn v-close-popup flat no-caps :label="t('common.cancel')" />
+            <q-btn
+              type="submit"
+              no-caps
+              unelevated
+              :disable="!pdpaAccepted"
+              :label="t('sessions.confirmCreate')"
+              class="hs-btn-primary q-px-md"
+            />
+          </q-card-actions>
+        </q-form>
+      </q-card>
+    </q-dialog>
+
+    <q-dialog v-model="pdpaInfoDialog">
+      <q-card class="hs-card q-pa-md" style="width: min(500px, 92vw)">
+        <q-card-section>
+          <p class="text-h6 text-weight-bold text-primary q-mt-none">
+            {{ t('sessions.pdpaModalTitle') }}
+          </p>
+          <p class="text-body2 text-grey-8">{{ t('sessions.pdpaNoticeBody') }}</p>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn v-close-popup no-caps unelevated class="hs-btn-primary q-px-md" :label="t('common.close')" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import type { QForm } from 'quasar';
+import { useAuthRoleStore } from 'src/stores/auth-role.store';
+import { useSafetyDemoStore } from 'src/stores/safety-demo.store';
+import { useValidation } from 'src/composables/use-validation';
+import { useNotify } from 'src/composables/use-notify';
+import StatusBadge from 'src/components/base/status-badge.vue';
+import type { InspectionSession, SessionStatus } from 'src/types/domain.types';
+
+const router = useRouter();
+const { t } = useI18n();
+const authStore = useAuthRoleStore();
+const demoStore = useSafetyDemoStore();
+const { requiredTextRule, optionalTextRule } = useValidation();
+const { showSuccess } = useNotify();
+
+const searchQuery = ref<string>('');
+const statusFilter = ref<string>('all');
+const newSessionDialog = ref<boolean>(false);
+const pdpaInfoDialog = ref<boolean>(false);
+const newFormRef = ref<QForm | null>(null);
+const draftHospitalId = ref<string>('hosp-chonburi');
+const draftArea = ref<string>('อาคารผู้ป่วยใน 9 ชั้น และระบบออกซิเจน');
+const draftInstrumentId = ref<string>('inst-pg05');
+const pdpaAccepted = ref<boolean>(false);
+
+const statusFilterOptions = computed(() => [
+  { label: t('sessions.statusAll'), value: 'all' },
+  { label: t('report.draftBadge'), value: 'in-progress' },
+  { label: t('report.pendingBadge'), value: 'pending-approval' },
+  { label: t('report.lockedBadge'), value: 'approved' },
+  { label: t('report.returnedBadge'), value: 'returned' },
+]);
+
+const hospitalOptions = computed(() =>
+  demoStore.hospitals.map((h) => ({
+    label: `${h.name} (${h.buildingType === 'A' ? 'อาคาร ก' : 'อาคาร ข'} · ${h.beds} ${t('common.beds')})`,
+    value: h.id,
+  })),
+);
+
+const instrumentOptions = computed(() =>
+  demoStore.instruments.map((i) => ({
+    label: `${i.code} · ${i.name} (${i.status === 'expired' ? t('admin.calExpired') : t('admin.calValid')})`,
+    value: i.id,
+  })),
+);
+
+const filteredSessions = computed(() =>
+  demoStore.sessions.filter((s) => {
+    const q = (searchQuery.value ?? '').trim().toLowerCase();
+    const hospName = demoStore.getHospitalById(s.hospitalId).name.toLowerCase();
+    const matchText = !q || s.id.toLowerCase().includes(q) || hospName.includes(q);
+    const matchStatus = statusFilter.value === 'all' || s.status === statusFilter.value;
+    return matchText && matchStatus;
+  }),
+);
+
+const redCountForSession = (sessionId: string): number =>
+  demoStore.checklist.filter((c) => c.sessionId === sessionId && c.status === 'fail').length;
+
+const sessionTone = (status: SessionStatus): 'warn' | 'info' | 'locked' | 'fail' => {
+  if (status === 'in-progress') return 'warn';
+  if (status === 'pending-approval') return 'info';
+  if (status === 'approved') return 'locked';
+  return 'fail';
+};
+
+const sessionLabel = (session: InspectionSession): string => {
+  if (session.status === 'in-progress') return t('report.draftBadge');
+  if (session.status === 'pending-approval') return `${t('report.pendingBadge')} (Rev.${session.revision})`;
+  if (session.status === 'approved') return `${t('report.lockedBadge')} (Rev.${session.revision})`;
+  return t('report.returnedBadge');
+};
+
+const openSessionPath = async (sessionId: string, path: string): Promise<void> => {
+  demoStore.activeSessionId = sessionId;
+  await router.push(path);
+};
+
+const onCreateSession = async (): Promise<void> => {
+  const valid = await newFormRef.value?.validate();
+  if (!valid || !pdpaAccepted.value) return;
+  const created = demoStore.addSession({
+    hospitalId: draftHospitalId.value,
+    areaSummary: draftArea.value,
+    instrumentId: draftInstrumentId.value,
+    actorName: authStore.currentProfile.userName,
+    actorLicense: authStore.currentProfile.licenseOrTitle,
+  });
+  newSessionDialog.value = false;
+  pdpaAccepted.value = false;
+  showSuccess(t('sessions.createdSuccess', { id: created.id }));
+  await router.push('/equipment');
+};
+</script>
