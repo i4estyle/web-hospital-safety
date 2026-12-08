@@ -96,12 +96,7 @@
               โหมดติดตามสำหรับผู้บริหาร / ทีมพัฒนาคุณภาพ HA (ดูความคืบหน้าและหลักฐานภาพก่อน–หลังแก้ไข)
             </q-banner>
 
-            <q-form
-              ref="defectFormRef"
-              class="column"
-              style="gap: 14px"
-              @submit.prevent="onSaveDefect"
-            >
+            <q-form ref="defectFormRef" class="hs-defect-form" @submit.prevent="onSaveDefect">
               <q-select
                 v-model="draftStatus"
                 :options="statusOptions"
@@ -134,41 +129,60 @@
                 :rules="[requiredTextRule(5, 320)]"
               />
 
-              <section class="row q-col-gutter-md q-pt-xs">
-                <article class="col-6">
-                  <span class="text-caption text-weight-bold text-negative block q-mb-xs">
+              <section class="hs-evidence-grid">
+                <article class="hs-evidence-tile">
+                  <span class="text-caption text-weight-bold text-negative">
                     {{ t('defects.beforeLabel') }} ({{ activeDefect.measuredText }})
                   </span>
-                  <q-img
-                    :src="beforePhotoSrc"
-                    :ratio="16 / 9"
-                    class="rounded-borders hs-evidence-img"
-                    style="border: 1px solid rgba(220, 38, 38, 0.28)"
-                  />
+                  <button
+                    type="button"
+                    class="hs-evidence-thumb hs-evidence-thumb-before"
+                    :aria-label="`${t('defects.beforeLabel')} ${activeDefect.code}`"
+                    @click="openPreview('before')"
+                  >
+                    <img
+                      :src="beforePhotoSrc"
+                      :alt="`${activeDefect.code} ${t('defects.beforeLabel')}`"
+                      class="hs-evidence-photo"
+                    />
+                    <span class="hs-evidence-zoom-pill">
+                      <q-icon name="zoom_in" size="16px" />
+                    </span>
+                  </button>
                 </article>
-                <article class="col-6">
-                  <span class="text-caption text-weight-bold text-positive block q-mb-xs">
+                <article class="hs-evidence-tile">
+                  <span class="text-caption text-weight-bold text-positive">
                     {{ t('defects.afterLabel') }}
                   </span>
-                  <q-img
+                  <button
                     v-if="hasAfterPhoto"
-                    :src="afterPhotoSrc"
-                    :ratio="16 / 9"
-                    class="rounded-borders hs-evidence-img"
-                    style="border: 1px solid rgba(22, 163, 74, 0.3)"
-                  />
-                  <q-btn
+                    type="button"
+                    class="hs-evidence-thumb hs-evidence-thumb-after"
+                    :aria-label="`${t('defects.afterLabel')} ${activeDefect.code}`"
+                    @click="openPreview('after')"
+                  >
+                    <img
+                      :src="afterPhotoSrc"
+                      :alt="`${activeDefect.code} ${t('defects.afterLabel')}`"
+                      class="hs-evidence-photo"
+                    />
+                    <span class="hs-evidence-zoom-pill">
+                      <q-icon name="zoom_in" size="16px" />
+                    </span>
+                  </button>
+                  <button
                     v-else-if="authStore.roleId !== 'executive'"
-                    flat
-                    no-caps
-                    icon="add_a_photo"
-                    label="แนบภาพหลังซ่อม"
-                    class="hs-btn-outline full-width q-py-md text-caption"
+                    type="button"
+                    class="hs-evidence-empty-btn"
                     @click="hasAfterPhoto = true"
-                  />
-                  <q-banner v-else dense rounded class="bg-green-1 text-primary text-caption">
-                    รอแนบภาพหลังแก้ไข
-                  </q-banner>
+                  >
+                    <q-icon name="add_a_photo" size="22px" color="primary" />
+                    <span class="text-caption text-weight-bold text-primary">แนบภาพหลังซ่อม</span>
+                  </button>
+                  <section v-else class="hs-evidence-empty-box">
+                    <q-icon name="hourglass_empty" size="20px" color="primary" />
+                    <span class="text-caption text-primary">รอแนบภาพหลังแก้ไข</span>
+                  </section>
                 </article>
               </section>
 
@@ -179,7 +193,7 @@
                 unelevated
                 icon="save"
                 :label="t('defects.saveUpdateBtn')"
-                class="hs-btn-primary full-width q-mt-xs hs-nowrap"
+                class="hs-btn-primary full-width hs-nowrap"
                 style="min-height: 46px"
               />
             </q-form>
@@ -187,6 +201,68 @@
         </aside>
       </section>
     </section>
+
+    <q-dialog v-model="previewOpen">
+      <q-card v-if="activeDefect" class="hs-lightbox-card">
+        <q-card-section class="hs-lightbox-header row items-center justify-between no-wrap">
+          <section class="row items-center no-wrap" style="gap: 10px; min-width: 0">
+            <status-badge
+              :tone="previewKind === 'before' ? 'fail' : 'pass'"
+              :label="
+                previewKind === 'before'
+                  ? `${t('defects.beforeLabel')} (${activeDefect.measuredText})`
+                  : t('defects.afterLabel')
+              "
+            />
+            <span class="text-subtitle2 text-weight-bold text-primary ellipsis">
+              {{ activeDefect.code }} · {{ activeDefect.title }}
+            </span>
+          </section>
+          <q-btn v-close-popup flat round dense icon="close" color="primary" />
+        </q-card-section>
+
+        <q-card-section class="q-pa-md bg-grey-1">
+          <img
+            :src="previewKind === 'before' ? beforePhotoSrc : afterPhotoSrc"
+            :alt="activeDefect.title"
+            class="hs-lightbox-img"
+          />
+        </q-card-section>
+
+        <q-card-actions
+          class="row items-center justify-between q-px-md q-py-sm bg-white"
+          style="border-top: 1px solid rgba(45, 106, 79, 0.12)"
+        >
+          <span class="text-caption text-grey-7">
+            {{ activeDefect.building }} · เกณฑ์ {{ activeDefect.criteriaText }}
+          </span>
+          <section class="row items-center" style="gap: 8px">
+            <q-btn
+              v-if="hasAfterPhoto"
+              flat
+              dense
+              no-caps
+              icon="compare"
+              :label="
+                previewKind === 'before'
+                  ? `ดู${t('defects.afterLabel')}`
+                  : `ดู${t('defects.beforeLabel')}`
+              "
+              class="hs-btn-outline q-px-md text-caption"
+              @click="previewKind = previewKind === 'before' ? 'after' : 'before'"
+            />
+            <q-btn
+              v-close-popup
+              unelevated
+              dense
+              no-caps
+              :label="t('common.close')"
+              class="hs-btn-primary q-px-md text-caption"
+            />
+          </section>
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
 
@@ -217,6 +293,13 @@ const draftStatus = ref<DefectStatus>('in-progress');
 const draftAssignee = ref<string>('');
 const draftFixDetail = ref<string>('');
 const hasAfterPhoto = ref<boolean>(false);
+const previewOpen = ref<boolean>(false);
+const previewKind = ref<'before' | 'after'>('before');
+
+const openPreview = (kind: 'before' | 'after'): void => {
+  previewKind.value = kind;
+  previewOpen.value = true;
+};
 
 const currentHospital = computed(() => demoStore.getHospitalById(authStore.hospitalId));
 
