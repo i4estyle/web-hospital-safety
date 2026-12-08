@@ -3,18 +3,18 @@
 @keyframes hsFadeSpring {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.985);
+    transform: translate3d(0, 7px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes hsPopIn {
   0% {
     opacity: 0;
-    transform: scale(0.96) translate3d(0, 10px, 0);
+    transform: scale(0.97) translate3d(0, 8px, 0);
   }
   100% {
     opacity: 1;
@@ -24,67 +24,57 @@
 
 .hs-fade-section,
 .hs-fade-up {
-  animation: hsFadeSpring 320ms $hs-ease-out both;
-  will-change: transform, opacity;
+  animation: hsFadeSpring 210ms $hs-ease-out both;
 }
 
 .hs-stagger-1 {
-  animation-delay: 35ms;
+  animation-delay: 20ms;
 }
 
 .hs-stagger-2 {
-  animation-delay: 75ms;
+  animation-delay: 40ms;
 }
 
 .hs-stagger-3 {
-  animation-delay: 115ms;
+  animation-delay: 60ms;
 }
 
 .hs-stagger-4 {
-  animation-delay: 155ms;
+  animation-delay: 80ms;
 }
 
 .hs-route-enter-active {
   transition:
-    opacity 200ms $hs-ease-out,
-    transform 240ms $hs-ease-out;
-  will-change: transform, opacity;
+    opacity 170ms $hs-ease-out,
+    transform 190ms $hs-ease-out;
 }
 
 .hs-route-leave-active {
-  transition:
-    opacity 120ms ease-in,
-    transform 120ms ease-in;
+  display: none !important;
 }
 
 .hs-route-enter-from {
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
-}
-
-.hs-route-leave-to {
-  opacity: 0;
-  transform: translate3d(0, -5px, 0);
+  transform: translate3d(0, 6px, 0);
 }
 
 .hs-slide-expand-enter-active,
 .hs-slide-expand-leave-active {
   transition:
-    opacity 200ms $hs-ease-out,
-    transform 220ms $hs-ease-out;
+    opacity 160ms $hs-ease-out,
+    transform 180ms $hs-ease-out;
 }
 
 .hs-slide-expand-enter-from,
 .hs-slide-expand-leave-to {
   opacity: 0;
-  transform: translate3d(0, -6px, 0);
+  transform: translate3d(0, -5px, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hs-fade-section,
   .hs-fade-up,
   .hs-route-enter-active,
-  .hs-route-leave-active,
   .hs-card,
   .hs-surface-card,
   .hs-btn-primary,

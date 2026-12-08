@@ -184,7 +184,7 @@
 
     <q-page-container>
       <router-view #default="{ Component }">
-        <transition name="hs-route" mode="out-in">
+        <transition name="hs-route">
           <component :is="Component" />
         </transition>
       </router-view>

@@ -96,7 +96,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     username.value = ssoUsername;
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(480);
+    await runTransitionLoader(380);
   };
 
   const switchRole = async (nextRole: RoleId): Promise<string> => {
@@ -106,7 +106,7 @@ export const useAuthRoleStore = defineStore('auth-role', () => {
     }
     isAuthenticated.value = true;
     persist();
-    await runTransitionLoader(360);
+    await runTransitionLoader(260);
     return ROLE_PROFILES[nextRole].homeRoute;
   };
 

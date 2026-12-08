@@ -3,7 +3,7 @@
 @keyframes hsToastIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, -14px, 0) scale(0.96);
+    transform: translate3d(0, -10px, 0) scale(0.97);
   }
   100% {
     opacity: 1;
@@ -13,67 +13,76 @@
 
 @keyframes hsIconPop {
   0% {
-    transform: scale(0.72);
+    transform: scale(0.76);
   }
   65% {
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
   100% {
     transform: scale(1);
   }
 }
 
+.q-notifications__list--top {
+  padding-top: 10px !important;
+  gap: 8px;
+}
+
 .hs-notify-toast {
-  border-radius: 16px !important;
+  border-radius: 14px !important;
   font-family: 'Sarabun', sans-serif !important;
-  font-size: 15px !important;
+  font-size: 14.5px !important;
   font-weight: 600 !important;
-  line-height: 1.4 !important;
-  padding: 6px 14px 8px 12px !important;
-  min-width: 280px;
-  max-width: min(520px, 92vw);
+  line-height: 1.35 !important;
+  padding: 5px 10px 6px 10px !important;
+  margin: 4px 8px !important;
+  min-height: 44px;
+  min-width: 240px;
+  max-width: min(440px, 92vw);
   overflow: hidden;
-  animation: hsToastIn 260ms $hs-ease-out both;
-  will-change: transform, opacity;
+  animation: hsToastIn 210ms $hs-ease-out both;
 
   .q-notification__wrapper {
-    padding: 4px 2px;
+    padding: 3px 2px;
+    align-items: center;
   }
 
   .q-notification__icon {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    font-size: 20px !important;
+    font-size: 17px !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-right: 12px !important;
+    margin-right: 10px !important;
     flex-shrink: 0;
-    animation: hsIconPop 340ms $hs-ease-spring both;
+    animation: hsIconPop 280ms $hs-ease-spring both;
   }
 
   .q-notification__message {
-    padding: 2px 4px 2px 0;
+    padding: 1px 4px 1px 0;
     letter-spacing: 0.005em;
   }
 
   .q-notification__actions {
-    margin-left: 6px;
+    margin-left: 4px;
     padding: 0;
+
+    .q-btn {
+      font-size: 12px;
+      opacity: 0.75;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
   }
 
   .q-notification__progress {
-    height: 3.5px !important;
-    border-radius: 0 0 16px 16px;
+    height: 3px !important;
+    border-radius: 0 0 14px 14px;
     opacity: 0.85;
-  }
-
-  .q-notification__badge {
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 7px;
   }
 }
 
@@ -81,15 +90,15 @@
   background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
   color: #14532d !important;
   border: 1px solid #86efac !important;
-  border-left: 4.5px solid #16a34a !important;
+  border-left: 4px solid #16a34a !important;
   box-shadow:
-    0 14px 32px rgba(22, 163, 74, 0.16),
-    0 4px 10px rgba(20, 83, 45, 0.07) !important;
+    0 10px 26px rgba(22, 163, 74, 0.14),
+    0 2px 8px rgba(20, 83, 45, 0.06) !important;
 
   .q-notification__icon {
     background: #bbf7d0;
     color: #15803d !important;
-    box-shadow: 0 0 0 4px rgba(187, 247, 208, 0.55);
+    box-shadow: 0 0 0 3px rgba(187, 247, 208, 0.55);
   }
 
   .q-notification__progress {
@@ -105,15 +114,15 @@
   background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%) !important;
   color: #7f1d1d !important;
   border: 1px solid #fca5a5 !important;
-  border-left: 4.5px solid #dc2626 !important;
+  border-left: 4px solid #dc2626 !important;
   box-shadow:
-    0 14px 32px rgba(220, 38, 38, 0.16),
-    0 4px 10px rgba(127, 29, 29, 0.08) !important;
+    0 10px 26px rgba(220, 38, 38, 0.14),
+    0 2px 8px rgba(127, 29, 29, 0.07) !important;
 
   .q-notification__icon {
     background: #fecaca;
     color: #dc2626 !important;
-    box-shadow: 0 0 0 4px rgba(254, 202, 202, 0.6);
+    box-shadow: 0 0 0 3px rgba(254, 202, 202, 0.6);
   }
 
   .q-notification__progress {
@@ -129,15 +138,15 @@
   background: linear-gradient(135deg, #fffdf0 0%, #fef3c7 100%) !important;
   color: #78350f !important;
   border: 1px solid #fcd34d !important;
-  border-left: 4.5px solid #d97706 !important;
+  border-left: 4px solid #d97706 !important;
   box-shadow:
-    0 14px 32px rgba(217, 119, 6, 0.15),
-    0 4px 10px rgba(120, 53, 15, 0.07) !important;
+    0 10px 26px rgba(217, 119, 6, 0.13),
+    0 2px 8px rgba(120, 53, 15, 0.06) !important;
 
   .q-notification__icon {
     background: #fde68a;
     color: #b45309 !important;
-    box-shadow: 0 0 0 4px rgba(253, 230, 138, 0.55);
+    box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.55);
   }
 
   .q-notification__progress {
@@ -153,15 +162,15 @@
   background: linear-gradient(135deg, #f2fbf6 0%, #dff3e8 100%) !important;
   color: #143627 !important;
   border: 1px solid #95d5b2 !important;
-  border-left: 4.5px solid #2d6a4f !important;
+  border-left: 4px solid #2d6a4f !important;
   box-shadow:
-    0 14px 32px rgba(45, 106, 79, 0.15),
-    0 4px 10px rgba(20, 54, 39, 0.07) !important;
+    0 10px 26px rgba(45, 106, 79, 0.13),
+    0 2px 8px rgba(20, 54, 39, 0.06) !important;
 
   .q-notification__icon {
     background: #c7ead6;
     color: #1b4332 !important;
-    box-shadow: 0 0 0 4px rgba(199, 234, 214, 0.6);
+    box-shadow: 0 0 0 3px rgba(199, 234, 214, 0.6);
   }
 
   .q-notification__progress {

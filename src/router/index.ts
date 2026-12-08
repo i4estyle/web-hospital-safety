@@ -32,7 +32,7 @@ export default defineRouter(function ({ store }) {
       return '/login';
     }
     if (!canRoleAccessPath(authStore.roleId, to.path)) {
-      dispatchToast('warning', 'บทบาทปัจจุบันไม่มีสิทธิ์เข้าถึงหน้านี้ ระบบนำกลับหน้าหลักของบทบาทแล้ว', 'lock');
+      dispatchToast('warning', 'บทบาทนี้ไม่มีสิทธิ์เข้าหน้านี้', 'lock');
       return ROLE_PROFILES[authStore.roleId].homeRoute;
     }
     return true;

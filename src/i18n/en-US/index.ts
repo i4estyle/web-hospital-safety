@@ -361,5 +361,9 @@ export default {
     beds: 'beds',
     noData: 'No matching records found',
     language: 'Language',
+    searchTable: 'Search table records...',
+    rowsPerPage: 'Rows / page',
+    showingRange: 'Showing {start}–{end} of {total}',
+    totalCount: '{count} items',
   },
 };
