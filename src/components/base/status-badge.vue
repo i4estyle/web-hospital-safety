@@ -1,16 +1,13 @@
 <template>
-  <q-chip
-    dense
-    :icon="config.icon"
-    :style="{ backgroundColor: config.bg, color: config.fg }"
-    class="text-weight-bold q-ma-none q-px-sm"
-    size="md"
-  >
-    {{ label }}
+  <span :class="['hs-status-pill', `hs-status-${tone}`]">
+    <span class="hs-status-jewel" aria-hidden="true">
+      <q-icon :name="config.icon" size="12px" />
+    </span>
+    <span class="hs-status-text">{{ label }}</span>
     <q-tooltip v-if="tooltip" class="bg-primary text-white text-caption">
       {{ tooltip }}
     </q-tooltip>
-  </q-chip>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -25,18 +22,16 @@ const props = defineProps<{
 }>();
 
 interface ToneConfig {
-  bg: string;
-  fg: string;
   icon: string;
 }
 
 const TONE_MAP: Record<Tone, ToneConfig> = {
-  pass: { bg: '#dcfce7', fg: '#15803d', icon: 'check_circle' },
-  fail: { bg: '#fee2e2', fg: '#dc2626', icon: 'error' },
-  warn: { bg: '#fef3c7', fg: '#b45309', icon: 'schedule' },
-  pending: { bg: '#f1f5f9', fg: '#475569', icon: 'hourglass_empty' },
-  info: { bg: '#d6efe0', fg: '#1b4332', icon: 'info' },
-  locked: { bg: '#d8f3dc', fg: '#143627', icon: 'lock' },
+  pass: { icon: 'check' },
+  fail: { icon: 'priority_high' },
+  warn: { icon: 'schedule' },
+  pending: { icon: 'more_horiz' },
+  info: { icon: 'bookmark' },
+  locked: { icon: 'lock' },
 };
 
 const config = computed<ToneConfig>(() => TONE_MAP[props.tone]);
